@@ -34,8 +34,16 @@ jobs:
         run: flutter analyze
 
       - name: Build release APK
-        if: success()
-        run: flutter build apk --release
+        run: |
+          set -o pipefail
+          flutter build apk --release 2>&1 | tee build.log
+
+      - name: Report build errors
+        if: failure()
+        run: |
+          while IFS= read -r line; do
+            echo "::error::$line"
+          done < <(grep -iE "error|FAILURE|exception|what went wrong|caused by" build.log | tail -25)
 
       - name: Rename APK
         run: cp build/app/outputs/flutter-apk/app-release.apk Mlord-release.apk
