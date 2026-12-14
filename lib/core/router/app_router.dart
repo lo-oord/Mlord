@@ -5,13 +5,18 @@ import 'package:go_router/go_router.dart';
 import '../../features/explore/presentation/explore_page.dart';
 import '../../features/home/presentation/home_shell.dart';
 import '../../features/latest/presentation/latest_page.dart';
+import '../../features/latest/presentation/manga_coming_soon_page.dart';
 import '../../features/library/presentation/library_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../features/splash/presentation/splash_screen.dart';
 import 'app_routes.dart';
 
+final GlobalKey<NavigatorState> rootNavigatorKey =
+    GlobalKey<NavigatorState>(debugLabel: 'root');
+
 final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
   final GoRouter router = GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.splash,
     routes: <RouteBase>[
       GoRoute(
@@ -33,6 +38,44 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
                   curve: Curves.easeOutCubic,
                 ),
                 child: child,
+              );
+            },
+          );
+        },
+      ),
+      GoRoute(
+        path: '/manga/:id',
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          return CustomTransitionPage<void>(
+            key: state.pageKey,
+            child: MangaComingSoonPage(
+              mangaId: state.pathParameters['id'] ?? '',
+            ),
+            transitionDuration: const Duration(milliseconds: 320),
+            transitionsBuilder: (
+              BuildContext context,
+              Animation<double> animation,
+              Animation<double> secondaryAnimation,
+              Widget child,
+            ) {
+              return FadeTransition(
+                opacity: CurvedAnimation(
+                  parent: animation,
+                  curve: Curves.easeOutCubic,
+                ),
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.04),
+                    end: Offset.zero,
+                  ).animate(
+                    CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutCubic,
+                    ),
+                  ),
+                  child: child,
+                ),
               );
             },
           );

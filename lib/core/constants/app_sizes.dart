@@ -22,6 +22,17 @@ abstract final class AppSizes {
   static const double splashLogoWidthFactor = 0.28;
   static const double blurSigma = 18;
 
+  // Latest screen
+  static const double heroViewportFraction = 0.62;
+  static const double heroCardRadius = 20;
+  static const double heroSideScale = 0.86;
+  static const double heroSideOpacity = 0.55;
+  static const double heroBackdropHeight = 540;
+  static const double latestCardCoverWidth = 76;
+  static const double latestCardCoverRadius = 14;
+  static const double sectionAccentWidth = 4;
+  static const double sectionAccentHeight = 22;
+
   // Floating navigation bar
   static const double navBarSideMargin = 20;
   static const double navBarBottomMargin = 16;
