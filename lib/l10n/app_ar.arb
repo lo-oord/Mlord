@@ -39,10 +39,8 @@
   "detailsDownloadAll": "تحميل كل الفصول",
   "detailsErrorTitle": "تعذر تحميل التفاصيل",
   "detailsErrorDescription": "تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.",
-  "readerComingSoon": "القارئ - قريبًا",
   "detailsBack": "رجوع",
   "detailsShare": "مشاركة",
-  "readerDescription": "ستتمكن من قراءة الفصول هنا في مرحلة قادمة.",
   "detailsContinueReading": "تابع القراءة - الفصل {chapter}",
   "@detailsContinueReading": {
     "placeholders": {
@@ -352,6 +350,55 @@
     "placeholders": {
       "value": {
         "type": "String"
+      }
+    }
+  },
+  "readerChaptersTitle": "الفصول",
+  "readerSettingsTitle": "إعدادات القارئ",
+  "readerMode": "وضع القراءة",
+  "readerModeContinuous": "متصل",
+  "readerModePaged": "صفحة بصفحة",
+  "readerDirection": "اتجاه الصفحات",
+  "readerDirectionRtl": "يمين إلى يسار",
+  "readerDirectionLtr": "يسار إلى يمين",
+  "readerDirectionVertical": "عمودي",
+  "readerImageFit": "ملاءمة الصورة",
+  "readerFitWidth": "عرض الشاشة",
+  "readerFitHeight": "ارتفاع الشاشة",
+  "readerFitOriginal": "أصلي",
+  "readerBackground": "لون الخلفية",
+  "readerBackgroundBlack": "أسود",
+  "readerBackgroundDark": "رمادي داكن",
+  "readerBackgroundWhite": "أبيض",
+  "readerKeepAwake": "إبقاء الشاشة مضاءة",
+  "readerVolumeKeys": "التمرير بأزرار الصوت",
+  "readerShowDivider": "إظهار فاصل الفصل",
+  "readerPreviousChapter": "الفصل السابق",
+  "readerNextChapter": "الفصل التالي",
+  "readerEndTitle": "وصلت لآخر فصل",
+  "readerBackToDetails": "العودة إلى التفاصيل",
+  "readerChapterError": "تعذر تحميل الفصل",
+  "readerEmptyChapter": "لا توجد صفحات في هذا الفصل",
+  "readerErrorTitle": "تعذر فتح القارئ",
+  "readerErrorDescription": "تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.",
+  "readerOpenChapters": "قائمة الفصول",
+  "readerToggleMode": "تبديل وضع القراءة",
+  "readerPageProgress": "{page} / {total}",
+  "@readerPageProgress": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "readerProgressPercent": "{percent}%",
+  "@readerProgressPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
       }
     }
   }

@@ -111,16 +111,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
 
   @override
-  String get readerComingSoon => 'القارئ - قريبًا';
-
-  @override
   String get detailsBack => 'رجوع';
 
   @override
   String get detailsShare => 'مشاركة';
-
-  @override
-  String get readerDescription => 'ستتمكن من قراءة الفصول هنا في مرحلة قادمة.';
 
   @override
   String detailsContinueReading(int chapter) {
@@ -731,5 +725,106 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String sizeGb(String value) {
     return '$value جيجابايت';
+  }
+
+  @override
+  String get readerChaptersTitle => 'الفصول';
+
+  @override
+  String get readerSettingsTitle => 'إعدادات القارئ';
+
+  @override
+  String get readerMode => 'وضع القراءة';
+
+  @override
+  String get readerModeContinuous => 'متصل';
+
+  @override
+  String get readerModePaged => 'صفحة بصفحة';
+
+  @override
+  String get readerDirection => 'اتجاه الصفحات';
+
+  @override
+  String get readerDirectionRtl => 'يمين إلى يسار';
+
+  @override
+  String get readerDirectionLtr => 'يسار إلى يمين';
+
+  @override
+  String get readerDirectionVertical => 'عمودي';
+
+  @override
+  String get readerImageFit => 'ملاءمة الصورة';
+
+  @override
+  String get readerFitWidth => 'عرض الشاشة';
+
+  @override
+  String get readerFitHeight => 'ارتفاع الشاشة';
+
+  @override
+  String get readerFitOriginal => 'أصلي';
+
+  @override
+  String get readerBackground => 'لون الخلفية';
+
+  @override
+  String get readerBackgroundBlack => 'أسود';
+
+  @override
+  String get readerBackgroundDark => 'رمادي داكن';
+
+  @override
+  String get readerBackgroundWhite => 'أبيض';
+
+  @override
+  String get readerKeepAwake => 'إبقاء الشاشة مضاءة';
+
+  @override
+  String get readerVolumeKeys => 'التمرير بأزرار الصوت';
+
+  @override
+  String get readerShowDivider => 'إظهار فاصل الفصل';
+
+  @override
+  String get readerPreviousChapter => 'الفصل السابق';
+
+  @override
+  String get readerNextChapter => 'الفصل التالي';
+
+  @override
+  String get readerEndTitle => 'وصلت لآخر فصل';
+
+  @override
+  String get readerBackToDetails => 'العودة إلى التفاصيل';
+
+  @override
+  String get readerChapterError => 'تعذر تحميل الفصل';
+
+  @override
+  String get readerEmptyChapter => 'لا توجد صفحات في هذا الفصل';
+
+  @override
+  String get readerErrorTitle => 'تعذر فتح القارئ';
+
+  @override
+  String get readerErrorDescription =>
+      'تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+
+  @override
+  String get readerOpenChapters => 'قائمة الفصول';
+
+  @override
+  String get readerToggleMode => 'تبديل وضع القراءة';
+
+  @override
+  String readerPageProgress(int page, int total) {
+    return '$page / $total';
+  }
+
+  @override
+  String readerProgressPercent(int percent) {
+    return '$percent%';
   }
 }

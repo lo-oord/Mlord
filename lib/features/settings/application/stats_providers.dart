@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/preferences_provider.dart';
 import '../../library/application/reading_providers.dart';
+import '../../reader/application/reading_time_providers.dart';
 import '../data/local_user_profile_repository.dart';
 import '../data/shared_prefs_user_stats_repository.dart';
 import '../domain/user_profile.dart';
@@ -38,5 +39,7 @@ final Provider<int> chaptersReadProvider = Provider<int>((Ref ref) {
   );
 });
 
-/// Reading time starts at zero until the reader exists.
-final Provider<int> readingMinutesProvider = Provider<int>((Ref ref) => 0);
+/// Minutes the user spent inside the reader.
+final Provider<int> readingMinutesProvider = Provider<int>((Ref ref) {
+  return ref.watch(readingTimeProvider) ~/ 60;
+});

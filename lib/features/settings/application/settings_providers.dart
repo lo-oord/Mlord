@@ -38,6 +38,27 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setWifiOnlyImages(bool enabled) =>
       _save(state.copyWith(wifiOnlyImages: enabled));
 
+  void setReaderMode(ReaderMode mode) =>
+      _save(state.copyWith(readerMode: mode));
+
+  void setReaderDirection(ReaderPageDirection direction) =>
+      _save(state.copyWith(readerDirection: direction));
+
+  void setReaderFit(ReaderImageFit fit) =>
+      _save(state.copyWith(readerFit: fit));
+
+  void setReaderBackground(ReaderBackground background) =>
+      _save(state.copyWith(readerBackground: background));
+
+  void setReaderKeepAwake(bool enabled) =>
+      _save(state.copyWith(readerKeepAwake: enabled));
+
+  void setReaderVolumeKeys(bool enabled) =>
+      _save(state.copyWith(readerVolumeKeys: enabled));
+
+  void setReaderShowDivider(bool enabled) =>
+      _save(state.copyWith(readerShowDivider: enabled));
+
   void _save(AppSettings next) {
     _repository.write(next);
     state = next;

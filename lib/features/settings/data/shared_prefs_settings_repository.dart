@@ -16,6 +16,13 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
   static const String _newChaptersKey = 'settings.notifyNewChapters';
   static const String _updatesKey = 'settings.notifyUpdates';
   static const String _wifiKey = 'settings.wifiOnlyImages';
+  static const String _readerModeKey = 'settings.reader.mode';
+  static const String _readerDirectionKey = 'settings.reader.direction';
+  static const String _readerFitKey = 'settings.reader.fit';
+  static const String _readerBackgroundKey = 'settings.reader.background';
+  static const String _readerKeepAwakeKey = 'settings.reader.keepAwake';
+  static const String _readerVolumeKey = 'settings.reader.volumeKeys';
+  static const String _readerDividerKey = 'settings.reader.showDivider';
 
   @override
   AppSettings read() {
@@ -39,6 +46,32 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
           _prefs.getBool(_newChaptersKey) ?? defaults.notifyNewChapters,
       notifyUpdates: _prefs.getBool(_updatesKey) ?? defaults.notifyUpdates,
       wifiOnlyImages: _prefs.getBool(_wifiKey) ?? defaults.wifiOnlyImages,
+      readerMode: _enumValue(
+        ReaderMode.values,
+        _prefs.getString(_readerModeKey),
+        defaults.readerMode,
+      ),
+      readerDirection: _enumValue(
+        ReaderPageDirection.values,
+        _prefs.getString(_readerDirectionKey),
+        defaults.readerDirection,
+      ),
+      readerFit: _enumValue(
+        ReaderImageFit.values,
+        _prefs.getString(_readerFitKey),
+        defaults.readerFit,
+      ),
+      readerBackground: _enumValue(
+        ReaderBackground.values,
+        _prefs.getString(_readerBackgroundKey),
+        defaults.readerBackground,
+      ),
+      readerKeepAwake:
+          _prefs.getBool(_readerKeepAwakeKey) ?? defaults.readerKeepAwake,
+      readerVolumeKeys:
+          _prefs.getBool(_readerVolumeKey) ?? defaults.readerVolumeKeys,
+      readerShowDivider:
+          _prefs.getBool(_readerDividerKey) ?? defaults.readerShowDivider,
     );
   }
 
@@ -53,6 +86,13 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
       _prefs.setBool(_newChaptersKey, settings.notifyNewChapters),
       _prefs.setBool(_updatesKey, settings.notifyUpdates),
       _prefs.setBool(_wifiKey, settings.wifiOnlyImages),
+      _prefs.setString(_readerModeKey, settings.readerMode.name),
+      _prefs.setString(_readerDirectionKey, settings.readerDirection.name),
+      _prefs.setString(_readerFitKey, settings.readerFit.name),
+      _prefs.setString(_readerBackgroundKey, settings.readerBackground.name),
+      _prefs.setBool(_readerKeepAwakeKey, settings.readerKeepAwake),
+      _prefs.setBool(_readerVolumeKey, settings.readerVolumeKeys),
+      _prefs.setBool(_readerDividerKey, settings.readerShowDivider),
     ]);
   }
 

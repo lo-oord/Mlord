@@ -110,17 +110,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailsErrorDescription => 'Check your connection and try again.';
 
   @override
-  String get readerComingSoon => 'Reader - coming soon';
-
-  @override
   String get detailsBack => 'Back';
 
   @override
   String get detailsShare => 'Share';
-
-  @override
-  String get readerDescription =>
-      'You can read chapters here in a later stage.';
 
   @override
   String detailsContinueReading(int chapter) {
@@ -713,5 +706,105 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sizeGb(String value) {
     return '$value GB';
+  }
+
+  @override
+  String get readerChaptersTitle => 'Chapters';
+
+  @override
+  String get readerSettingsTitle => 'Reader settings';
+
+  @override
+  String get readerMode => 'Reading mode';
+
+  @override
+  String get readerModeContinuous => 'Continuous';
+
+  @override
+  String get readerModePaged => 'Page by page';
+
+  @override
+  String get readerDirection => 'Page direction';
+
+  @override
+  String get readerDirectionRtl => 'Right to left';
+
+  @override
+  String get readerDirectionLtr => 'Left to right';
+
+  @override
+  String get readerDirectionVertical => 'Vertical';
+
+  @override
+  String get readerImageFit => 'Image fit';
+
+  @override
+  String get readerFitWidth => 'Screen width';
+
+  @override
+  String get readerFitHeight => 'Screen height';
+
+  @override
+  String get readerFitOriginal => 'Original';
+
+  @override
+  String get readerBackground => 'Background color';
+
+  @override
+  String get readerBackgroundBlack => 'Black';
+
+  @override
+  String get readerBackgroundDark => 'Dark gray';
+
+  @override
+  String get readerBackgroundWhite => 'White';
+
+  @override
+  String get readerKeepAwake => 'Keep the screen on';
+
+  @override
+  String get readerVolumeKeys => 'Scroll with volume buttons';
+
+  @override
+  String get readerShowDivider => 'Show the chapter divider';
+
+  @override
+  String get readerPreviousChapter => 'Previous chapter';
+
+  @override
+  String get readerNextChapter => 'Next chapter';
+
+  @override
+  String get readerEndTitle => 'You reached the last chapter';
+
+  @override
+  String get readerBackToDetails => 'Back to details';
+
+  @override
+  String get readerChapterError => 'Could not load the chapter';
+
+  @override
+  String get readerEmptyChapter => 'This chapter has no pages';
+
+  @override
+  String get readerErrorTitle => 'Could not open the reader';
+
+  @override
+  String get readerErrorDescription => 'Check your connection and try again.';
+
+  @override
+  String get readerOpenChapters => 'Chapter list';
+
+  @override
+  String get readerToggleMode => 'Switch reading mode';
+
+  @override
+  String readerPageProgress(int page, int total) {
+    return '$page / $total';
+  }
+
+  @override
+  String readerProgressPercent(int percent) {
+    return '$percent%';
   }
 }

@@ -287,12 +287,6 @@ abstract class AppLocalizations {
   /// **'تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.'**
   String get detailsErrorDescription;
 
-  /// No description provided for @readerComingSoon.
-  ///
-  /// In ar, this message translates to:
-  /// **'القارئ - قريبًا'**
-  String get readerComingSoon;
-
   /// No description provided for @detailsBack.
   ///
   /// In ar, this message translates to:
@@ -304,12 +298,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مشاركة'**
   String get detailsShare;
-
-  /// No description provided for @readerDescription.
-  ///
-  /// In ar, this message translates to:
-  /// **'ستتمكن من قراءة الفصول هنا في مرحلة قادمة.'**
-  String get readerDescription;
 
   /// No description provided for @detailsContinueReading.
   ///
@@ -1282,6 +1270,198 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{value} جيجابايت'**
   String sizeGb(String value);
+
+  /// No description provided for @readerChaptersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفصول'**
+  String get readerChaptersTitle;
+
+  /// No description provided for @readerSettingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات القارئ'**
+  String get readerSettingsTitle;
+
+  /// No description provided for @readerMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع القراءة'**
+  String get readerMode;
+
+  /// No description provided for @readerModeContinuous.
+  ///
+  /// In ar, this message translates to:
+  /// **'متصل'**
+  String get readerModeContinuous;
+
+  /// No description provided for @readerModePaged.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة بصفحة'**
+  String get readerModePaged;
+
+  /// No description provided for @readerDirection.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتجاه الصفحات'**
+  String get readerDirection;
+
+  /// No description provided for @readerDirectionRtl.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمين إلى يسار'**
+  String get readerDirectionRtl;
+
+  /// No description provided for @readerDirectionLtr.
+  ///
+  /// In ar, this message translates to:
+  /// **'يسار إلى يمين'**
+  String get readerDirectionLtr;
+
+  /// No description provided for @readerDirectionVertical.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمودي'**
+  String get readerDirectionVertical;
+
+  /// No description provided for @readerImageFit.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاءمة الصورة'**
+  String get readerImageFit;
+
+  /// No description provided for @readerFitWidth.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الشاشة'**
+  String get readerFitWidth;
+
+  /// No description provided for @readerFitHeight.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارتفاع الشاشة'**
+  String get readerFitHeight;
+
+  /// No description provided for @readerFitOriginal.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصلي'**
+  String get readerFitOriginal;
+
+  /// No description provided for @readerBackground.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون الخلفية'**
+  String get readerBackground;
+
+  /// No description provided for @readerBackgroundBlack.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسود'**
+  String get readerBackgroundBlack;
+
+  /// No description provided for @readerBackgroundDark.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمادي داكن'**
+  String get readerBackgroundDark;
+
+  /// No description provided for @readerBackgroundWhite.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبيض'**
+  String get readerBackgroundWhite;
+
+  /// No description provided for @readerKeepAwake.
+  ///
+  /// In ar, this message translates to:
+  /// **'إبقاء الشاشة مضاءة'**
+  String get readerKeepAwake;
+
+  /// No description provided for @readerVolumeKeys.
+  ///
+  /// In ar, this message translates to:
+  /// **'التمرير بأزرار الصوت'**
+  String get readerVolumeKeys;
+
+  /// No description provided for @readerShowDivider.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار فاصل الفصل'**
+  String get readerShowDivider;
+
+  /// No description provided for @readerPreviousChapter.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفصل السابق'**
+  String get readerPreviousChapter;
+
+  /// No description provided for @readerNextChapter.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفصل التالي'**
+  String get readerNextChapter;
+
+  /// No description provided for @readerEndTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت لآخر فصل'**
+  String get readerEndTitle;
+
+  /// No description provided for @readerBackToDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى التفاصيل'**
+  String get readerBackToDetails;
+
+  /// No description provided for @readerChapterError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل الفصل'**
+  String get readerChapterError;
+
+  /// No description provided for @readerEmptyChapter.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد صفحات في هذا الفصل'**
+  String get readerEmptyChapter;
+
+  /// No description provided for @readerErrorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح القارئ'**
+  String get readerErrorTitle;
+
+  /// No description provided for @readerErrorDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.'**
+  String get readerErrorDescription;
+
+  /// No description provided for @readerOpenChapters.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة الفصول'**
+  String get readerOpenChapters;
+
+  /// No description provided for @readerToggleMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبديل وضع القراءة'**
+  String get readerToggleMode;
+
+  /// No description provided for @readerPageProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'{page} / {total}'**
+  String readerPageProgress(int page, int total);
+
+  /// No description provided for @readerProgressPercent.
+  ///
+  /// In ar, this message translates to:
+  /// **'{percent}%'**
+  String readerProgressPercent(int percent);
 }
 
 class _AppLocalizationsDelegate

@@ -9,6 +9,7 @@ import '../../../core/constants/app_sizes.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../reader/presentation/widgets/reader_settings_tiles.dart';
 import '../application/cache_providers.dart';
 import '../application/settings_providers.dart';
 import '../domain/app_settings.dart';
@@ -107,12 +108,10 @@ class SettingsPage extends ConsumerWidget {
                   _reveal(
                     SettingsSection(
                       title: l10n.settingsSectionReader,
-                      children: <Widget>[
-                        ComingSoonTile(
-                          icon: PhosphorIconsRegular.bookOpenText,
-                          title: l10n.settingsReaderSettings,
-                        ),
-                      ],
+                      children: readerSettingsTiles(
+                        context: context,
+                        ref: ref,
+                      ),
                     ),
                     1,
                   ),

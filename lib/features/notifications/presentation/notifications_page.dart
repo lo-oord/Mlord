@@ -11,6 +11,11 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/sub_page_header.dart';
+import '../../manga_details/application/manga_details_providers.dart';
+import '../../manga_details/domain/manga_chapter.dart';
+import '../../manga_details/domain/manga_details.dart';
+import '../../reader/application/reader_progress_providers.dart';
+import '../../reader/domain/reader_progress.dart';
 import '../application/notifications_providers.dart';
 import '../domain/notification_item.dart';
 import 'widgets/notification_tile.dart';
@@ -219,7 +224,9 @@ class _NotificationList extends ConsumerWidget {
                 final String? mangaId = item.mangaId;
                 if (item.type == NotificationType.newChapter &&
                     mangaId != null) {
-                  context.push(AppRoutes.mangaDetail(mangaId));
+                  context.push(
+                    AppRoutes.reader(mangaId, _readerChapter(ref, mangaId)),
+                  );
                 }
               },
             ),
@@ -239,4 +246,19 @@ class _NotificationList extends ConsumerWidget {
       children: children,
     );
   }
+}
+
+/// Chapter the reader opens for a new chapter notification.
+int _readerChapter(WidgetRef ref, String mangaId) {
+  final ReaderProgress? saved =
+      ref.read(readerProgressProvider)[mangaId];
+  if (saved != null) return saved.chapter;
+
+  final MangaDetails? details =
+      ref.read(mangaDetailsProvider(mangaId)).value;
+  final List<MangaChapter> chapters = details?.chapters ?? const <MangaChapter>[];
+  if (chapters.isEmpty) return 1;
+  return chapters
+      .map((MangaChapter chapter) => chapter.number)
+      .reduce((int a, int b) => a > b ? a : b);
 }

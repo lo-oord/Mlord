@@ -7,7 +7,7 @@ import '../../features/home/presentation/home_shell.dart';
 import '../../features/downloads/presentation/downloads_page.dart';
 import '../../features/latest/presentation/latest_page.dart';
 import '../../features/manga_details/presentation/manga_details_page.dart';
-import '../../features/manga_details/presentation/reader_coming_soon_page.dart';
+import '../../features/reader/presentation/reader_page.dart';
 import '../../features/notifications/presentation/notifications_page.dart';
 import '../../features/library/presentation/library_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
@@ -93,7 +93,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (BuildContext context, GoRouterState state) {
           return CustomTransitionPage<void>(
             key: state.pageKey,
-            child: ReaderComingSoonPage(
+            child: ReaderPageScreen(
               mangaId: state.pathParameters['id'] ?? '',
               chapterNumber:
                   int.tryParse(state.pathParameters['chapter'] ?? '') ?? 1,

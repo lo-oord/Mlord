@@ -1,0 +1,209 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../library/application/reading_providers.dart';
+import '../data/mock_reader_repository.dart';
+import '../domain/reader_repository.dart';
+import '../domain/reader_session.dart';
+
+final Provider<ReaderRepository> readerRepositoryProvider =
+    Provider<ReaderRepository>((Ref ref) => MockReaderRepository());
+
+class ReaderArgs {
+  const ReaderArgs({required this.mangaId, required this.chapterNumber});
+
+  final String mangaId;
+  final int chapterNumber;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ReaderArgs &&
+      other.mangaId == mangaId &&
+      other.chapterNumber == chapterNumber;
+
+  @override
+  int get hashCode => Object.hash(mangaId, chapterNumber);
+}
+
+/// Loads chapters around the current page and keeps only three of them.
+///
+/// Positions are reported by the view, so a scroll frame changes a
+/// [ValueNotifier] only and never rebuilds the sliver list.
+class ReaderController extends Notifier<ReaderState> {
+  ReaderController(this.args);
+
+  final ReaderArgs args;
+
+  final Set<int> _loading = <int>{};
+  bool _started = false;
+  int _current = 0;
+
+  @override
+  ReaderState build() {
+    if (!_started) {
+      _started = true;
+      Future<void>.microtask(_start);
+    }
+    return ReaderState(
+      anchorChapter: args.chapterNumber,
+      chapters: <ReaderChapter>[
+        ReaderChapter(number: args.chapterNumber, loading: true),
+      ],
+    );
+  }
+
+  Future<void> _start() async {
+    try {
+      final List<int> numbers =
+          await ref.read(readerRepositoryProvider).getChapters(args.mangaId);
+      if (numbers.isEmpty) {
+        state = state.copyWith(ready: true, failed: true);
+        return;
+      }
+      final int start = numbers.contains(args.chapterNumber)
+          ? args.chapterNumber
+          : _nearest(numbers, args.chapterNumber);
+      _current = start;
+      state = state.copyWith(
+        chapterNumbers: numbers,
+        anchorChapter: start,
+        ready: true,
+        chapters: <ReaderChapter>[
+          ReaderChapter(number: start, loading: true),
+        ],
+        version: state.version + 1,
+      );
+      await _load(start);
+      _prefetch(start, 0, 1, initial: true);
+    } catch (_) {
+      state = state.copyWith(ready: true, failed: true);
+    }
+  }
+
+  int _nearest(List<int> numbers, int target) {
+    int best = numbers.first;
+    for (final int number in numbers) {
+      if ((number - target).abs() < (best - target).abs()) best = number;
+    }
+    return best;
+  }
+
+  /// Called by the view for every position change.
+  void reportPosition({
+    required int chapter,
+    required int page,
+    required int pageCount,
+    required double progress,
+  }) {
+    final bool changed = _current != 0 && _current != chapter;
+    if (changed) {
+      _markRead(_current);
+      _current = chapter;
+      _prune(chapter);
+    } else {
+      _current = chapter;
+    }
+    if (progress >= 0.9) _markRead(chapter);
+    _prefetch(chapter, page, pageCount, progress: progress);
+  }
+
+  Future<void> retry(int number) async {
+    _upsert(ReaderChapter(number: number, loading: true));
+    await _load(number);
+  }
+
+  /// Loads one chapter if it is not in memory, used before a chapter jump.
+  Future<void> ensure(int number) => _load(number);
+
+  Future<void> _load(int number) async {
+    if (_loading.contains(number)) return;
+    if (state.chapter(number)?.pages != null) return;
+    // A failed chapter waits for the retry button, not for the next scroll.
+    if (state.chapter(number)?.failed ?? false) return;
+    _loading.add(number);
+    _upsert(ReaderChapter(number: number, loading: true));
+    try {
+      final pages =
+          await ref.read(readerRepositoryProvider).getPages(args.mangaId, number);
+      _upsert(ReaderChapter(number: number, pages: pages));
+    } catch (_) {
+      _upsert(ReaderChapter(number: number, failed: true));
+    } finally {
+      _loading.remove(number);
+      state = state.copyWith(version: state.version + 1);
+    }
+  }
+
+  void _prefetch(
+    int chapter,
+    int page,
+    int pageCount, {
+    double progress = 0,
+    bool initial = false,
+  }) {
+    final List<int> numbers = state.chapterNumbers;
+    final int index = numbers.indexOf(chapter);
+    if (index < 0) return;
+
+    final double ratio = progress > 0
+        ? progress
+        : (pageCount > 0 ? page / pageCount : 0);
+    final bool nearEnd =
+        initial || ratio >= 0.6 || (pageCount > 0 && pageCount - page - 1 <= 3);
+    final bool nearStart = initial || ratio <= 0.4;
+
+    if (nearEnd && index + 1 < numbers.length) _load(numbers[index + 1]);
+    if (nearStart && index - 1 >= 0) _load(numbers[index - 1]);
+  }
+
+  /// Drops the pages of chapters that are two steps away from [chapter].
+  void _prune(int chapter) {
+    bool changed = false;
+    final List<ReaderChapter> next = <ReaderChapter>[];
+    for (final ReaderChapter item in state.chapters) {
+      if ((item.number - chapter).abs() > 1 && item.isLoaded) {
+        changed = true;
+        next.add(ReaderChapter(number: item.number));
+      } else {
+        next.add(item);
+      }
+    }
+    if (changed) {
+      state = state.copyWith(chapters: next, version: state.version + 1);
+    }
+  }
+
+  void _markRead(int number) {
+    ref.read(readChaptersProvider.notifier).markRead(args.mangaId, number);
+  }
+
+  void _upsert(ReaderChapter chapter) {
+    final List<ReaderChapter> merged = <ReaderChapter>[
+      for (final ReaderChapter item in state.chapters)
+        if (item.number != chapter.number) item,
+      chapter,
+    ]..sort((ReaderChapter a, ReaderChapter b) => a.number.compareTo(b.number));
+
+    state = state.copyWith(chapters: _withPlaceholders(merged));
+  }
+
+  /// Keeps the timeline continuous, so offsets between chapters stay exact.
+  List<ReaderChapter> _withPlaceholders(List<ReaderChapter> items) {
+    if (items.length < 2) return items;
+    final List<ReaderChapter> result = <ReaderChapter>[];
+    for (int i = 0; i < items.length; i++) {
+      result.add(items[i]);
+      if (i == items.length - 1) break;
+      final int from = items[i].number;
+      final int to = items[i + 1].number;
+      for (final int number in state.chapterNumbers) {
+        if (number > from && number < to) {
+          result.add(ReaderChapter(number: number));
+        }
+      }
+    }
+    return result;
+  }
+}
+
+final readerControllerProvider = NotifierProvider.autoDispose
+    .family<ReaderController, ReaderState, ReaderArgs>(ReaderController.new);

@@ -2,6 +2,18 @@ enum AppThemeChoice { dark, light, system }
 
 enum AppFontSize { small, medium, large, xLarge }
 
+/// How the reader lays out the pages of a chapter.
+enum ReaderMode { continuous, paged }
+
+/// Page turn direction, for [ReaderMode.paged].
+enum ReaderPageDirection { rtl, ltr, vertical }
+
+/// How a reader page fills the screen.
+enum ReaderImageFit { fitWidth, fitHeight, original }
+
+/// Reader canvas color, independent of the app theme.
+enum ReaderBackground { black, darkGray, white }
+
 /// User preferences kept on disk.
 class AppSettings {
   const AppSettings({
@@ -13,6 +25,13 @@ class AppSettings {
     this.notifyNewChapters = true,
     this.notifyUpdates = true,
     this.wifiOnlyImages = false,
+    this.readerMode = ReaderMode.continuous,
+    this.readerDirection = ReaderPageDirection.rtl,
+    this.readerFit = ReaderImageFit.fitWidth,
+    this.readerBackground = ReaderBackground.black,
+    this.readerKeepAwake = true,
+    this.readerVolumeKeys = false,
+    this.readerShowDivider = true,
   });
 
   static const AppSettings defaults = AppSettings();
@@ -26,12 +45,23 @@ class AppSettings {
   final bool notifyUpdates;
   final bool wifiOnlyImages;
 
+  final ReaderMode readerMode;
+  final ReaderPageDirection readerDirection;
+  final ReaderImageFit readerFit;
+  final ReaderBackground readerBackground;
+  final bool readerKeepAwake;
+  final bool readerVolumeKeys;
+  final bool readerShowDivider;
+
   double get textScale => switch (fontSize) {
         AppFontSize.small => 0.88,
         AppFontSize.medium => 1,
         AppFontSize.large => 1.12,
         AppFontSize.xLarge => 1.24,
       };
+
+  /// True when turning pages must run right to left.
+  bool get readerReversed => readerDirection == ReaderPageDirection.rtl;
 
   AppSettings copyWith({
     AppThemeChoice? theme,
@@ -42,6 +72,13 @@ class AppSettings {
     bool? notifyNewChapters,
     bool? notifyUpdates,
     bool? wifiOnlyImages,
+    ReaderMode? readerMode,
+    ReaderPageDirection? readerDirection,
+    ReaderImageFit? readerFit,
+    ReaderBackground? readerBackground,
+    bool? readerKeepAwake,
+    bool? readerVolumeKeys,
+    bool? readerShowDivider,
   }) {
     return AppSettings(
       theme: theme ?? this.theme,
@@ -52,6 +89,13 @@ class AppSettings {
       notifyNewChapters: notifyNewChapters ?? this.notifyNewChapters,
       notifyUpdates: notifyUpdates ?? this.notifyUpdates,
       wifiOnlyImages: wifiOnlyImages ?? this.wifiOnlyImages,
+      readerMode: readerMode ?? this.readerMode,
+      readerDirection: readerDirection ?? this.readerDirection,
+      readerFit: readerFit ?? this.readerFit,
+      readerBackground: readerBackground ?? this.readerBackground,
+      readerKeepAwake: readerKeepAwake ?? this.readerKeepAwake,
+      readerVolumeKeys: readerVolumeKeys ?? this.readerVolumeKeys,
+      readerShowDivider: readerShowDivider ?? this.readerShowDivider,
     );
   }
 }
