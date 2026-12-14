@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/widgets/app_shimmer.dart';
+import '../../../../core/widgets/manga_list_skeleton.dart';
 
+/// Explore placeholder: the same tiles as the loaded list, same side, same
+/// heights, inside the same horizontal padding.
 class ExploreSkeleton extends StatelessWidget {
   const ExploreSkeleton({this.count = 6, super.key});
 
@@ -10,41 +12,39 @@ class ExploreSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppShimmer(
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSizes.sm),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          for (int index = 0; index < count; index++)
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSizes.pageHorizontalPadding,
-                vertical: AppSizes.md,
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: const <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        SizedBox(height: AppSizes.sm),
-                        ShimmerBlock(width: 190, height: 16, radius: 6),
-                        SizedBox(height: AppSizes.sm),
-                        ShimmerBlock(width: 110, height: 12, radius: 6),
-                        SizedBox(height: AppSizes.md),
-                        ShimmerBlock(width: 150, height: 20, radius: 10),
-                      ],
-                    ),
-                  ),
-                  SizedBox(width: AppSizes.lg),
-                  ShimmerBlock(
-                    width: AppSizes.tileCoverWidth,
-                    height: AppSizes.tileCoverWidth * 3 / 2,
-                    radius: AppSizes.tileCoverRadius,
-                  ),
-                ],
-              ),
+          const Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              AppSizes.pageHorizontalPadding,
+              0,
+              AppSizes.pageHorizontalPadding,
+              AppSizes.xs,
             ),
+            child: _LabelBone(),
+          ),
+          MangaListSkeleton(count: count),
         ],
+      ),
+    );
+  }
+}
+
+class _LabelBone extends StatelessWidget {
+  const _LabelBone();
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: 84,
+      height: 13,
+      decoration: BoxDecoration(
+        color: scheme.onSurface.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(6),
       ),
     );
   }

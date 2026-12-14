@@ -16,6 +16,17 @@ class ReadChaptersNotifier extends Notifier<Map<String, Set<int>>> {
     });
   }
 
+  /// Replaces the read chapters of one manga. Used by multi-select actions.
+  void setChapters(String mangaId, Set<int> chapters) {
+    final Map<String, Set<int>> next = <String, Set<int>>{...state};
+    if (chapters.isEmpty) {
+      next.remove(mangaId);
+    } else {
+      next[mangaId] = <int>{...chapters};
+    }
+    _save(next);
+  }
+
   void clear(String mangaId) {
     final Map<String, Set<int>> next = <String, Set<int>>{...state}
       ..remove(mangaId);
@@ -29,19 +40,23 @@ class ReadChaptersNotifier extends Notifier<Map<String, Set<int>>> {
 }
 
 final NotifierProvider<ReadChaptersNotifier, Map<String, Set<int>>>
-    readChaptersProvider =
+readChaptersProvider =
     NotifierProvider<ReadChaptersNotifier, Map<String, Set<int>>>(
-  ReadChaptersNotifier.new,
-);
+      ReadChaptersNotifier.new,
+    );
 
-final readChaptersForProvider =
-    Provider.family<Set<int>, String>((Ref ref, String mangaId) {
+final readChaptersForProvider = Provider.family<Set<int>, String>((
+  Ref ref,
+  String mangaId,
+) {
   return ref.watch(readChaptersProvider)[mangaId] ?? const <int>{};
 });
 
 /// Highest chapter the user reached, or null when nothing was read.
-final lastReadChapterProvider =
-    Provider.family<int?, String>((Ref ref, String mangaId) {
+final lastReadChapterProvider = Provider.family<int?, String>((
+  Ref ref,
+  String mangaId,
+) {
   final Set<int> read = ref.watch(readChaptersForProvider(mangaId));
   if (read.isEmpty) return null;
   return read.reduce((int a, int b) => a > b ? a : b);

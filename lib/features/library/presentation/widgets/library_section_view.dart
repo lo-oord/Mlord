@@ -9,12 +9,14 @@ import '../../../../core/domain/manga.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/app_state_view.dart';
 import '../../../../core/widgets/manga_list_tile.dart';
+import '../../../latest/application/latest_providers.dart';
 import '../../application/library_providers.dart';
 import '../../application/reading_providers.dart';
 import '../../domain/library_section.dart';
 import '../library_actions.dart';
 import '../library_section_labels.dart';
 import '../library_sort.dart';
+import 'library_section_skeleton.dart';
 
 class LibrarySectionView extends ConsumerStatefulWidget {
   const LibrarySectionView({
@@ -41,13 +43,23 @@ class _LibrarySectionViewState extends ConsumerState<LibrarySectionView>
   Widget build(BuildContext context) {
     super.build(context);
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final List<Manga> all = ref.watch(librarySectionsProvider)[widget.section] ??
-        const <Manga>[];
+    final AsyncValue<List<Manga>> catalogue = ref.watch(latestMangaProvider);
+    final List<Manga> all =
+        ref.watch(librarySectionsProvider)[widget.section] ?? const <Manga>[];
     final String query = widget.query.trim().toLowerCase();
 
+    // The saved entries need the catalogue to render their tiles.
+    if (catalogue.isLoading &&
+        !catalogue.hasValue &&
+        ref.watch(libraryProvider).isNotEmpty) {
+      return const LibrarySectionSkeleton();
+    }
+
     final List<Manga> items = all
-        .where((Manga manga) =>
-            query.isEmpty || manga.title.toLowerCase().contains(query))
+        .where(
+          (Manga manga) =>
+              query.isEmpty || manga.title.toLowerCase().contains(query),
+        )
         .toList();
 
     final Map<String, int?> lastReads = <String, int?>{
@@ -63,8 +75,10 @@ class _LibrarySectionViewState extends ConsumerState<LibrarySectionView>
       case LibrarySort.rating:
         items.sort((Manga a, Manga b) => b.rating.compareTo(a.rating));
       case LibrarySort.lastRead:
-        items.sort((Manga a, Manga b) =>
-            (lastReads[b.id] ?? -1).compareTo(lastReads[a.id] ?? -1));
+        items.sort(
+          (Manga a, Manga b) =>
+              (lastReads[b.id] ?? -1).compareTo(lastReads[a.id] ?? -1),
+        );
     }
 
     if (items.isEmpty) {
@@ -112,21 +126,21 @@ class _LibrarySectionViewState extends ConsumerState<LibrarySectionView>
               widget.section == LibrarySection.reading && lastRead != null;
 
           return MangaListTile(
-            manga: manga,
-            enableHero: false,
-            lastReadChapter: lastRead,
-            progress: showProgress
-                ? (lastRead / manga.latestChapter).clamp(0, 1).toDouble()
-                : null,
-            onTap: () => context.push(AppRoutes.mangaDetail(manga.id)),
-            onLongPress: (Rect anchor) => showLibraryMangaActions(
-              context: context,
-              ref: ref,
-              manga: manga,
-              section: widget.section,
-              anchor: anchor,
-            ),
-          )
+                manga: manga,
+                enableHero: false,
+                lastReadChapter: lastRead,
+                progress: showProgress
+                    ? (lastRead / manga.latestChapter).clamp(0, 1).toDouble()
+                    : null,
+                onTap: () => context.push(AppRoutes.mangaDetail(manga.id)),
+                onLongPress: (Rect anchor) => showLibraryMangaActions(
+                  context: context,
+                  ref: ref,
+                  manga: manga,
+                  section: widget.section,
+                  anchor: anchor,
+                ),
+              )
               .animate(delay: (index.clamp(0, 8) * 40).ms)
               .fadeIn(duration: 280.ms, curve: Curves.easeOut);
         },

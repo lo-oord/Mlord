@@ -1223,6 +1223,60 @@ abstract class AppLocalizations {
   /// **'{value} ميجابايت'**
   String sizeMb(String value);
 
+  /// No description provided for @detailsSelectedCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} محدد'**
+  String detailsSelectedCount(int count);
+
+  /// No description provided for @detailsSelectAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل'**
+  String get detailsSelectAll;
+
+  /// No description provided for @detailsCloseSelection.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق التحديد'**
+  String get detailsCloseSelection;
+
+  /// No description provided for @detailsMarkRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليم كمقروء'**
+  String get detailsMarkRead;
+
+  /// No description provided for @detailsMarkUnread.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليم كغير مقروء'**
+  String get detailsMarkUnread;
+
+  /// No description provided for @detailsMarkUpTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليم ما قبله كمقروء'**
+  String get detailsMarkUpTo;
+
+  /// No description provided for @detailsDownloadShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل'**
+  String get detailsDownloadShort;
+
+  /// No description provided for @detailsMarkedRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{تم تعليم فصل واحد كمقروء} =2{تم تعليم فصلين كمقروءة} few{تم تعليم {count} فصول كمقروءة} many{تم تعليم {count} فصلًا كمقروءة} other{تم تعليم {count} فصل كمقروء}}'**
+  String detailsMarkedRead(int count);
+
+  /// No description provided for @detailsMarkedUnread.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{تم تعليم فصل واحد كغير مقروء} =2{تم تعليم فصلين كغير مقروءة} few{تم تعليم {count} فصول كغير مقروءة} many{تم تعليم {count} فصلًا كغير مقروءة} other{تم تعليم {count} فصل كغير مقروء}}'**
+  String detailsMarkedUnread(int count);
+
   /// No description provided for @sizeGb.
   ///
   /// In ar, this message translates to:

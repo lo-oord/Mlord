@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+
 import '../../../../core/utils/format.dart';
 
 import '../../../../core/constants/app_sizes.dart';
@@ -17,9 +18,16 @@ import '../../domain/manga_details.dart';
 
 /// Blurred backdrop, cover and the main facts about the manga.
 class DetailsHeader extends StatelessWidget {
-  const DetailsHeader({required this.details, super.key});
+  const DetailsHeader({
+    required this.details,
+    this.skeleton = false,
+    super.key,
+  });
 
   final MangaDetails details;
+
+  /// Draws plain boxes instead of network images for skeleton screens.
+  final bool skeleton;
 
   @override
   Widget build(BuildContext context) {
@@ -35,17 +43,21 @@ class DetailsHeader extends StatelessWidget {
               sigmaX: AppSizes.detailsBackdropBlur,
               sigmaY: AppSizes.detailsBackdropBlur,
             ),
-            child: CachedNetworkImage(
-              imageUrl: details.backgroundUrl,
-              fit: BoxFit.cover,
-              memCacheWidth:
-                  (MediaQuery.sizeOf(context).width * 2).round(),
-              placeholder: (BuildContext context, String url) =>
-                  ColoredBox(color: scheme.surfaceContainerHigh),
-              errorWidget:
-                  (BuildContext context, String url, Object error) =>
-                      ColoredBox(color: scheme.surfaceContainerHigh),
-            ),
+            child: skeleton
+                ? ColoredBox(color: scheme.surfaceContainerHigh)
+                : CachedNetworkImage(
+                    imageUrl: details.backgroundUrl,
+                    fit: BoxFit.cover,
+                    memCacheWidth: (MediaQuery.sizeOf(context).width * 2)
+                        .round(),
+                    placeholder: (BuildContext context, String url) =>
+                        ColoredBox(color: scheme.surfaceContainerHigh),
+                    errorWidget: (
+                      BuildContext context,
+                      String url,
+                      Object error,
+                    ) => ColoredBox(color: scheme.surfaceContainerHigh),
+                  ),
           ),
         ),
         DecoratedBox(
@@ -90,12 +102,21 @@ class DetailsHeader extends StatelessWidget {
                     ),
                     child: AspectRatio(
                       aspectRatio: 2 / 3,
-                      child: AppNetworkImage(
-                        url: details.coverUrl,
-                        borderRadius: AppSizes.detailsCoverRadius,
-                        memCacheWidth:
-                            (AppSizes.detailsCoverWidth * 3).round(),
-                      ),
+                      child: skeleton
+                          ? DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: scheme.onSurface.withValues(alpha: 0.07),
+                                borderRadius: BorderRadius.circular(
+                                  AppSizes.detailsCoverRadius,
+                                ),
+                              ),
+                            )
+                          : AppNetworkImage(
+                              url: details.coverUrl,
+                              borderRadius: AppSizes.detailsCoverRadius,
+                              memCacheWidth: (AppSizes.detailsCoverWidth * 3)
+                                  .round(),
+                            ),
                     ),
                   ),
                 ),

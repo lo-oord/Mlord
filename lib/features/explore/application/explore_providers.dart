@@ -80,7 +80,9 @@ class ExploreController extends AsyncNotifier<ExploreState> {
   }
 
   Future<void> _reload() async {
-    state = const AsyncLoading<ExploreState>();
+    // Keep the current list on screen while the new one loads, so a search or
+    // a pull-to-refresh never drops the page back to a skeleton.
+    if (!state.hasValue) state = const AsyncLoading<ExploreState>();
     try {
       state = AsyncData<ExploreState>(await _loadFirstPage());
     } on Object catch (error, stackTrace) {
@@ -133,5 +135,5 @@ final exploreFacetsProvider = FutureProvider<MangaFacets>((Ref ref) {
 
 final AsyncNotifierProvider<ExploreController, ExploreState> exploreProvider =
     AsyncNotifierProvider<ExploreController, ExploreState>(
-  ExploreController.new,
-);
+      ExploreController.new,
+    );

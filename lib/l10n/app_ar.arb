@@ -317,6 +317,36 @@
       }
     }
   },
+  "detailsSelectedCount": "{count} محدد",
+  "@detailsSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailsSelectAll": "تحديد الكل",
+  "detailsCloseSelection": "إغلاق التحديد",
+  "detailsMarkRead": "تعليم كمقروء",
+  "detailsMarkUnread": "تعليم كغير مقروء",
+  "detailsMarkUpTo": "تعليم ما قبله كمقروء",
+  "detailsDownloadShort": "تحميل",
+  "detailsMarkedRead": "{count, plural, =1{تم تعليم فصل واحد كمقروء} =2{تم تعليم فصلين كمقروءة} few{تم تعليم {count} فصول كمقروءة} many{تم تعليم {count} فصلًا كمقروءة} other{تم تعليم {count} فصل كمقروء}}",
+  "@detailsMarkedRead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailsMarkedUnread": "{count, plural, =1{تم تعليم فصل واحد كغير مقروء} =2{تم تعليم فصلين كغير مقروءة} few{تم تعليم {count} فصول كغير مقروءة} many{تم تعليم {count} فصلًا كغير مقروءة} other{تم تعليم {count} فصل كغير مقروء}}",
+  "@detailsMarkedUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "sizeGb": "{value} جيجابايت",
   "@sizeGb": {
     "placeholders": {

@@ -293,5 +293,35 @@
   "downloadsStatusCompleted": "Completed",
   "downloadsStatusFailed": "Failed",
   "sizeMb": "{value} MB",
+  "detailsSelectedCount": "{count} selected",
+  "@detailsSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailsSelectAll": "Select all",
+  "detailsCloseSelection": "Close selection",
+  "detailsMarkRead": "Mark as read",
+  "detailsMarkUnread": "Mark as unread",
+  "detailsMarkUpTo": "Mark earlier as read",
+  "detailsDownloadShort": "Download",
+  "detailsMarkedRead": "{count, plural, =1{Marked 1 chapter as read} other{Marked {count} chapters as read}}",
+  "@detailsMarkedRead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailsMarkedUnread": "{count, plural, =1{Marked 1 chapter as unread} other{Marked {count} chapters as unread}}",
+  "@detailsMarkedUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "sizeGb": "{value} GB"
 }

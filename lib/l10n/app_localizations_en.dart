@@ -666,6 +666,51 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String detailsSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get detailsSelectAll => 'Select all';
+
+  @override
+  String get detailsCloseSelection => 'Close selection';
+
+  @override
+  String get detailsMarkRead => 'Mark as read';
+
+  @override
+  String get detailsMarkUnread => 'Mark as unread';
+
+  @override
+  String get detailsMarkUpTo => 'Mark earlier as read';
+
+  @override
+  String get detailsDownloadShort => 'Download';
+
+  @override
+  String detailsMarkedRead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Marked $count chapters as read',
+      one: 'Marked 1 chapter as read',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String detailsMarkedUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Marked $count chapters as unread',
+      one: 'Marked 1 chapter as unread',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String sizeGb(String value) {
     return '$value GB';
   }

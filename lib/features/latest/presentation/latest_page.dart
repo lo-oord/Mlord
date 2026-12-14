@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+
 import '../../../core/l10n/l10n.dart';
 
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/utils/snackbars.dart';
+import '../../../core/widgets/app_skeleton.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../../library/presentation/library_actions.dart';
 import '../application/latest_providers.dart';
@@ -20,11 +22,28 @@ import 'widgets/latest_chapter_card.dart';
 import 'widgets/latest_section_header.dart';
 import 'widgets/latest_skeleton.dart';
 
-class LatestPage extends ConsumerWidget {
+class LatestPage extends ConsumerStatefulWidget {
   const LatestPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LatestPage> createState() => _LatestPageState();
+}
+
+class _LatestPageState extends ConsumerState<LatestPage> {
+  bool _timedOut = false;
+
+  void _onTimeout() {
+    if (!mounted || _timedOut) return;
+    setState(() => _timedOut = true);
+  }
+
+  void _retry() {
+    setState(() => _timedOut = false);
+    ref.invalidate(latestMangaProvider);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final AsyncValue<List<Manga>> latest = ref.watch(latestMangaProvider);
     final List<Manga> featured = ref.watch(featuredMangaProvider);
     final int heroIndex = ref.watch(heroIndexProvider);
@@ -34,6 +53,10 @@ class LatestPage extends ConsumerWidget {
     final Color? heroColor = heroManga == null
         ? null
         : ref.watch(coverPaletteProvider(heroManga.coverUrl)).value;
+
+    ref.listen(latestMangaProvider, (_, AsyncValue<List<Manga>> next) {
+      if (next.hasValue && _timedOut) setState(() => _timedOut = false);
+    });
 
     return Scaffold(
       body: Stack(
@@ -54,32 +77,59 @@ class LatestPage extends ConsumerWidget {
             edgeOffset: MediaQuery.paddingOf(context).top,
             color: Theme.of(context).colorScheme.primary,
             backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-            child: latest.when(
-              loading: () => const LatestSkeleton(),
-              error: (Object error, StackTrace stack) => _ScrollableState(
-                child: AppStateView(
-                  icon: PhosphorIconsRegular.warningCircle,
-                  title: context.l10n.latestErrorTitle,
-                  description: context.l10n.latestErrorDescription,
-                  onRetry: () => ref.invalidate(latestMangaProvider),
-                ),
-              ),
-              data: (List<Manga> items) {
-                if (items.isEmpty) {
-                  return _ScrollableState(
-                    child: AppStateView(
-                      icon: PhosphorIconsRegular.books,
-                      title: context.l10n.latestEmptyTitle,
-                      description: context.l10n.latestEmptyDescription,
-                    ),
-                  );
-                }
-                return _LatestContent(items: items);
-              },
-            ),
+            child: SkeletonFade(child: _buildBody(context, latest)),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, AsyncValue<List<Manga>> latest) {
+    if (_timedOut) {
+      return KeyedSubtree(
+        key: const ValueKey<String>('latest-error'),
+        child: _ScrollableState(child: _errorView(context)),
+      );
+    }
+
+    return latest.when(
+      skipLoadingOnRefresh: true,
+      loading: () => LoadingTimeout(
+        key: const ValueKey<String>('latest-loading'),
+        onTimeout: _onTimeout,
+        child: const LatestSkeleton(),
+      ),
+      error: (Object error, StackTrace stack) => KeyedSubtree(
+        key: const ValueKey<String>('latest-error'),
+        child: _ScrollableState(child: _errorView(context)),
+      ),
+      data: (List<Manga> items) {
+        if (items.isEmpty) {
+          return KeyedSubtree(
+            key: const ValueKey<String>('latest-empty'),
+            child: _ScrollableState(
+              child: AppStateView(
+                icon: PhosphorIconsRegular.books,
+                title: context.l10n.latestEmptyTitle,
+                description: context.l10n.latestEmptyDescription,
+              ),
+            ),
+          );
+        }
+        return KeyedSubtree(
+          key: const ValueKey<String>('latest-data'),
+          child: _LatestContent(items: items),
+        );
+      },
+    );
+  }
+
+  Widget _errorView(BuildContext context) {
+    return AppStateView(
+      icon: PhosphorIconsRegular.warningCircle,
+      title: context.l10n.latestErrorTitle,
+      description: context.l10n.latestErrorDescription,
+      onRetry: _retry,
     );
   }
 }
@@ -122,24 +172,27 @@ class _LatestContent extends ConsumerWidget {
             itemBuilder: (BuildContext context, int index) {
               final Manga manga = items[index];
               return RepaintBoundary(
-                child: LatestChapterCard(
-                  manga: manga,
-                  onTap: () => context.push(AppRoutes.mangaDetail(manga.id)),
-                  onLongPress: (Rect anchor) => showLatestMangaActions(
-                    context: context,
-                    ref: ref,
-                    manga: manga,
-                    anchor: anchor,
-                  ),
-                )
-                    .animate(delay: (index.clamp(0, 8) * 55).ms)
-                    .fadeIn(duration: 320.ms, curve: Curves.easeOut)
-                    .slideY(
-                      begin: 0.08,
-                      end: 0,
-                      duration: 320.ms,
-                      curve: Curves.easeOutCubic,
-                    ),
+                key: ValueKey<String>(manga.id),
+                child:
+                    LatestChapterCard(
+                          manga: manga,
+                          onTap: () =>
+                              context.push(AppRoutes.mangaDetail(manga.id)),
+                          onLongPress: (Rect anchor) => showLatestMangaActions(
+                            context: context,
+                            ref: ref,
+                            manga: manga,
+                            anchor: anchor,
+                          ),
+                        )
+                        .animate(delay: (index.clamp(0, 8) * 55).ms)
+                        .fadeIn(duration: 320.ms, curve: Curves.easeOut)
+                        .slideY(
+                          begin: 0.08,
+                          end: 0,
+                          duration: 320.ms,
+                          curve: Curves.easeOutCubic,
+                        ),
               );
             },
           ),
@@ -172,7 +225,9 @@ class _ScrollableState extends StatelessWidget {
             ),
             child: Center(
               child: Padding(
-                padding: const EdgeInsets.only(bottom: AppSizes.pageBottomInset),
+                padding: const EdgeInsets.only(
+                  bottom: AppSizes.pageBottomInset,
+                ),
                 child: child,
               ),
             ),

@@ -678,6 +678,57 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String detailsSelectedCount(int count) {
+    return '$count محدد';
+  }
+
+  @override
+  String get detailsSelectAll => 'تحديد الكل';
+
+  @override
+  String get detailsCloseSelection => 'إغلاق التحديد';
+
+  @override
+  String get detailsMarkRead => 'تعليم كمقروء';
+
+  @override
+  String get detailsMarkUnread => 'تعليم كغير مقروء';
+
+  @override
+  String get detailsMarkUpTo => 'تعليم ما قبله كمقروء';
+
+  @override
+  String get detailsDownloadShort => 'تحميل';
+
+  @override
+  String detailsMarkedRead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تعليم $count فصل كمقروء',
+      many: 'تم تعليم $count فصلًا كمقروءة',
+      few: 'تم تعليم $count فصول كمقروءة',
+      two: 'تم تعليم فصلين كمقروءة',
+      one: 'تم تعليم فصل واحد كمقروء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String detailsMarkedUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تعليم $count فصل كغير مقروء',
+      many: 'تم تعليم $count فصلًا كغير مقروءة',
+      few: 'تم تعليم $count فصول كغير مقروءة',
+      two: 'تم تعليم فصلين كغير مقروءة',
+      one: 'تم تعليم فصل واحد كغير مقروء',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String sizeGb(String value) {
     return '$value جيجابايت';
   }
