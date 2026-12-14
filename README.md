@@ -1,1 +1,25 @@
 # Mlord
+
+تطبيق قراءة مانجا مبني بـ Flutter، المرحلة الأولى (الهيكل، الثيم، الشاشة الافتتاحية وشريط التنقل).
+
+## التشغيل
+
+```bash
+flutter pub get
+flutter run
+```
+
+## البناء
+
+```bash
+flutter build apk --release
+```
+
+يبني GitHub Actions ملف APK تلقائيًا عند كل دفع إلى `main` ويرفعه كـ Artifact باسم `Mlord-release.apk`.
+
+## الهيكل
+
+Feature-first Clean Architecture: `lib/core` للثيم والثوابت والتنقل والمكونات المشتركة، و`lib/features` لكل شاشة.
+
+- الحزمة: `com.mlord.app`
+- Flutter 3.50.3 / Dart 3.14.3، Material 3، الوضع الداكن افتراضيًا.
