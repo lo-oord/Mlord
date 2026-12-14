@@ -1,0 +1,36 @@
+/// One manga provider the app can read from.
+class SourceInfo {
+  const SourceInfo({
+    required this.id,
+    required this.name,
+    required this.logoAsset,
+    required this.homepage,
+    required this.language,
+  });
+
+  final String id;
+  final String name;
+  final String logoAsset;
+  final String homepage;
+  final String language;
+}
+
+/// Every source that ships with the app.
+abstract final class AppSources {
+  static const SourceInfo teamX = SourceInfo(
+    id: 'teamx',
+    name: 'Team X',
+    logoAsset: 'assets/icons/teamx.png',
+    homepage: 'https://fareeqx.com',
+    language: 'ar',
+  );
+
+  static const List<SourceInfo> all = <SourceInfo>[teamX];
+
+  static SourceInfo? byId(String id) {
+    for (final SourceInfo source in all) {
+      if (source.id == id) return source;
+    }
+    return null;
+  }
+}

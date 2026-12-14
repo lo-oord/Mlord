@@ -8,6 +8,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/domain/manga.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/app_haptics.dart';
+import '../../../../core/utils/format.dart';
 import '../../../../core/utils/hero_tags.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/app_network_image.dart';
@@ -126,16 +127,18 @@ class _LatestChapterCardState extends State<LatestChapterCard> {
                             color: scheme.onSurface,
                           ),
                         ),
-                        const SizedBox(height: AppSizes.xs),
-                        Text(
-                          manga.genres.join(AppStrings.genresSeparator),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.label.copyWith(
-                            fontSize: 12,
-                            color: scheme.onSurfaceVariant,
+                        if (manga.genres.isNotEmpty) ...<Widget>[
+                          const SizedBox(height: AppSizes.xs),
+                          Text(
+                            manga.genres.join(AppStrings.genresSeparator),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.label.copyWith(
+                              fontSize: 12,
+                              color: scheme.onSurfaceVariant,
+                            ),
                           ),
-                        ),
+                        ],
                         const SizedBox(height: AppSizes.sm),
                         Wrap(
                           spacing: AppSizes.sm,
@@ -144,7 +147,7 @@ class _LatestChapterCardState extends State<LatestChapterCard> {
                           children: <Widget>[
                             _Badge(
                               label: context.l10n.chapterNumber(
-                                manga.latestChapter,
+                                formatChapterNumber(manga.latestChapter),
                               ),
                             ),
                             if (manga.isFresh)
@@ -157,30 +160,32 @@ class _LatestChapterCardState extends State<LatestChapterCard> {
                           runSpacing: AppSizes.xs,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: <Widget>[
-                            StatusBadge(status: manga.status),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                Icon(
-                                  PhosphorIconsRegular.clock,
-                                  size: 12,
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                                const SizedBox(width: AppSizes.xs),
-                                Text(
-                                  formatRelativeTime(
-                                    context.l10n,
-                                    manga.updatedAt,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTextStyles.label.copyWith(
-                                    fontSize: 11.5,
+                            if (manga.status != null)
+                              StatusBadge(status: manga.status!),
+                            if (manga.updatedAt != null)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Icon(
+                                    PhosphorIconsRegular.clock,
+                                    size: 12,
                                     color: scheme.onSurfaceVariant,
                                   ),
-                                ),
-                              ],
-                            ),
+                                  const SizedBox(width: AppSizes.xs),
+                                  Text(
+                                    formatRelativeTime(
+                                      context.l10n,
+                                      manga.updatedAt!,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTextStyles.label.copyWith(
+                                      fontSize: 11.5,
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
                           ],
                         ),
                       ],

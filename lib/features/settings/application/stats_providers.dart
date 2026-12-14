@@ -11,20 +11,20 @@ import '../domain/user_stats_repository.dart';
 
 final Provider<UserProfileRepository> userProfileRepositoryProvider =
     Provider<UserProfileRepository>(
-  (Ref ref) => const LocalUserProfileRepository(),
-);
+      (Ref ref) => const LocalUserProfileRepository(),
+    );
 
-final Provider<UserProfile> userProfileProvider =
-    Provider<UserProfile>((Ref ref) {
+final Provider<UserProfile> userProfileProvider = Provider<UserProfile>((
+  Ref ref,
+) {
   return ref.watch(userProfileRepositoryProvider).read();
 });
 
 final Provider<UserStatsRepository> userStatsRepositoryProvider =
     Provider<UserStatsRepository>(
-  (Ref ref) => SharedPrefsUserStatsRepository(
-    ref.watch(sharedPreferencesProvider),
-  ),
-);
+      (Ref ref) =>
+          SharedPrefsUserStatsRepository(ref.watch(sharedPreferencesProvider)),
+    );
 
 final Provider<int> streakDaysProvider = Provider<int>((Ref ref) {
   return ref.watch(userStatsRepositoryProvider).readStreak();
@@ -32,10 +32,10 @@ final Provider<int> streakDaysProvider = Provider<int>((Ref ref) {
 
 /// Total chapters marked as read in the whole library.
 final Provider<int> chaptersReadProvider = Provider<int>((Ref ref) {
-  final Map<String, Set<int>> progress = ref.watch(readChaptersProvider);
+  final Map<String, Set<double>> progress = ref.watch(readChaptersProvider);
   return progress.values.fold<int>(
     0,
-    (int sum, Set<int> chapters) => sum + chapters.length,
+    (int sum, Set<double> chapters) => sum + chapters.length,
   );
 });
 

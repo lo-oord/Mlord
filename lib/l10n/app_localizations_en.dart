@@ -69,7 +69,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Manga details and chapters arrive in a later stage.';
 
   @override
-  String chapterNumber(int number) {
+  String chapterNumber(String number) {
     return 'Chapter $number';
   }
 
@@ -113,7 +113,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailsShare => 'Share';
 
   @override
-  String detailsContinueReading(int chapter) {
+  String detailsContinueReading(String chapter) {
     return 'Continue - Chapter $chapter';
   }
 
@@ -123,7 +123,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String detailsDownloadChapter(int chapter) {
+  String detailsDownloadChapter(String chapter) {
     return 'Download chapter $chapter';
   }
 
@@ -280,7 +280,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuReread => 'Read again';
 
   @override
-  String libraryLastRead(int chapter) {
+  String libraryLastRead(String chapter) {
     return 'Last read: Chapter $chapter';
   }
 
@@ -452,14 +452,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSourcesDescription =>
-      'Manga sources appear here with the option to turn each one on or off.';
+      'Turn on the sources you want to read from.';
 
   @override
-  String get settingsSourcesEmptyTitle => 'No sources yet';
+  String get settingsSourcesEmptyTitle => 'No source is on';
 
   @override
   String get settingsSourcesEmptyDescription =>
-      'Sources are added in a later stage.';
+      'Turn on a source to load manga in the app.';
+
+  @override
+  String get sourceTeamXDescription => 'Arabic manga from Team X';
+
+  @override
+  String get detailsSortHint =>
+      'Long press the chapters title to change the order';
+
+  @override
+  String get sourcesAllOff => 'All sources are off. Turn one on in settings.';
 
   @override
   String get settingsClearCache => 'Clear image cache';

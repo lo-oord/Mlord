@@ -69,7 +69,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mangaDetailsSoon => 'ستظهر تفاصيل المانجا والفصول في مرحلة قادمة.';
 
   @override
-  String chapterNumber(int number) {
+  String chapterNumber(String number) {
     return 'الفصل $number';
   }
 
@@ -114,7 +114,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get detailsShare => 'مشاركة';
 
   @override
-  String detailsContinueReading(int chapter) {
+  String detailsContinueReading(String chapter) {
     return 'تابع القراءة - الفصل $chapter';
   }
 
@@ -124,7 +124,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String detailsDownloadChapter(int chapter) {
+  String detailsDownloadChapter(String chapter) {
     return 'تحميل الفصل $chapter';
   }
 
@@ -279,7 +279,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get menuReread => 'إعادة القراءة';
 
   @override
-  String libraryLastRead(int chapter) {
+  String libraryLastRead(String chapter) {
     return 'آخر قراءة: الفصل $chapter';
   }
 
@@ -467,14 +467,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsSourcesDescription =>
-      'ستظهر هنا مصادر المانجا مع إمكانية تفعيلها وإيقافها.';
+      'فعّل المصادر التي تريد القراءة منها أو أوقفها.';
 
   @override
-  String get settingsSourcesEmptyTitle => 'لا توجد مصادر بعد';
+  String get settingsSourcesEmptyTitle => 'لا يوجد مصدر مفعّل';
 
   @override
   String get settingsSourcesEmptyDescription =>
-      'ستُضاف المصادر في مرحلة قادمة.';
+      'فعّل مصدرًا لعرض المانجا في التطبيق.';
+
+  @override
+  String get sourceTeamXDescription => 'مانجا عربية من فريق Team X';
+
+  @override
+  String get detailsSortHint => 'اضغط مطولًا على عنوان الفصول لتغيير الترتيب';
+
+  @override
+  String get sourcesAllOff => 'كل المصادر موقوفة. فعّل مصدرًا من الإعدادات.';
 
   @override
   String get settingsClearCache => 'مسح ذاكرة الصور المؤقتة';

@@ -1,3 +1,5 @@
+import '../utils/format.dart';
+
 abstract final class AppRoutes {
   static const String splash = '/';
   static const String latest = '/latest';
@@ -8,5 +10,6 @@ abstract final class AppRoutes {
   static const String downloads = '/downloads';
 
   static String mangaDetail(String id) => '/manga/$id';
-  static String reader(String id, int chapter) => '/manga/$id/chapter/$chapter';
+  static String reader(String id, double chapter) =>
+      '/manga/$id/chapter/${formatChapterNumber(chapter)}';
 }

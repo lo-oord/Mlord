@@ -5,6 +5,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/format.dart';
 import '../../../library/application/reading_providers.dart';
 import 'reader_settings_tiles.dart';
 
@@ -75,12 +76,12 @@ Future<void> showReaderChaptersSheet({
   required BuildContext context,
   required WidgetRef ref,
   required String mangaId,
-  required List<int> chapters,
-  required int current,
-  required ValueChanged<int> onSelected,
+  required List<double> chapters,
+  required double current,
+  required ValueChanged<double> onSelected,
 }) {
-  final Set<int> read = ref.read(readChaptersForProvider(mangaId));
-  final List<int> ordered = chapters.reversed.toList(growable: false);
+  final Set<double> read = ref.read(readChaptersForProvider(mangaId));
+  final List<double> ordered = chapters.reversed.toList(growable: false);
 
   return showModalBottomSheet<void>(
     context: context,
@@ -105,7 +106,7 @@ Future<void> showReaderChaptersSheet({
             separatorBuilder: (BuildContext context, int index) =>
                 const SizedBox(height: 2),
             itemBuilder: (BuildContext context, int index) {
-              final int number = ordered[index];
+              final double number = ordered[index];
               final bool isCurrent = number == current;
               final bool isRead = read.contains(number);
 
@@ -131,8 +132,8 @@ Future<void> showReaderChaptersSheet({
                           isCurrent
                               ? PhosphorIconsRegular.bookOpenText
                               : isRead
-                                  ? PhosphorIconsRegular.checkCircle
-                                  : PhosphorIconsRegular.circle,
+                              ? PhosphorIconsRegular.checkCircle
+                              : PhosphorIconsRegular.circle,
                           size: 17,
                           color: isCurrent
                               ? scheme.primary
@@ -141,11 +142,14 @@ Future<void> showReaderChaptersSheet({
                         const SizedBox(width: AppSizes.md),
                         Expanded(
                           child: Text(
-                            context.l10n.chapterNumber(number),
+                            context.l10n.chapterNumber(
+                              formatChapterNumber(number),
+                            ),
                             style: AppTextStyles.label.copyWith(
                               fontSize: 13.5,
-                              fontWeight:
-                                  isCurrent ? FontWeight.w700 : FontWeight.w500,
+                              fontWeight: isCurrent
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
                               color: isCurrent || !isRead
                                   ? scheme.onSurface
                                   : scheme.onSurfaceVariant,
@@ -203,8 +207,9 @@ Future<void> showReaderSettingsSheet({
                                 .colorScheme
                                 .surfaceContainerHigh
                                 .withValues(alpha: 0.5),
-                            borderRadius:
-                                BorderRadius.circular(AppSizes.radiusMd),
+                            borderRadius: BorderRadius.circular(
+                              AppSizes.radiusMd,
+                            ),
                           ),
                           child: tile,
                         ),

@@ -21,8 +21,7 @@ class HeroSection extends ConsumerWidget {
     if (items.isEmpty) return const SizedBox.shrink();
 
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final int index =
-        ref.watch(heroIndexProvider).clamp(0, items.length - 1);
+    final int index = ref.watch(heroIndexProvider).clamp(0, items.length - 1);
     final Manga current = items[index];
 
     return Column(
@@ -64,16 +63,18 @@ class HeroSection extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: AppSizes.sm),
-              Text(
-                current.genres.join(AppStrings.genresSeparator),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.label.copyWith(
-                  color: scheme.onSurfaceVariant,
+              if (current.genres.isNotEmpty) ...<Widget>[
+                const SizedBox(height: AppSizes.sm),
+                Text(
+                  current.genres.join(AppStrings.genresSeparator),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.label.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

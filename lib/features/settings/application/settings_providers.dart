@@ -67,6 +67,16 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setReaderHideDelay(ReaderHideDelay delay) =>
       _save(state.copyWith(readerHideDelay: delay));
 
+  void setSourceEnabled(String id, bool enabled) {
+    final Set<String> sources = <String>{...state.enabledSources};
+    if (enabled) {
+      sources.add(id);
+    } else {
+      sources.remove(id);
+    }
+    _save(state.copyWith(enabledSources: sources));
+  }
+
   void _save(AppSettings next) {
     _repository.write(next);
     state = next;

@@ -16,7 +16,7 @@ class _PagedEntry {
     required this.page,
   });
 
-  final int chapter;
+  final double chapter;
   final int index;
   final ReaderPage page;
 }
@@ -40,12 +40,12 @@ class ReaderPagedView extends StatefulWidget {
   final ReaderMetrics metrics;
   final ReaderPalette palette;
   final ReaderPageDirection direction;
-  final int initialChapter;
+  final double initialChapter;
   final int initialPage;
 
-  final void Function(int chapter, int page, int pageCount, double progress)
-      onPosition;
-  final ValueChanged<int> onRetry;
+  final void Function(double chapter, int page, int pageCount, double progress)
+  onPosition;
+  final ValueChanged<double> onRetry;
   final VoidCallback onBackToDetails;
 
   @override
@@ -62,20 +62,22 @@ class ReaderPagedViewState extends State<ReaderPagedView> {
   /// Jumps inside the current chapter, used by the progress slider.
   void jumpToFraction(double fraction) {
     final PageController? controller = _controller;
-    final int? chapter = _chapter;
+    final double? chapter = _chapter;
     if (controller == null || chapter == null) return;
     final List<ReaderPage> pages =
         widget.state.chapter(chapter)?.pages ?? const <ReaderPage>[];
     if (pages.isEmpty) return;
-    final int page =
-        (fraction * pages.length).floor().clamp(0, pages.length - 1);
+    final int page = (fraction * pages.length).floor().clamp(
+      0,
+      pages.length - 1,
+    );
     final int target = _indexOf(_entries, chapter, page);
     if (target < 0) return;
     controller.jumpToPage(target);
   }
 
   PageController? _controller;
-  int? _chapter;
+  double? _chapter;
   int? _page;
   bool _zoomed = false;
   String _signature = '';
@@ -86,11 +88,9 @@ class ReaderPagedViewState extends State<ReaderPagedView> {
       final List<ReaderPage>? pages = chapter.pages;
       if (pages == null) continue;
       for (int i = 0; i < pages.length; i++) {
-        entries.add(_PagedEntry(
-          chapter: chapter.number,
-          index: i,
-          page: pages[i],
-        ));
+        entries.add(
+          _PagedEntry(chapter: chapter.number, index: i, page: pages[i]),
+        );
       }
     }
     return entries;
@@ -102,7 +102,7 @@ class ReaderPagedViewState extends State<ReaderPagedView> {
     super.dispose();
   }
 
-  int _indexOf(List<_PagedEntry> entries, int chapter, int page) {
+  int _indexOf(List<_PagedEntry> entries, double chapter, int page) {
     for (int i = 0; i < entries.length; i++) {
       if (entries[i].chapter == chapter && entries[i].index == page) return i;
     }
@@ -118,8 +118,9 @@ class ReaderPagedViewState extends State<ReaderPagedView> {
       widget.initialChapter,
       widget.initialPage,
     );
-    final PageController controller =
-        PageController(initialPage: wanted < 0 ? 0 : wanted);
+    final PageController controller = PageController(
+      initialPage: wanted < 0 ? 0 : wanted,
+    );
     _chapter = entries.isEmpty ? null : entries[controller.initialPage].chapter;
     _page = entries.isEmpty ? null : entries[controller.initialPage].index;
     _controller = controller;
@@ -129,7 +130,7 @@ class ReaderPagedViewState extends State<ReaderPagedView> {
   /// Keeps the same page in view when a chapter is added before it.
   void _keepPosition(List<_PagedEntry> entries) {
     final PageController? controller = _controller;
-    final int? chapter = _chapter;
+    final double? chapter = _chapter;
     final int? page = _page;
     if (controller == null || chapter == null || page == null) return;
     final int target = _indexOf(entries, chapter, page);
@@ -202,7 +203,8 @@ class ReaderPagedViewState extends State<ReaderPagedView> {
             _chapter = entry.chapter;
             _page = entry.index;
             final List<ReaderPage> pages =
-                widget.state.chapter(entry.chapter)?.pages ?? const <ReaderPage>[];
+                widget.state.chapter(entry.chapter)?.pages ??
+                const <ReaderPage>[];
             widget.onPosition(
               entry.chapter,
               entry.index,

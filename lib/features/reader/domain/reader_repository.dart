@@ -6,8 +6,8 @@ import 'reader_page.dart';
 /// mock without touching any widget.
 abstract interface class ReaderRepository {
   /// Chapter numbers of one manga, ascending.
-  Future<List<int>> getChapters(String mangaId);
+  Future<List<double>> getChapters(String mangaId);
 
   /// Pages of one chapter, in reading order.
-  Future<List<ReaderPage>> getPages(String mangaId, int chapterNumber);
+  Future<List<ReaderPage>> getPages(String mangaId, double chapterNumber);
 }

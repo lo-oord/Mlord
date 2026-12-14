@@ -62,7 +62,7 @@ class _LibrarySectionViewState extends ConsumerState<LibrarySectionView>
         )
         .toList();
 
-    final Map<String, int?> lastReads = <String, int?>{
+    final Map<String, double?> lastReads = <String, double?>{
       for (final Manga manga in items)
         manga.id: ref.watch(lastReadChapterProvider(manga.id)),
     };
@@ -121,7 +121,7 @@ class _LibrarySectionViewState extends ConsumerState<LibrarySectionView>
         ),
         itemBuilder: (BuildContext context, int index) {
           final Manga manga = items[index];
-          final int? lastRead = lastReads[manga.id];
+          final double? lastRead = lastReads[manga.id];
           final bool showProgress =
               widget.section == LibrarySection.reading && lastRead != null;
 

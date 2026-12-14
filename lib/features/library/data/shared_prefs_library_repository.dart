@@ -19,8 +19,7 @@ class SharedPrefsLibraryRepository implements LibraryRepository {
     final String? raw = _prefs.getString(_entriesKey);
     if (raw == null || raw.isEmpty) return <String, LibraryEntry>{};
     try {
-      final Map<String, dynamic> data =
-          jsonDecode(raw) as Map<String, dynamic>;
+      final Map<String, dynamic> data = jsonDecode(raw) as Map<String, dynamic>;
       return <String, LibraryEntry>{
         for (final MapEntry<String, dynamic> entry in data.entries)
           entry.key: LibraryEntry.fromJson(
@@ -42,28 +41,27 @@ class SharedPrefsLibraryRepository implements LibraryRepository {
   }
 
   @override
-  Map<String, Set<int>> readProgress() {
+  Map<String, Set<double>> readProgress() {
     final String? raw = _prefs.getString(_progressKey);
-    if (raw == null || raw.isEmpty) return <String, Set<int>>{};
+    if (raw == null || raw.isEmpty) return <String, Set<double>>{};
     try {
-      final Map<String, dynamic> data =
-          jsonDecode(raw) as Map<String, dynamic>;
-      return <String, Set<int>>{
+      final Map<String, dynamic> data = jsonDecode(raw) as Map<String, dynamic>;
+      return <String, Set<double>>{
         for (final MapEntry<String, dynamic> entry in data.entries)
-          entry.key: <int>{
+          entry.key: <double>{
             for (final Object? value in entry.value as List<dynamic>)
-              if (value is int) value,
+              if (value is num) value.toDouble(),
           },
       };
     } on FormatException {
-      return <String, Set<int>>{};
+      return <String, Set<double>>{};
     }
   }
 
   @override
-  Future<void> writeProgress(Map<String, Set<int>> progress) async {
+  Future<void> writeProgress(Map<String, Set<double>> progress) async {
     final Map<String, Object?> data = <String, Object?>{
-      for (final MapEntry<String, Set<int>> entry in progress.entries)
+      for (final MapEntry<String, Set<double>> entry in progress.entries)
         entry.key: entry.value.toList()..sort(),
     };
     await _prefs.setString(_progressKey, jsonEncode(data));

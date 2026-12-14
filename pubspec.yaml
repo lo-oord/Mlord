@@ -25,6 +25,8 @@ dependencies:
   skeletonizer: 3.0.0
   wakelock_plus: 1.8.2
   volume_controller: 3.7.1
+  http: 1.7.0
+  html: 0.15.8
 
 dev_dependencies:
   flutter_test:

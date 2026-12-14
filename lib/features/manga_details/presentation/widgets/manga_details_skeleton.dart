@@ -26,7 +26,7 @@ class MangaDetailsSkeleton extends StatelessWidget {
     final List<MangaChapter> chapters = List<MangaChapter>.generate(
       4,
       (int index) => MangaChapter(
-        number: 12 - index,
+        number: (12 - index).toDouble(),
         publishedAt: now.subtract(Duration(days: index * 4)),
       ),
     );
@@ -126,7 +126,7 @@ class MangaDetailsSkeleton extends StatelessWidget {
                   const SizedBox(height: AppSizes.sm),
               itemBuilder: (BuildContext context, int index) {
                 return ChapterTile(
-                  key: ValueKey<int>(details.chapters[index].number),
+                  key: ValueKey<double>(details.chapters[index].number),
                   chapter: details.chapters[index],
                   coverUrl: '',
                   isRead: index.isOdd,

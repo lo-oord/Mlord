@@ -47,6 +47,7 @@ class AppSettings {
     this.readerShowDivider = true,
     this.readerAutoHide = true,
     this.readerHideDelay = ReaderHideDelay.normal,
+    this.enabledSources = const <String>{'teamx'},
   });
 
   static const AppSettings defaults = AppSettings();
@@ -69,6 +70,9 @@ class AppSettings {
   final bool readerShowDivider;
   final bool readerAutoHide;
   final ReaderHideDelay readerHideDelay;
+
+  /// Ids of the sources the user turned on.
+  final Set<String> enabledSources;
 
   double get textScale => switch (fontSize) {
     AppFontSize.small => 0.88,
@@ -98,6 +102,7 @@ class AppSettings {
     bool? readerShowDivider,
     bool? readerAutoHide,
     ReaderHideDelay? readerHideDelay,
+    Set<String>? enabledSources,
   }) {
     return AppSettings(
       theme: theme ?? this.theme,
@@ -117,6 +122,7 @@ class AppSettings {
       readerShowDivider: readerShowDivider ?? this.readerShowDivider,
       readerAutoHide: readerAutoHide ?? this.readerAutoHide,
       readerHideDelay: readerHideDelay ?? this.readerHideDelay,
+      enabledSources: enabledSources ?? this.enabledSources,
     );
   }
 }

@@ -47,8 +47,8 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
   bool _timedOut = false;
 
   /// Selected chapter numbers, not positions, so sorting never breaks them.
-  final Set<int> _selected = <int>{};
-  int? _rangeAnchor;
+  final Set<double> _selected = <double>{};
+  double? _rangeAnchor;
 
   bool get _selecting => _selected.isNotEmpty;
 
@@ -80,22 +80,22 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
     ref.invalidate(mangaDetailsProvider(widget.mangaId));
   }
 
-  void _openChapter(MangaDetails details, int chapterNumber) {
+  void _openChapter(MangaDetails details, double chapterNumber) {
     ref.read(readChaptersProvider.notifier).markRead(details.id, chapterNumber);
     context.push(AppRoutes.reader(details.id, chapterNumber));
   }
 
   void _startReading(MangaDetails details) {
-    final Set<int> read = ref.read(readChaptersForProvider(details.id));
-    final List<int> ascending =
+    final Set<double> read = ref.read(readChaptersForProvider(details.id));
+    final List<double> ascending =
         details.chapters.map((MangaChapter chapter) => chapter.number).toList()
           ..sort();
     if (ascending.isEmpty) return;
-    final int lastRead = read.isEmpty
+    final double lastRead = read.isEmpty
         ? -1
-        : read.reduce((int a, int b) => a > b ? a : b);
-    final int target = ascending.firstWhere(
-      (int number) => number > lastRead,
+        : read.reduce((double a, double b) => a > b ? a : b);
+    final double target = ascending.firstWhere(
+      (double number) => number > lastRead,
       orElse: () => ascending.last,
     );
     _openChapter(details, target);
@@ -135,11 +135,11 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
       return;
     }
 
-    final int anchor = _rangeAnchor ?? chapter.number;
-    final int low = math.min(anchor, chapter.number);
-    final int high = math.max(anchor, chapter.number);
+    final double anchor = _rangeAnchor ?? chapter.number;
+    final double low = math.min(anchor, chapter.number);
+    final double high = math.max(anchor, chapter.number);
     setState(() {
-      _selected.addAll(<int>{
+      _selected.addAll(<double>{
         for (final MangaChapter item in details.chapters)
           if (item.number >= low && item.number <= high) item.number,
       });
@@ -148,7 +148,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
   }
 
   void _toggleSelectAll(MangaDetails details) {
-    final Set<int> all = <int>{
+    final Set<double> all = <double>{
       for (final MangaChapter chapter in details.chapters) chapter.number,
     };
     setState(() {
@@ -164,11 +164,11 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
   }
 
   void _toggleRead(MangaDetails details) {
-    final Set<int> before =
-        ref.read(readChaptersProvider)[details.id] ?? const <int>{};
-    final Set<int> targets = <int>{..._selected};
+    final Set<double> before =
+        ref.read(readChaptersProvider)[details.id] ?? const <double>{};
+    final Set<double> targets = <double>{..._selected};
     final bool allRead = targets.every(before.contains);
-    final Set<int> after = <int>{...before};
+    final Set<double> after = <double>{...before};
     if (allRead) {
       after.removeAll(targets);
     } else {
@@ -184,10 +184,10 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
   }
 
   void _markReadUpTo(MangaDetails details) {
-    final int limit = _selected.reduce(math.max);
-    final Set<int> before =
-        ref.read(readChaptersProvider)[details.id] ?? const <int>{};
-    final Set<int> after = <int>{...before};
+    final double limit = _selected.reduce(math.max);
+    final Set<double> before =
+        ref.read(readChaptersProvider)[details.id] ?? const <double>{};
+    final Set<double> after = <double>{...before};
     int added = 0;
     for (final MangaChapter chapter in details.chapters) {
       if (chapter.number <= limit && after.add(chapter.number)) added++;
@@ -203,8 +203,8 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
 
   void _commit({
     required MangaDetails details,
-    required Set<int> before,
-    required Set<int> after,
+    required Set<double> before,
+    required Set<double> after,
     required bool read,
     required int count,
   }) {
@@ -311,7 +311,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
             ? b.number.compareTo(a.number)
             : a.number.compareTo(b.number),
       );
-    final Set<int> read = ref.watch(readChaptersForProvider(details.id));
+    final Set<double> read = ref.watch(readChaptersForProvider(details.id));
     final int chapterCount = details.chapters.length;
     final bool allSelected = _selecting && _selected.length >= chapterCount;
     final bool allRead = _selecting && _selected.every(read.contains);
@@ -462,7 +462,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                   final MangaChapter chapter = chapters[index];
                   return RepaintBoundary(
                     child: ChapterTile(
-                      key: ValueKey<int>(chapter.number),
+                      key: ValueKey<double>(chapter.number),
                       chapter: chapter,
                       coverUrl: details.coverUrl,
                       isRead: read.contains(chapter.number),

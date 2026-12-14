@@ -6,6 +6,7 @@ import '../constants/app_sizes.dart';
 import '../constants/app_strings.dart';
 import '../domain/manga.dart';
 import '../theme/app_text_styles.dart';
+import '../utils/format.dart';
 import '../utils/app_haptics.dart';
 import '../utils/hero_tags.dart';
 import 'app_network_image.dart';
@@ -29,7 +30,7 @@ class MangaListTile extends StatefulWidget {
   final VoidCallback onTap;
   final Future<void> Function(Rect anchor)? onLongPress;
   final double? progress;
-  final int? lastReadChapter;
+  final double? lastReadChapter;
   final bool enableHero;
 
   /// Draws a plain cover box instead of a network image for skeleton screens.
@@ -143,7 +144,11 @@ class _MangaListTileState extends State<MangaListTile> {
                               ),
                               const SizedBox(height: AppSizes.xs + 2),
                               Text(
-                                '${context.l10n.mangaWord}${AppStrings.genresSeparator}${manga.releaseYear}',
+                                manga.releaseYear == null
+                                    ? context.l10n.mangaWord
+                                    : '${context.l10n.mangaWord}'
+                                          '${AppStrings.genresSeparator}'
+                                          '${manga.releaseYear}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTextStyles.label.copyWith(
@@ -154,11 +159,14 @@ class _MangaListTileState extends State<MangaListTile> {
                               const SizedBox(height: AppSizes.md),
                               Row(
                                 children: <Widget>[
-                                  Flexible(
-                                    child: StatusBadge(status: manga.status),
-                                  ),
-                                  const SizedBox(width: AppSizes.md),
-                                  RatingBadge(rating: manga.rating),
+                                  if (manga.status != null)
+                                    Flexible(
+                                      child: StatusBadge(status: manga.status!),
+                                    ),
+                                  if (manga.status != null && manga.rating > 0)
+                                    const SizedBox(width: AppSizes.md),
+                                  if (manga.rating > 0)
+                                    RatingBadge(rating: manga.rating),
                                 ],
                               ),
                             ],
@@ -170,7 +178,9 @@ class _MangaListTileState extends State<MangaListTile> {
                       const SizedBox(height: AppSizes.md),
                       Text(
                         context.l10n.libraryLastRead(
-                          widget.lastReadChapter ?? manga.latestChapter,
+                          formatChapterNumber(
+                            widget.lastReadChapter ?? manga.latestChapter,
+                          ),
                         ),
                         style: AppTextStyles.label.copyWith(
                           fontSize: 12,

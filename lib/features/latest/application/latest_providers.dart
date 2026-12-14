@@ -3,12 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:palette_generator_plus/palette_generator_plus.dart';
 
-import '../data/mock_manga_repository.dart';
 import '../../../core/domain/manga.dart';
+import '../../sources/application/sources_providers.dart';
+import '../../sources/data/empty_source.dart';
 import '../domain/manga_repository.dart';
 
+/// Follows the enabled sources: Team X when it is on, empty otherwise.
 final Provider<MangaRepository> mangaRepositoryProvider =
-    Provider<MangaRepository>((ref) => const MockMangaRepository());
+    Provider<MangaRepository>((Ref ref) {
+      if (ref.watch(activeSourceProvider) == null) {
+        return const EmptyMangaRepository();
+      }
+      return ref.watch(teamXRepositoryProvider);
+    });
 
 class LatestMangaNotifier extends AsyncNotifier<List<Manga>> {
   @override
@@ -28,8 +35,7 @@ class LatestMangaNotifier extends AsyncNotifier<List<Manga>> {
 }
 
 final AsyncNotifierProvider<LatestMangaNotifier, List<Manga>>
-    latestMangaProvider =
-    AsyncNotifierProvider<LatestMangaNotifier, List<Manga>>(
+latestMangaProvider = AsyncNotifierProvider<LatestMangaNotifier, List<Manga>>(
   LatestMangaNotifier.new,
 );
 
@@ -49,10 +55,7 @@ Manga? _findById(List<Manga> items, String id) {
   return null;
 }
 
-final mangaByIdProvider = Provider.family<Manga?, String>((
-  Ref ref,
-  String id,
-) {
+final mangaByIdProvider = Provider.family<Manga?, String>((Ref ref, String id) {
   return _findById(ref.watch(latestMangaProvider).value ?? const <Manga>[], id);
 });
 
@@ -77,7 +80,8 @@ final coverPaletteProvider = FutureProvider.family<Color?, String>((
       size: const Size(96, 144),
       maximumColorCount: 8,
     );
-    final PaletteColor? color = palette.darkVibrantColor ??
+    final PaletteColor? color =
+        palette.darkVibrantColor ??
         palette.vibrantColor ??
         palette.darkMutedColor ??
         palette.dominantColor;

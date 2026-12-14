@@ -41,7 +41,7 @@ class ReaderPageScreen extends ConsumerStatefulWidget {
   });
 
   final String mangaId;
-  final int chapterNumber;
+  final double chapterNumber;
 
   @override
   ConsumerState<ReaderPageScreen> createState() => _ReaderPageScreenState();
@@ -57,9 +57,9 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
   final GlobalKey _centerKey = GlobalKey(debugLabel: 'reader-center');
   final GlobalKey<ReaderPagedViewState> _pagedKey =
       GlobalKey<ReaderPagedViewState>();
-  final Map<int, double> _heights = <int, double>{};
+  final Map<double, double> _heights = <double, double>{};
 
-  final ValueNotifier<int> _chapter = ValueNotifier<int>(0);
+  final ValueNotifier<double> _chapter = ValueNotifier<double>(0);
   final ValueNotifier<int> _page = ValueNotifier<int>(0);
   final ValueNotifier<int> _pageCount = ValueNotifier<int>(0);
   final ValueNotifier<double> _progress = ValueNotifier<double>(0);
@@ -240,7 +240,7 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
     }
   }
 
-  void _onPosition(int chapter, int page, int pageCount, double progress) {
+  void _onPosition(double chapter, int page, int pageCount, double progress) {
     if (_chapter.value == chapter &&
         _page.value == page &&
         (_progress.value - progress).abs() < 0.004) {
@@ -264,7 +264,7 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
   }
 
   void _persistProgress() {
-    final int chapter = _chapter.value;
+    final double chapter = _chapter.value;
     if (chapter <= 0) return;
     ref
         .read(readerProgressProvider.notifier)
@@ -328,8 +328,8 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
   }
 
   void _goChapter(ReaderState state, int delta) {
-    final int current = _chapter.value;
-    final int? target = delta > 0
+    final double current = _chapter.value;
+    final double? target = delta > 0
         ? state.nextChapter(current)
         : state.previousChapter(current);
     if (target == null) return;
@@ -362,7 +362,7 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
     final ScrollController? scroll = _scroll;
     if (scroll == null || !scroll.hasClients) return;
     final ReaderOffsets offsets = _offsets(state, metrics);
-    final int chapter = _chapter.value;
+    final double chapter = _chapter.value;
     final double target =
         offsets.start(chapter) + offsets.heightOfNumber(chapter) * value;
     scroll.jumpTo(
@@ -383,7 +383,7 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
       mangaId: widget.mangaId,
       chapters: state.chapterNumbers,
       current: _chapter.value,
-      onSelected: (int number) {
+      onSelected: (double number) {
         if (number == widget.chapterNumber) return;
         context.pushReplacement(AppRoutes.reader(widget.mangaId, number));
       },
@@ -496,10 +496,10 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
                         AppSizes.md,
                         0,
                       ),
-                      child: ValueListenableBuilder<int>(
+                      child: ValueListenableBuilder<double>(
                         valueListenable: _chapter,
                         builder:
-                            (BuildContext context, int chapter, Widget? _) {
+                            (BuildContext context, double chapter, Widget? _) {
                               return ReaderTopBar(
                                 mangaId: widget.mangaId,
                                 title: details?.title ?? '',
@@ -530,25 +530,26 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
                       AppSizes.md,
                       AppSizes.md,
                     ),
-                    child: ValueListenableBuilder<int>(
+                    child: ValueListenableBuilder<double>(
                       valueListenable: _chapter,
-                      builder: (BuildContext context, int chapter, Widget? _) {
-                        return ReaderBottomBar(
-                          progress: _progress,
-                          page: _page,
-                          pageCount: _pageCount,
-                          onSeek: (double value) => _seek(state, value),
-                          onSeekStart: () => _hideTimer?.cancel(),
-                          onSeekEnd: _bumpActivity,
-                          onPrevious: () => _goChapter(state, -1),
-                          onNext: () => _goChapter(state, 1),
-                          onChapters: () => _openChaptersSheet(state),
-                          onToggleMode: _toggleMode,
-                          previousEnabled:
-                              state.previousChapter(chapter) != null,
-                          nextEnabled: state.nextChapter(chapter) != null,
-                        );
-                      },
+                      builder:
+                          (BuildContext context, double chapter, Widget? _) {
+                            return ReaderBottomBar(
+                              progress: _progress,
+                              page: _page,
+                              pageCount: _pageCount,
+                              onSeek: (double value) => _seek(state, value),
+                              onSeekStart: () => _hideTimer?.cancel(),
+                              onSeekEnd: _bumpActivity,
+                              onPrevious: () => _goChapter(state, -1),
+                              onNext: () => _goChapter(state, 1),
+                              onChapters: () => _openChaptersSheet(state),
+                              onToggleMode: _toggleMode,
+                              previousEnabled:
+                                  state.previousChapter(chapter) != null,
+                              nextEnabled: state.nextChapter(chapter) != null,
+                            );
+                          },
                     ),
                   ),
                 ),
@@ -622,7 +623,7 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
         initialChapter: _chapter.value,
         initialPage: _page.value > 0 ? _page.value : _initialPage,
         onPosition: _onPosition,
-        onRetry: (int number) =>
+        onRetry: (double number) =>
             ref.read(readerControllerProvider(_args).notifier).retry(number),
         onBackToDetails: _backToDetails,
       );
@@ -638,10 +639,10 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
       showDivider: settings.readerShowDivider,
       zoomed: _zoomed,
       onPosition: _onPosition,
-      onHeight: (int number, double height) {
+      onHeight: (double number, double height) {
         _heights[number] = height;
       },
-      onRetry: (int number) =>
+      onRetry: (double number) =>
           ref.read(readerControllerProvider(_args).notifier).retry(number),
       onBackToDetails: _backToDetails,
       onZoomChanged: (bool zoomed) {

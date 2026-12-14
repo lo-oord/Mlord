@@ -37,14 +37,14 @@ class ReaderPagesView extends StatelessWidget {
   final ReaderPalette palette;
   final ScrollController scrollController;
   final GlobalKey centerKey;
-  final Map<int, double> knownHeights;
+  final Map<double, double> knownHeights;
   final bool showDivider;
   final bool zoomed;
 
-  final void Function(int chapter, int page, int pageCount, double progress)
-      onPosition;
-  final void Function(int chapter, double height) onHeight;
-  final ValueChanged<int> onRetry;
+  final void Function(double chapter, int page, int pageCount, double progress)
+  onPosition;
+  final void Function(double chapter, double height) onHeight;
+  final ValueChanged<double> onRetry;
   final VoidCallback onBackToDetails;
   final ValueChanged<bool> onZoomChanged;
 
@@ -68,11 +68,15 @@ class ReaderPagesView extends StatelessWidget {
       }
     }
 
-    final int? lastNumber =
-        state.chapterNumbers.isEmpty ? null : state.chapterNumbers.last;
-    final bool showEnd = lastNumber != null &&
-        state.chapters.any((ReaderChapter chapter) =>
-            chapter.number == lastNumber && chapter.isLoaded);
+    final double? lastNumber = state.chapterNumbers.isEmpty
+        ? null
+        : state.chapterNumbers.last;
+    final bool showEnd =
+        lastNumber != null &&
+        state.chapters.any(
+          (ReaderChapter chapter) =>
+              chapter.number == lastNumber && chapter.isLoaded,
+        );
 
     return NotificationListener<ScrollNotification>(
       onNotification: (ScrollNotification notification) {
@@ -84,8 +88,9 @@ class ReaderPagesView extends StatelessWidget {
       child: CustomScrollView(
         controller: scrollController,
         center: centerKey,
-        physics:
-            zoomed ? const NeverScrollableScrollPhysics() : const ClampingScrollPhysics(),
+        physics: zoomed
+            ? const NeverScrollableScrollPhysics()
+            : const ClampingScrollPhysics(),
         slivers: <Widget>[
           ...before,
           SliverToBoxAdapter(
@@ -106,12 +111,12 @@ class ReaderPagesView extends StatelessWidget {
   }
 
   ReaderOffsets _offsets() => ReaderOffsets(
-        chapters: state.chapters,
-        anchorChapter: state.anchorChapter,
-        metrics: metrics,
-        showDivider: showDivider,
-        knownHeights: knownHeights,
-      );
+    chapters: state.chapters,
+    anchorChapter: state.anchorChapter,
+    metrics: metrics,
+    showDivider: showDivider,
+    knownHeights: knownHeights,
+  );
 
   double _heightOf(ReaderChapter chapter) {
     final List<ReaderPage>? pages = chapter.pages;

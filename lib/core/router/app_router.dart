@@ -16,8 +16,9 @@ import '../../core/widgets/app_popup_menu.dart';
 import 'app_routes.dart';
 import 'overlay_route_observer.dart';
 
-final GlobalKey<NavigatorState> rootNavigatorKey =
-    GlobalKey<NavigatorState>(debugLabel: 'root');
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
+  debugLabel: 'root',
+);
 
 final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
   final GoRouter router = GoRouter(
@@ -32,20 +33,21 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             key: state.pageKey,
             child: const SplashScreen(),
             transitionDuration: const Duration(milliseconds: 420),
-            transitionsBuilder: (
-              BuildContext context,
-              Animation<double> animation,
-              Animation<double> secondaryAnimation,
-              Widget child,
-            ) {
-              return FadeTransition(
-                opacity: CurvedAnimation(
-                  parent: animation,
-                  curve: Curves.easeOutCubic,
-                ),
-                child: child,
-              );
-            },
+            transitionsBuilder:
+                (
+                  BuildContext context,
+                  Animation<double> animation,
+                  Animation<double> secondaryAnimation,
+                  Widget child,
+                ) {
+                  return FadeTransition(
+                    opacity: CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutCubic,
+                    ),
+                    child: child,
+                  );
+                },
           );
         },
       ),
@@ -55,35 +57,35 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (BuildContext context, GoRouterState state) {
           return CustomTransitionPage<void>(
             key: state.pageKey,
-            child: MangaDetailsPage(
-              mangaId: state.pathParameters['id'] ?? '',
-            ),
+            child: MangaDetailsPage(mangaId: state.pathParameters['id'] ?? ''),
             transitionDuration: const Duration(milliseconds: 320),
-            transitionsBuilder: (
-              BuildContext context,
-              Animation<double> animation,
-              Animation<double> secondaryAnimation,
-              Widget child,
-            ) {
-              return FadeTransition(
-                opacity: CurvedAnimation(
-                  parent: animation,
-                  curve: Curves.easeOutCubic,
-                ),
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, 0.04),
-                    end: Offset.zero,
-                  ).animate(
-                    CurvedAnimation(
+            transitionsBuilder:
+                (
+                  BuildContext context,
+                  Animation<double> animation,
+                  Animation<double> secondaryAnimation,
+                  Widget child,
+                ) {
+                  return FadeTransition(
+                    opacity: CurvedAnimation(
                       parent: animation,
                       curve: Curves.easeOutCubic,
                     ),
-                  ),
-                  child: child,
-                ),
-              );
-            },
+                    child: SlideTransition(
+                      position:
+                          Tween<Offset>(
+                            begin: const Offset(0, 0.04),
+                            end: Offset.zero,
+                          ).animate(
+                            CurvedAnimation(
+                              parent: animation,
+                              curve: Curves.easeOutCubic,
+                            ),
+                          ),
+                      child: child,
+                    ),
+                  );
+                },
           );
         },
       ),
@@ -96,31 +98,34 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             child: ReaderPageScreen(
               mangaId: state.pathParameters['id'] ?? '',
               chapterNumber:
-                  int.tryParse(state.pathParameters['chapter'] ?? '') ?? 1,
+                  double.tryParse(state.pathParameters['chapter'] ?? '') ?? 1,
             ),
             transitionDuration: const Duration(milliseconds: 280),
-            transitionsBuilder: (
-              BuildContext context,
-              Animation<double> animation,
-              Animation<double> secondaryAnimation,
-              Widget child,
-            ) {
-              return FadeTransition(
-                opacity: CurvedAnimation(
-                  parent: animation,
-                  curve: Curves.easeOutCubic,
-                ),
-                child: child,
-              );
-            },
+            transitionsBuilder:
+                (
+                  BuildContext context,
+                  Animation<double> animation,
+                  Animation<double> secondaryAnimation,
+                  Widget child,
+                ) {
+                  return FadeTransition(
+                    opacity: CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutCubic,
+                    ),
+                    child: child,
+                  );
+                },
           );
         },
       ),
       GoRoute(
         path: AppRoutes.notifications,
         parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (BuildContext context, GoRouterState state) =>
-            _subPage(path: AppRoutes.notifications, page: const NotificationsPage()),
+        pageBuilder: (BuildContext context, GoRouterState state) => _subPage(
+          path: AppRoutes.notifications,
+          page: const NotificationsPage(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.downloads,
@@ -179,7 +184,8 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 
-  PopupOverlayController.instance.backButtonDispatcher = router.backButtonDispatcher;
+  PopupOverlayController.instance.backButtonDispatcher =
+      router.backButtonDispatcher;
   ref.onDispose(router.dispose);
   return router;
 });
@@ -193,26 +199,27 @@ CustomTransitionPage<void> _subPage({
     key: ValueKey<String>(path),
     child: page,
     transitionDuration: const Duration(milliseconds: 280),
-    transitionsBuilder: (
-      BuildContext context,
-      Animation<double> animation,
-      Animation<double> secondaryAnimation,
-      Widget child,
-    ) {
-      final Animation<double> curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-      );
-      return FadeTransition(
-        opacity: curved,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, 0.035),
-            end: Offset.zero,
-          ).animate(curved),
-          child: child,
-        ),
-      );
-    },
+    transitionsBuilder:
+        (
+          BuildContext context,
+          Animation<double> animation,
+          Animation<double> secondaryAnimation,
+          Widget child,
+        ) {
+          final Animation<double> curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.035),
+                end: Offset.zero,
+              ).animate(curved),
+              child: child,
+            ),
+          );
+        },
   );
 }

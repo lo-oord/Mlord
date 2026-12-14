@@ -23,7 +23,7 @@
   "@chapterNumber": {
     "placeholders": {
       "number": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -44,7 +44,7 @@
   "@detailsContinueReading": {
     "placeholders": {
       "chapter": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -60,7 +60,7 @@
   "@detailsDownloadChapter": {
     "placeholders": {
       "chapter": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -117,7 +117,7 @@
   "@libraryLastRead": {
     "placeholders": {
       "chapter": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -208,9 +208,12 @@
   "settingsFontXLarge": "Extra large",
   "settingsFontPreview": "Text size preview: enjoy reading with Mlord",
   "settingsReaderSettings": "Reader settings",
-  "settingsSourcesDescription": "Manga sources appear here with the option to turn each one on or off.",
-  "settingsSourcesEmptyTitle": "No sources yet",
-  "settingsSourcesEmptyDescription": "Sources are added in a later stage.",
+  "settingsSourcesDescription": "Turn on the sources you want to read from.",
+  "settingsSourcesEmptyTitle": "No source is on",
+  "settingsSourcesEmptyDescription": "Turn on a source to load manga in the app.",
+  "sourceTeamXDescription": "Arabic manga from Team X",
+  "detailsSortHint": "Long press the chapters title to change the order",
+  "sourcesAllOff": "All sources are off. Turn one on in settings.",
   "settingsClearCache": "Clear image cache",
   "settingsCacheSize": "{size} MB",
   "@settingsCacheSize": {

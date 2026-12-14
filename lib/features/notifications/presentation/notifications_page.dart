@@ -22,10 +22,7 @@ import 'widgets/notification_tile.dart';
 class NotificationsPage extends ConsumerWidget {
   const NotificationsPage({super.key});
 
-  Future<void> _confirmDeleteAll(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
+  Future<void> _confirmDeleteAll(BuildContext context, WidgetRef ref) async {
     final AppLocalizations l10n = context.l10n;
     final bool? confirmed = await showDialog<bool>(
       context: context,
@@ -55,8 +52,9 @@ class NotificationsPage extends ConsumerWidget {
     final AppLocalizations l10n = context.l10n;
     final List<NotificationItem> items = ref.watch(notificationsProvider);
     final int unread = ref.watch(unreadNotificationsProvider);
-    final NotificationsNotifier notifier =
-        ref.read(notificationsProvider.notifier);
+    final NotificationsNotifier notifier = ref.read(
+      notificationsProvider.notifier,
+    );
 
     return Scaffold(
       body: SafeArea(
@@ -121,11 +119,7 @@ class _NotificationList extends ConsumerWidget {
 
   final List<NotificationItem> items;
 
-  String _groupLabel(
-    BuildContext context,
-    DateTime createdAt,
-    DateTime now,
-  ) {
+  String _groupLabel(BuildContext context, DateTime createdAt, DateTime now) {
     final AppLocalizations l10n = context.l10n;
     final DateTime day = DateTime(
       createdAt.year,
@@ -201,9 +195,7 @@ class _NotificationList extends ConsumerWidget {
               item: item,
               onTap: () {
                 if (!item.isRead) {
-                  ref
-                      .read(notificationsProvider.notifier)
-                      .markRead(item.id);
+                  ref.read(notificationsProvider.notifier).markRead(item.id);
                 }
                 final String? mangaId = item.mangaId;
                 if (item.type == NotificationType.newChapter &&
@@ -233,16 +225,15 @@ class _NotificationList extends ConsumerWidget {
 }
 
 /// Chapter the reader opens for a new chapter notification.
-int _readerChapter(WidgetRef ref, String mangaId) {
-  final ReaderProgress? saved =
-      ref.read(readerProgressProvider)[mangaId];
+double _readerChapter(WidgetRef ref, String mangaId) {
+  final ReaderProgress? saved = ref.read(readerProgressProvider)[mangaId];
   if (saved != null) return saved.chapter;
 
-  final MangaDetails? details =
-      ref.read(mangaDetailsProvider(mangaId)).value;
-  final List<MangaChapter> chapters = details?.chapters ?? const <MangaChapter>[];
+  final MangaDetails? details = ref.read(mangaDetailsProvider(mangaId)).value;
+  final List<MangaChapter> chapters =
+      details?.chapters ?? const <MangaChapter>[];
   if (chapters.isEmpty) return 1;
   return chapters
       .map((MangaChapter chapter) => chapter.number)
-      .reduce((int a, int b) => a > b ? a : b);
+      .reduce((double a, double b) => a > b ? a : b);
 }

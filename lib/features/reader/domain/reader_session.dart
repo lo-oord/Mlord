@@ -9,7 +9,7 @@ class ReaderChapter {
     this.failed = false,
   });
 
-  final int number;
+  final double number;
   final List<ReaderPage>? pages;
   final bool loading;
   final bool failed;
@@ -35,7 +35,7 @@ class ReaderChapter {
 class ReaderState {
   const ReaderState({
     this.chapters = const <ReaderChapter>[],
-    this.chapterNumbers = const <int>[],
+    this.chapterNumbers = const <double>[],
     this.anchorChapter = 0,
     this.ready = false,
     this.failed = false,
@@ -43,10 +43,10 @@ class ReaderState {
   });
 
   final List<ReaderChapter> chapters;
-  final List<int> chapterNumbers;
+  final List<double> chapterNumbers;
 
   /// Chapter that sits at scroll offset zero. Fixed for the whole session.
-  final int anchorChapter;
+  final double anchorChapter;
   final bool ready;
   final bool failed;
 
@@ -55,20 +55,20 @@ class ReaderState {
 
   bool get hasChapters => chapterNumbers.isNotEmpty;
 
-  ReaderChapter? chapter(int number) {
+  ReaderChapter? chapter(double number) {
     for (final ReaderChapter chapter in chapters) {
       if (chapter.number == number) return chapter;
     }
     return null;
   }
 
-  int? previousChapter(int number) {
+  double? previousChapter(double number) {
     final int index = chapterNumbers.indexOf(number);
     if (index <= 0) return null;
     return chapterNumbers[index - 1];
   }
 
-  int? nextChapter(int number) {
+  double? nextChapter(double number) {
     final int index = chapterNumbers.indexOf(number);
     if (index < 0 || index >= chapterNumbers.length - 1) return null;
     return chapterNumbers[index + 1];
@@ -76,8 +76,8 @@ class ReaderState {
 
   ReaderState copyWith({
     List<ReaderChapter>? chapters,
-    List<int>? chapterNumbers,
-    int? anchorChapter,
+    List<double>? chapterNumbers,
+    double? anchorChapter,
     bool? ready,
     bool? failed,
     int? version,

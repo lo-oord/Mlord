@@ -6,7 +6,7 @@ abstract interface class LibraryRepository {
 
   Future<void> write(Map<String, LibraryEntry> entries);
 
-  Map<String, Set<int>> readProgress();
+  Map<String, Set<double>> readProgress();
 
-  Future<void> writeProgress(Map<String, Set<int>> progress);
+  Future<void> writeProgress(Map<String, Set<double>> progress);
 }

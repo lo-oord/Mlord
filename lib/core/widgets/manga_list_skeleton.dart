@@ -21,7 +21,7 @@ class MangaListSkeleton extends StatelessWidget {
     coverUrl: '',
     genres: const <String>['Loading genre'],
     latestChapter: 12,
-    updatedAt: DateTime.now(),
+    updatedAt: null,
     isNew: false,
     description: '',
     releaseYear: 2024,

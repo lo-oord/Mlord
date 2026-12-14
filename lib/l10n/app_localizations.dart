@@ -213,7 +213,7 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'الفصل {number}'**
-  String chapterNumber(int number);
+  String chapterNumber(String number);
 
   /// No description provided for @detailsStartReading.
   ///
@@ -297,7 +297,7 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'تابع القراءة - الفصل {chapter}'**
-  String detailsContinueReading(int chapter);
+  String detailsContinueReading(String chapter);
 
   /// No description provided for @detailsChaptersCount.
   ///
@@ -309,7 +309,7 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'تحميل الفصل {chapter}'**
-  String detailsDownloadChapter(int chapter);
+  String detailsDownloadChapter(String chapter);
 
   /// No description provided for @statusOngoing.
   ///
@@ -609,7 +609,7 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'آخر قراءة: الفصل {chapter}'**
-  String libraryLastRead(int chapter);
+  String libraryLastRead(String chapter);
 
   /// No description provided for @libraryAddedTo.
   ///
@@ -842,20 +842,38 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSourcesDescription.
   ///
   /// In ar, this message translates to:
-  /// **'ستظهر هنا مصادر المانجا مع إمكانية تفعيلها وإيقافها.'**
+  /// **'فعّل المصادر التي تريد القراءة منها أو أوقفها.'**
   String get settingsSourcesDescription;
 
   /// No description provided for @settingsSourcesEmptyTitle.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد مصادر بعد'**
+  /// **'لا يوجد مصدر مفعّل'**
   String get settingsSourcesEmptyTitle;
 
   /// No description provided for @settingsSourcesEmptyDescription.
   ///
   /// In ar, this message translates to:
-  /// **'ستُضاف المصادر في مرحلة قادمة.'**
+  /// **'فعّل مصدرًا لعرض المانجا في التطبيق.'**
   String get settingsSourcesEmptyDescription;
+
+  /// No description provided for @sourceTeamXDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'مانجا عربية من فريق Team X'**
+  String get sourceTeamXDescription;
+
+  /// No description provided for @detailsSortHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط مطولًا على عنوان الفصول لتغيير الترتيب'**
+  String get detailsSortHint;
+
+  /// No description provided for @sourcesAllOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل المصادر موقوفة. فعّل مصدرًا من الإعدادات.'**
+  String get sourcesAllOff;
 
   /// No description provided for @settingsClearCache.
   ///

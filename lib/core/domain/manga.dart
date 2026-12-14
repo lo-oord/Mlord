@@ -19,15 +19,29 @@ class Manga {
   final String title;
   final String coverUrl;
   final List<String> genres;
-  final int latestChapter;
-  final DateTime updatedAt;
+
+  /// Number of the newest chapter, as printed by the source.
+  final double latestChapter;
+
+  /// Last update time, when the source publishes it.
+  final DateTime? updatedAt;
   final bool isNew;
   final String description;
-  final int releaseYear;
+
+  /// First release year, when the source lists it.
+  final int? releaseYear;
+
+  /// Rating out of five. Zero means the source has no rating yet.
   final double rating;
-  final MangaStatus status;
+
+  /// Null when the source does not show the status in this list.
+  final MangaStatus? status;
 
   /// A chapter is fresh when it is new and less than 24 hours old.
-  bool get isFresh =>
-      isNew && DateTime.now().difference(updatedAt) < const Duration(hours: 24);
+  bool get isFresh {
+    final DateTime? date = updatedAt;
+    return isNew && date != null
+        ? DateTime.now().difference(date) < const Duration(hours: 24)
+        : isNew;
+  }
 }

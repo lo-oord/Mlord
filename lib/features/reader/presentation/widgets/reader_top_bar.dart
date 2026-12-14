@@ -6,6 +6,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/format.dart';
 import '../../../../core/widgets/app_network_image.dart';
 import '../../../library/presentation/widgets/library_action_button.dart';
 
@@ -24,7 +25,7 @@ class ReaderTopBar extends StatelessWidget {
   final String mangaId;
   final String title;
   final String coverUrl;
-  final int chapter;
+  final double chapter;
   final VoidCallback onBack;
   final VoidCallback onSettings;
 
@@ -94,7 +95,7 @@ class ReaderTopBar extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      context.l10n.chapterNumber(chapter),
+                      context.l10n.chapterNumber(formatChapterNumber(chapter)),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.label.copyWith(

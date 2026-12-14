@@ -6,8 +6,9 @@ class MangaChapter {
     this.thumbnailUrl,
   });
 
-  final int number;
-  final DateTime publishedAt;
+  /// Chapter number as printed by the source. Some sources use halves.
+  final double number;
+  final DateTime? publishedAt;
   final String? title;
   final String? thumbnailUrl;
 }

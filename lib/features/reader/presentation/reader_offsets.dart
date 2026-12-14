@@ -11,7 +11,7 @@ class ReaderHit {
     required this.local,
   });
 
-  final int chapter;
+  final double chapter;
   final int page;
   final int pageCount;
   final double progress;
@@ -34,10 +34,10 @@ class ReaderOffsets {
   });
 
   final List<ReaderChapter> chapters;
-  final int anchorChapter;
+  final double anchorChapter;
   final ReaderMetrics metrics;
   final bool showDivider;
-  final Map<int, double> knownHeights;
+  final Map<double, double> knownHeights;
 
   double heightOf(ReaderChapter chapter) {
     final List<ReaderPage>? pages = chapter.pages;
@@ -50,7 +50,7 @@ class ReaderOffsets {
     return total;
   }
 
-  double heightOfNumber(int number) {
+  double heightOfNumber(double number) {
     for (final ReaderChapter chapter in chapters) {
       if (chapter.number == number) return heightOf(chapter);
     }
@@ -58,11 +58,13 @@ class ReaderOffsets {
   }
 
   /// Scroll offset of the first page of [number], relative to the anchor.
-  double start(int number) {
-    final int anchorIndex =
-        chapters.indexWhere((ReaderChapter c) => c.number == anchorChapter);
-    final int index =
-        chapters.indexWhere((ReaderChapter c) => c.number == number);
+  double start(double number) {
+    final int anchorIndex = chapters.indexWhere(
+      (ReaderChapter c) => c.number == anchorChapter,
+    );
+    final int index = chapters.indexWhere(
+      (ReaderChapter c) => c.number == number,
+    );
     if (index < 0 || anchorIndex < 0) return 0;
 
     double offset = 0;
@@ -79,8 +81,9 @@ class ReaderOffsets {
   }
 
   ReaderHit? hitTest(double pixels) {
-    final int anchorIndex =
-        chapters.indexWhere((ReaderChapter c) => c.number == anchorChapter);
+    final int anchorIndex = chapters.indexWhere(
+      (ReaderChapter c) => c.number == anchorChapter,
+    );
     if (anchorIndex < 0) return null;
 
     final List<double> starts = <double>[];
@@ -100,8 +103,10 @@ class ReaderOffsets {
     final List<ReaderPage>? pages = chapter.pages;
     if (pages == null || pages.isEmpty) return null;
 
-    final double local =
-        (pixels - (starts[index] - anchorShift)).clamp(0.0, heightOf(chapter));
+    final double local = (pixels - (starts[index] - anchorShift)).clamp(
+      0.0,
+      heightOf(chapter),
+    );
     double walked = 0;
     int page = 0;
     for (int i = 0; i < pages.length; i++) {
@@ -125,7 +130,7 @@ class ReaderOffsets {
   }
 
   /// Scroll offset of [page] inside [chapter].
-  double offsetOfPage(int chapter, int page) {
+  double offsetOfPage(double chapter, int page) {
     double offset = start(chapter);
     for (final ReaderChapter item in chapters) {
       if (item.number != chapter) continue;

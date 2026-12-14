@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/app_settings.dart';
@@ -25,6 +27,7 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
   static const String _readerDividerKey = 'settings.reader.showDivider';
   static const String _readerAutoHideKey = 'settings.reader.autoHide';
   static const String _readerHideDelayKey = 'settings.reader.hideDelay';
+  static const String _sourcesKey = 'settings.sources.enabled';
 
   @override
   AppSettings read() {
@@ -81,6 +84,7 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
         _prefs.getString(_readerHideDelayKey),
         defaults.readerHideDelay,
       ),
+      enabledSources: _sources(),
     );
   }
 
@@ -104,7 +108,25 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
       _prefs.setBool(_readerDividerKey, settings.readerShowDivider),
       _prefs.setBool(_readerAutoHideKey, settings.readerAutoHide),
       _prefs.setString(_readerHideDelayKey, settings.readerHideDelay.name),
+      _prefs.setString(
+        _sourcesKey,
+        jsonEncode(settings.enabledSources.toList()),
+      ),
     ]);
+  }
+
+  Set<String> _sources() {
+    final String? raw = _prefs.getString(_sourcesKey);
+    if (raw == null) return AppSettings.defaults.enabledSources;
+    try {
+      final List<dynamic> values = jsonDecode(raw) as List<dynamic>;
+      return <String>{
+        for (final Object? value in values)
+          if (value is String) value,
+      };
+    } on FormatException {
+      return AppSettings.defaults.enabledSources;
+    }
   }
 
   T _enumValue<T extends Enum>(List<T> values, String? name, T fallback) {

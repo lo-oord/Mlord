@@ -1,18 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../library/application/reading_providers.dart';
-import '../data/mock_reader_repository.dart';
+import '../../sources/application/sources_providers.dart';
+import '../../sources/data/empty_source.dart';
 import '../domain/reader_repository.dart';
 import '../domain/reader_session.dart';
 
 final Provider<ReaderRepository> readerRepositoryProvider =
-    Provider<ReaderRepository>((Ref ref) => MockReaderRepository());
+    Provider<ReaderRepository>((Ref ref) {
+      if (ref.watch(activeSourceProvider) == null) {
+        return const EmptyReaderRepository();
+      }
+      return ref.watch(teamXRepositoryProvider);
+    });
 
 class ReaderArgs {
   const ReaderArgs({required this.mangaId, required this.chapterNumber});
 
   final String mangaId;
-  final int chapterNumber;
+  final double chapterNumber;
 
   @override
   bool operator ==(Object other) =>
@@ -33,9 +39,9 @@ class ReaderController extends Notifier<ReaderState> {
 
   final ReaderArgs args;
 
-  final Set<int> _loading = <int>{};
+  final Set<double> _loading = <double>{};
   bool _started = false;
-  int _current = 0;
+  double _current = 0;
 
   @override
   ReaderState build() {
@@ -53,13 +59,14 @@ class ReaderController extends Notifier<ReaderState> {
 
   Future<void> _start() async {
     try {
-      final List<int> numbers =
-          await ref.read(readerRepositoryProvider).getChapters(args.mangaId);
+      final List<double> numbers = await ref
+          .read(readerRepositoryProvider)
+          .getChapters(args.mangaId);
       if (numbers.isEmpty) {
         state = state.copyWith(ready: true, failed: true);
         return;
       }
-      final int start = numbers.contains(args.chapterNumber)
+      final double start = numbers.contains(args.chapterNumber)
           ? args.chapterNumber
           : _nearest(numbers, args.chapterNumber);
       _current = start;
@@ -67,9 +74,7 @@ class ReaderController extends Notifier<ReaderState> {
         chapterNumbers: numbers,
         anchorChapter: start,
         ready: true,
-        chapters: <ReaderChapter>[
-          ReaderChapter(number: start, loading: true),
-        ],
+        chapters: <ReaderChapter>[ReaderChapter(number: start, loading: true)],
         version: state.version + 1,
       );
       await _load(start);
@@ -79,9 +84,9 @@ class ReaderController extends Notifier<ReaderState> {
     }
   }
 
-  int _nearest(List<int> numbers, int target) {
-    int best = numbers.first;
-    for (final int number in numbers) {
+  double _nearest(List<double> numbers, double target) {
+    double best = numbers.first;
+    for (final double number in numbers) {
       if ((number - target).abs() < (best - target).abs()) best = number;
     }
     return best;
@@ -89,7 +94,7 @@ class ReaderController extends Notifier<ReaderState> {
 
   /// Called by the view for every position change.
   void reportPosition({
-    required int chapter,
+    required double chapter,
     required int page,
     required int pageCount,
     required double progress,
@@ -106,15 +111,15 @@ class ReaderController extends Notifier<ReaderState> {
     _prefetch(chapter, page, pageCount, progress: progress);
   }
 
-  Future<void> retry(int number) async {
+  Future<void> retry(double number) async {
     _upsert(ReaderChapter(number: number, loading: true));
     await _load(number);
   }
 
   /// Loads one chapter if it is not in memory, used before a chapter jump.
-  Future<void> ensure(int number) => _load(number);
+  Future<void> ensure(double number) => _load(number);
 
-  Future<void> _load(int number) async {
+  Future<void> _load(double number) async {
     if (_loading.contains(number)) return;
     if (state.chapter(number)?.pages != null) return;
     // A failed chapter waits for the retry button, not for the next scroll.
@@ -122,8 +127,9 @@ class ReaderController extends Notifier<ReaderState> {
     _loading.add(number);
     _upsert(ReaderChapter(number: number, loading: true));
     try {
-      final pages =
-          await ref.read(readerRepositoryProvider).getPages(args.mangaId, number);
+      final pages = await ref
+          .read(readerRepositoryProvider)
+          .getPages(args.mangaId, number);
       _upsert(ReaderChapter(number: number, pages: pages));
     } catch (_) {
       _upsert(ReaderChapter(number: number, failed: true));
@@ -134,13 +140,13 @@ class ReaderController extends Notifier<ReaderState> {
   }
 
   void _prefetch(
-    int chapter,
+    double chapter,
     int page,
     int pageCount, {
     double progress = 0,
     bool initial = false,
   }) {
-    final List<int> numbers = state.chapterNumbers;
+    final List<double> numbers = state.chapterNumbers;
     final int index = numbers.indexOf(chapter);
     if (index < 0) return;
 
@@ -156,7 +162,7 @@ class ReaderController extends Notifier<ReaderState> {
   }
 
   /// Drops the pages of chapters that are two steps away from [chapter].
-  void _prune(int chapter) {
+  void _prune(double chapter) {
     bool changed = false;
     final List<ReaderChapter> next = <ReaderChapter>[];
     for (final ReaderChapter item in state.chapters) {
@@ -172,7 +178,7 @@ class ReaderController extends Notifier<ReaderState> {
     }
   }
 
-  void _markRead(int number) {
+  void _markRead(double number) {
     ref.read(readChaptersProvider.notifier).markRead(args.mangaId, number);
   }
 
@@ -193,9 +199,9 @@ class ReaderController extends Notifier<ReaderState> {
     for (int i = 0; i < items.length; i++) {
       result.add(items[i]);
       if (i == items.length - 1) break;
-      final int from = items[i].number;
-      final int to = items[i + 1].number;
-      for (final int number in state.chapterNumbers) {
+      final double from = items[i].number;
+      final double to = items[i + 1].number;
+      for (final double number in state.chapterNumbers) {
         if (number > from && number < to) {
           result.add(ReaderChapter(number: number));
         }
