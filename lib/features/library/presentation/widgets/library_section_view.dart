@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_sizes.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/domain/manga.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/app_state_view.dart';
@@ -72,8 +73,8 @@ class _LibrarySectionViewState extends ConsumerState<LibrarySectionView>
           padding: const EdgeInsets.only(bottom: AppSizes.pageBottomInset),
           child: AppStateView(
             icon: widget.section.icon,
-            title: widget.section.emptyTitle,
-            description: widget.section.emptyDescription,
+            title: widget.section.emptyTitle(context.l10n),
+            description: widget.section.emptyDescription(context.l10n),
           ),
         ),
       );

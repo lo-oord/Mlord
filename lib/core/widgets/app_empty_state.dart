@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import '../l10n/l10n.dart';
 
 import '../constants/app_sizes.dart';
-import '../constants/app_strings.dart';
 import '../theme/app_text_styles.dart';
 
 /// Soft empty state used by the placeholder tabs.
@@ -36,7 +36,7 @@ class AppEmptyState extends StatelessWidget {
         ),
         const SizedBox(height: AppSizes.xxl),
         Text(
-          AppStrings.comingSoon,
+          context.l10n.comingSoon,
           style: AppTextStyles.title.copyWith(color: scheme.onSurface),
         ),
         const SizedBox(height: AppSizes.sm),

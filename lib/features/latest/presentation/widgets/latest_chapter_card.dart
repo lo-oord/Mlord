@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../../../../core/l10n/l10n.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -120,11 +121,11 @@ class _LatestChapterCardState extends State<LatestChapterCard> {
                         Row(
                           children: <Widget>[
                             _Badge(
-                              label: AppStrings.chapterNumber(manga.latestChapter),
+                              label: context.l10n.chapterNumber(manga.latestChapter),
                             ),
                             if (manga.isFresh) ...<Widget>[
                               const SizedBox(width: AppSizes.sm),
-                              const _Badge(label: AppStrings.newBadge),
+                              _Badge(label: context.l10n.newBadge),
                             ],
                             const Spacer(),
                             Icon(
@@ -135,7 +136,7 @@ class _LatestChapterCardState extends State<LatestChapterCard> {
                             const SizedBox(width: AppSizes.xs),
                             Flexible(
                               child: Text(
-                                formatRelativeTime(manga.updatedAt),
+                                formatRelativeTime(context.l10n, manga.updatedAt),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTextStyles.label.copyWith(

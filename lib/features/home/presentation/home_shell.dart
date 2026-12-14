@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../../../core/l10n/l10n.dart';
 
-import '../../../core/constants/app_strings.dart';
 import '../../../core/router/app_routes.dart';
 import 'widgets/floating_bottom_nav_bar.dart';
 
@@ -28,27 +28,27 @@ class _HomeShellState extends State<HomeShell>
     curve: Curves.easeOut,
   );
 
-  static const List<NavDestinationData> _destinations = <NavDestinationData>[
+  List<NavDestinationData> _destinations(BuildContext context) => <NavDestinationData>[
     NavDestinationData(
-      label: AppStrings.tabLatest,
+      label: context.l10n.tabLatest,
       path: AppRoutes.latest,
       icon: PhosphorIconsRegular.clockCounterClockwise,
       selectedIcon: PhosphorIconsFill.clockCounterClockwise,
     ),
     NavDestinationData(
-      label: AppStrings.tabExplore,
+      label: context.l10n.tabExplore,
       path: AppRoutes.explore,
       icon: PhosphorIconsRegular.compass,
       selectedIcon: PhosphorIconsFill.compass,
     ),
     NavDestinationData(
-      label: AppStrings.tabLibrary,
+      label: context.l10n.tabLibrary,
       path: AppRoutes.library,
       icon: PhosphorIconsRegular.books,
       selectedIcon: PhosphorIconsFill.books,
     ),
     NavDestinationData(
-      label: AppStrings.tabSettings,
+      label: context.l10n.tabSettings,
       path: AppRoutes.settings,
       icon: PhosphorIconsRegular.gearSix,
       selectedIcon: PhosphorIconsFill.gearSix,
@@ -92,7 +92,7 @@ class _HomeShellState extends State<HomeShell>
         ),
       ),
       bottomNavigationBar: FloatingBottomNavBar(
-        destinations: _destinations,
+        destinations: _destinations(context),
         selectedIndex: widget.navigationShell.currentIndex,
         onDestinationSelected: _onDestinationSelected,
       ),

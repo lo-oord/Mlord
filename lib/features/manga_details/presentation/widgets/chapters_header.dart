@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../../../../core/l10n/l10n.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
 class ChaptersHeader extends StatelessWidget {
@@ -40,7 +40,7 @@ class ChaptersHeader extends StatelessWidget {
           ),
           const SizedBox(width: AppSizes.md),
           Text(
-            AppStrings.detailsChaptersCount(count),
+            context.l10n.detailsChaptersCount(count),
             style: AppTextStyles.title.copyWith(
               fontSize: 18,
               color: scheme.onSurface,
@@ -49,7 +49,7 @@ class ChaptersHeader extends StatelessWidget {
           const Spacer(),
           IconButton(
             onPressed: onToggleSort,
-            tooltip: AppStrings.detailsSort,
+            tooltip: context.l10n.detailsSort,
             icon: AnimatedRotation(
               turns: descending ? 0 : 0.5,
               duration: const Duration(milliseconds: 260),
@@ -63,7 +63,7 @@ class ChaptersHeader extends StatelessWidget {
           ),
           IconButton(
             onPressed: onDownloadAll,
-            tooltip: AppStrings.detailsDownloadAll,
+            tooltip: context.l10n.detailsDownloadAll,
             icon: Icon(
               PhosphorIconsRegular.downloadSimple,
               size: 20,

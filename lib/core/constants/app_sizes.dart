@@ -58,4 +58,11 @@ abstract final class AppSizes {
   // Explore and library
   static const int explorePageSize = 10;
   static const double searchBarHeight = 54;
+
+  // Settings
+  static const double profileAvatarSize = 116;
+  static const double statsRadius = 26;
+  static const double settingsCardRadius = 22;
+  static const double settingsIconBox = 36;
+  static const double settingsBottomInset = 148;
 }

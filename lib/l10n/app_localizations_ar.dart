@@ -1,0 +1,549 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appName => 'Mlord';
+
+  @override
+  String get tabLatest => 'الأحدث';
+
+  @override
+  String get tabExplore => 'استكشف';
+
+  @override
+  String get tabLibrary => 'مكتبتي';
+
+  @override
+  String get tabSettings => 'الإعدادات';
+
+  @override
+  String get comingSoon => 'قريبًا';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get undo => 'تراجع';
+
+  @override
+  String get latestChapters => 'أحدث الفصول';
+
+  @override
+  String get viewAll => 'عرض الكل';
+
+  @override
+  String get readNow => 'اقرأ الآن';
+
+  @override
+  String get addToLibrary => 'أضف إلى المكتبة';
+
+  @override
+  String get inLibrary => 'في المكتبة';
+
+  @override
+  String get newBadge => 'جديد';
+
+  @override
+  String get latestEmptyTitle => 'لا توجد فصول جديدة';
+
+  @override
+  String get latestEmptyDescription =>
+      'عد قريبًا، ستظهر هنا الفصول الجديدة أولًا.';
+
+  @override
+  String get latestErrorTitle => 'تعذر تحميل الأحدث';
+
+  @override
+  String get latestErrorDescription =>
+      'تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+
+  @override
+  String get mangaDetailsSoon => 'ستظهر تفاصيل المانجا والفصول في مرحلة قادمة.';
+
+  @override
+  String chapterNumber(int number) {
+    return 'الفصل $number';
+  }
+
+  @override
+  String get detailsStartReading => 'ابدأ القراءة';
+
+  @override
+  String get detailsInfoAuthor => 'المؤلف';
+
+  @override
+  String get detailsInfoArtist => 'الرسام';
+
+  @override
+  String get detailsInfoPublisher => 'الناشر';
+
+  @override
+  String get detailsInfoYear => 'سنة الإصدار';
+
+  @override
+  String get detailsShowMore => 'عرض المزيد';
+
+  @override
+  String get detailsShowLess => 'عرض أقل';
+
+  @override
+  String get detailsSort => 'ترتيب الفصول';
+
+  @override
+  String get detailsDownloadAll => 'تحميل كل الفصول';
+
+  @override
+  String get detailsErrorTitle => 'تعذر تحميل التفاصيل';
+
+  @override
+  String get detailsErrorDescription =>
+      'تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+
+  @override
+  String get readerComingSoon => 'القارئ - قريبًا';
+
+  @override
+  String get detailsBack => 'رجوع';
+
+  @override
+  String get detailsShare => 'مشاركة';
+
+  @override
+  String get readerDescription => 'ستتمكن من قراءة الفصول هنا في مرحلة قادمة.';
+
+  @override
+  String detailsContinueReading(int chapter) {
+    return 'تابع القراءة - الفصل $chapter';
+  }
+
+  @override
+  String detailsChaptersCount(int count) {
+    return 'الفصول ($count)';
+  }
+
+  @override
+  String detailsDownloadChapter(int chapter) {
+    return 'تحميل الفصل $chapter';
+  }
+
+  @override
+  String get statusOngoing => 'مستمرة';
+
+  @override
+  String get statusCompleted => 'مكتملة';
+
+  @override
+  String get statusHiatus => 'متوقفة';
+
+  @override
+  String get mangaWord => 'مانغا';
+
+  @override
+  String get exploreRandom => 'مانجا عشوائية';
+
+  @override
+  String get exploreSearchHint => 'ابحث عن مانجا...';
+
+  @override
+  String get exploreSuggestions => 'مقترحات';
+
+  @override
+  String get exploreResults => 'نتائج البحث';
+
+  @override
+  String get exploreNoResultsTitle => 'لا توجد نتائج';
+
+  @override
+  String get exploreNoResultsDescription =>
+      'جرّب كلمة أخرى أو غيّر خيارات التصفية.';
+
+  @override
+  String get exploreErrorTitle => 'تعذر تحميل المانجا';
+
+  @override
+  String get filterTitle => 'التصفية';
+
+  @override
+  String get filterGenres => 'الأنواع';
+
+  @override
+  String get filterStatus => 'الحالة';
+
+  @override
+  String get filterYear => 'سنة الإصدار';
+
+  @override
+  String get filterSort => 'الترتيب';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get filterApply => 'تطبيق';
+
+  @override
+  String get filterReset => 'إعادة ضبط';
+
+  @override
+  String get sortRating => 'الأعلى تقييمًا';
+
+  @override
+  String get sortNewest => 'الأحدث';
+
+  @override
+  String get sortTitle => 'الاسم';
+
+  @override
+  String get librarySectionReading => 'أقرأه حاليًا';
+
+  @override
+  String get librarySectionLater => 'لاحقًا';
+
+  @override
+  String get librarySectionCompleted => 'مكتمل';
+
+  @override
+  String get librarySectionPlanned => 'سأقرأه قريبًا';
+
+  @override
+  String get librarySearchHint => 'ابحث في مكتبتك';
+
+  @override
+  String get librarySort => 'ترتيب المكتبة';
+
+  @override
+  String get sortAdded => 'الأحدث إضافة';
+
+  @override
+  String get sortLastRead => 'آخر قراءة';
+
+  @override
+  String get libraryEmptyTitleReading => 'لا يوجد ما تقرأه الآن';
+
+  @override
+  String get libraryEmptyDescriptionReading => 'أضف مانجا تتابعها لتظهر هنا.';
+
+  @override
+  String get libraryEmptyTitleLater => 'قائمة لاحقًا فارغة';
+
+  @override
+  String get libraryEmptyDescriptionLater =>
+      'احفظ الأعمال التي تريد قراءتها لاحقًا.';
+
+  @override
+  String get libraryEmptyTitleCompleted => 'لم تكمل أي عمل بعد';
+
+  @override
+  String get libraryEmptyDescriptionCompleted =>
+      'الأعمال التي تكملها ستظهر هنا.';
+
+  @override
+  String get libraryEmptyTitlePlanned => 'لا توجد أعمال قادمة';
+
+  @override
+  String get libraryEmptyDescriptionPlanned => 'أضف مانجا تنوي قراءتها قريبًا.';
+
+  @override
+  String get libraryRemoved => 'أُزيلت من المكتبة';
+
+  @override
+  String get menuAddToLibrary => 'إضافة إلى المكتبة';
+
+  @override
+  String get menuRemoveFromLibrary => 'إزالة من المكتبة';
+
+  @override
+  String get menuOpenDetails => 'فتح التفاصيل';
+
+  @override
+  String get menuReadLastChapter => 'قراءة آخر فصل';
+
+  @override
+  String get menuShare => 'مشاركة';
+
+  @override
+  String get menuMoveTo => 'نقل إلى قسم آخر';
+
+  @override
+  String get menuMarkCompleted => 'تعليم كمقروءة بالكامل';
+
+  @override
+  String get menuContinueReading => 'متابعة القراءة';
+
+  @override
+  String get menuStartReading => 'ابدأ القراءة';
+
+  @override
+  String get menuReread => 'إعادة القراءة';
+
+  @override
+  String libraryLastRead(int chapter) {
+    return 'آخر قراءة: الفصل $chapter';
+  }
+
+  @override
+  String libraryAddedTo(String section) {
+    return 'أُضيفت إلى $section';
+  }
+
+  @override
+  String get timeJustNow => 'الآن';
+
+  @override
+  String get timeYesterday => 'أمس';
+
+  @override
+  String timeMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count دقيقة',
+      many: 'قبل $count دقيقة',
+      few: 'قبل $count دقائق',
+      two: 'قبل دقيقتين',
+      one: 'قبل دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count ساعة',
+      many: 'قبل $count ساعة',
+      few: 'قبل $count ساعات',
+      two: 'قبل ساعتين',
+      one: 'قبل ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count يوم',
+      many: 'قبل $count يومًا',
+      few: 'قبل $count أيام',
+      two: 'قبل يومين',
+      one: 'قبل يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeWeeksAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count أسبوع',
+      many: 'قبل $count أسبوعًا',
+      few: 'قبل $count أسابيع',
+      two: 'قبل أسبوعين',
+      one: 'قبل أسبوع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count شهر',
+      many: 'قبل $count شهرًا',
+      few: 'قبل $count أشهر',
+      two: 'قبل شهرين',
+      one: 'قبل شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count سنة',
+      many: 'قبل $count سنة',
+      few: 'قبل $count سنوات',
+      two: 'قبل سنتين',
+      one: 'قبل سنة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsSectionAppearance => 'المظهر والعرض';
+
+  @override
+  String get settingsSectionReader => 'القارئ';
+
+  @override
+  String get settingsSectionSources => 'المصادر';
+
+  @override
+  String get settingsSectionStorage => 'التنزيل والتخزين';
+
+  @override
+  String get settingsSectionNotifications => 'الإشعارات';
+
+  @override
+  String get settingsSectionAbout => 'حول';
+
+  @override
+  String get settingsUsername => '@lord';
+
+  @override
+  String get settingsDisplayName => 'Lord';
+
+  @override
+  String get settingsStatsReadingTime => 'وقت القراءة';
+
+  @override
+  String get settingsStatsChapters => 'الفصول المقروءة';
+
+  @override
+  String get settingsStatsStreak => 'أيام متتالية';
+
+  @override
+  String get settingsNotificationsTooltip => 'الإشعارات';
+
+  @override
+  String get settingsLanguage => 'اللغة';
+
+  @override
+  String get settingsLanguageArabic => 'العربية';
+
+  @override
+  String get settingsLanguageEnglish => 'الإنجليزية';
+
+  @override
+  String get settingsTheme => 'المظهر';
+
+  @override
+  String get settingsThemeDark => 'داكن';
+
+  @override
+  String get settingsThemeLight => 'فاتح';
+
+  @override
+  String get settingsThemeSystem => 'حسب النظام';
+
+  @override
+  String get settingsAmoled => 'وضع Black (AMOLED)';
+
+  @override
+  String get settingsAmoledBadge => 'موصى به';
+
+  @override
+  String get settingsAmoledDescription => 'خلفية سوداء حقيقية لشاشات AMOLED';
+
+  @override
+  String get settingsFontSize => 'حجم الخط';
+
+  @override
+  String get settingsFontSmall => 'صغير';
+
+  @override
+  String get settingsFontMedium => 'متوسط';
+
+  @override
+  String get settingsFontLarge => 'كبير';
+
+  @override
+  String get settingsFontXLarge => 'كبير جدًا';
+
+  @override
+  String get settingsFontPreview => 'معاينة حجم الخط: قراءة ممتعة مع Mlord';
+
+  @override
+  String get settingsReaderSettings => 'إعدادات القارئ';
+
+  @override
+  String get settingsSourcesDescription =>
+      'ستظهر هنا مصادر المانجا مع إمكانية تفعيلها وإيقافها.';
+
+  @override
+  String get settingsSourcesEmptyTitle => 'لا توجد مصادر بعد';
+
+  @override
+  String get settingsSourcesEmptyDescription =>
+      'ستُضاف المصادر في مرحلة قادمة.';
+
+  @override
+  String get settingsClearCache => 'مسح ذاكرة الصور المؤقتة';
+
+  @override
+  String settingsCacheSize(String size) {
+    return '$size ميجابايت';
+  }
+
+  @override
+  String get settingsClearCacheTitle => 'مسح الذاكرة المؤقتة؟';
+
+  @override
+  String get settingsClearCacheMessage =>
+      'ستُحذف الصور المحفوظة مؤقتًا، وستُحمَّل مرة أخرى عند الحاجة.';
+
+  @override
+  String get settingsClear => 'مسح';
+
+  @override
+  String get settingsCacheCleared => 'تم مسح الذاكرة المؤقتة';
+
+  @override
+  String get settingsWifiOnly => 'تحميل الصور عبر Wi-Fi فقط';
+
+  @override
+  String get settingsWifiOnlyDescription => 'سيُطبَّق مع الميزات القادمة';
+
+  @override
+  String get settingsDownloads => 'إدارة التحميلات';
+
+  @override
+  String get settingsNotificationsEnable => 'تفعيل الإشعارات';
+
+  @override
+  String get settingsNotificationsChapters => 'فصول جديدة لأعمال مكتبتي';
+
+  @override
+  String get settingsNotificationsUpdates => 'تحديثات التطبيق';
+
+  @override
+  String get settingsNotificationsNote =>
+      'الإشعارات الفعلية ستُفعَّل في مرحلة لاحقة.';
+
+  @override
+  String settingsVersion(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get settingsAboutRate => 'تقييم التطبيق';
+
+  @override
+  String get settingsAboutContact => 'تواصل معنا';
+
+  @override
+  String get settingsAboutTerms => 'الشروط والخصوصية';
+
+  @override
+  String settingsAboutFooter(String version) {
+    return 'Mlord • $version';
+  }
+}

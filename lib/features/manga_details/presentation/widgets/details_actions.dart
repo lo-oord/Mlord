@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../../../../core/l10n/l10n.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/snackbars.dart';
 import '../../../library/application/reading_providers.dart';
@@ -39,8 +39,8 @@ class DetailsActions extends ConsumerWidget {
                 lastRead;
 
     final String label = lastRead == null
-        ? AppStrings.detailsStartReading
-        : AppStrings.detailsContinueReading(nextChapter ?? lastRead);
+        ? context.l10n.detailsStartReading
+        : context.l10n.detailsContinueReading(nextChapter ?? lastRead);
 
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -78,14 +78,14 @@ class DetailsActions extends ConsumerWidget {
           const SizedBox(width: AppSizes.sm),
           CircleIconButton(
             icon: PhosphorIconsRegular.downloadSimple,
-            semanticLabel: AppStrings.detailsDownloadAll,
+            semanticLabel: context.l10n.detailsDownloadAll,
             size: 48,
             onPressed: () => showComingSoonSnackBar(context),
           ),
           const SizedBox(width: AppSizes.sm),
           CircleIconButton(
             icon: PhosphorIconsRegular.shareNetwork,
-            semanticLabel: AppStrings.detailsShare,
+            semanticLabel: context.l10n.detailsShare,
             size: 48,
             onPressed: () => showComingSoonSnackBar(context),
           ),

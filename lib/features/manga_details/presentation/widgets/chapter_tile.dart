@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../../../../core/l10n/l10n.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/app_network_image.dart';
@@ -63,7 +63,7 @@ class ChapterTile extends StatelessWidget {
                         children: <Widget>[
                           Flexible(
                             child: Text(
-                              AppStrings.chapterNumber(chapter.number),
+                              context.l10n.chapterNumber(chapter.number),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTextStyles.title.copyWith(
@@ -84,7 +84,7 @@ class ChapterTile extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSizes.xs),
                       Text(
-                        formatRelativeTime(chapter.publishedAt),
+                        formatRelativeTime(context.l10n, chapter.publishedAt),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.label.copyWith(
@@ -97,7 +97,7 @@ class ChapterTile extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: onDownload,
-                  tooltip: AppStrings.detailsDownloadChapter(chapter.number),
+                  tooltip: context.l10n.detailsDownloadChapter(chapter.number),
                   icon: Icon(
                     PhosphorIconsRegular.downloadSimple,
                     size: 20,

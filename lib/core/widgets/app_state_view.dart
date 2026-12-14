@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import '../l10n/l10n.dart';
 
 import '../constants/app_sizes.dart';
-import '../constants/app_strings.dart';
 import '../theme/app_text_styles.dart';
 
 /// Quiet error or empty state with an optional retry button.
@@ -55,7 +55,7 @@ class AppStateView extends StatelessWidget {
           FilledButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh_rounded, size: 18),
-            label: Text(AppStrings.retry),
+            label: Text(context.l10n.retry),
             style: FilledButton.styleFrom(
               backgroundColor: scheme.primary,
               foregroundColor: scheme.onPrimary,

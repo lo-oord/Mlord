@@ -1,0 +1,535 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'Mlord';
+
+  @override
+  String get tabLatest => 'Latest';
+
+  @override
+  String get tabExplore => 'Explore';
+
+  @override
+  String get tabLibrary => 'Library';
+
+  @override
+  String get tabSettings => 'Settings';
+
+  @override
+  String get comingSoon => 'Coming soon';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get latestChapters => 'Latest chapters';
+
+  @override
+  String get viewAll => 'View all';
+
+  @override
+  String get readNow => 'Read now';
+
+  @override
+  String get addToLibrary => 'Add to library';
+
+  @override
+  String get inLibrary => 'In library';
+
+  @override
+  String get newBadge => 'New';
+
+  @override
+  String get latestEmptyTitle => 'No new chapters';
+
+  @override
+  String get latestEmptyDescription =>
+      'Check back later. New chapters appear here first.';
+
+  @override
+  String get latestErrorTitle => 'Could not load the latest';
+
+  @override
+  String get latestErrorDescription => 'Check your connection and try again.';
+
+  @override
+  String get mangaDetailsSoon =>
+      'Manga details and chapters arrive in a later stage.';
+
+  @override
+  String chapterNumber(int number) {
+    return 'Chapter $number';
+  }
+
+  @override
+  String get detailsStartReading => 'Start reading';
+
+  @override
+  String get detailsInfoAuthor => 'Author';
+
+  @override
+  String get detailsInfoArtist => 'Artist';
+
+  @override
+  String get detailsInfoPublisher => 'Publisher';
+
+  @override
+  String get detailsInfoYear => 'Release year';
+
+  @override
+  String get detailsShowMore => 'Show more';
+
+  @override
+  String get detailsShowLess => 'Show less';
+
+  @override
+  String get detailsSort => 'Sort chapters';
+
+  @override
+  String get detailsDownloadAll => 'Download all chapters';
+
+  @override
+  String get detailsErrorTitle => 'Could not load details';
+
+  @override
+  String get detailsErrorDescription => 'Check your connection and try again.';
+
+  @override
+  String get readerComingSoon => 'Reader - coming soon';
+
+  @override
+  String get detailsBack => 'Back';
+
+  @override
+  String get detailsShare => 'Share';
+
+  @override
+  String get readerDescription =>
+      'You can read chapters here in a later stage.';
+
+  @override
+  String detailsContinueReading(int chapter) {
+    return 'Continue - Chapter $chapter';
+  }
+
+  @override
+  String detailsChaptersCount(int count) {
+    return 'Chapters ($count)';
+  }
+
+  @override
+  String detailsDownloadChapter(int chapter) {
+    return 'Download chapter $chapter';
+  }
+
+  @override
+  String get statusOngoing => 'Ongoing';
+
+  @override
+  String get statusCompleted => 'Completed';
+
+  @override
+  String get statusHiatus => 'Hiatus';
+
+  @override
+  String get mangaWord => 'Manga';
+
+  @override
+  String get exploreRandom => 'Random manga';
+
+  @override
+  String get exploreSearchHint => 'Search for manga...';
+
+  @override
+  String get exploreSuggestions => 'Suggestions';
+
+  @override
+  String get exploreResults => 'Search results';
+
+  @override
+  String get exploreNoResultsTitle => 'No results';
+
+  @override
+  String get exploreNoResultsDescription =>
+      'Try another word or change the filters.';
+
+  @override
+  String get exploreErrorTitle => 'Could not load manga';
+
+  @override
+  String get filterTitle => 'Filters';
+
+  @override
+  String get filterGenres => 'Genres';
+
+  @override
+  String get filterStatus => 'Status';
+
+  @override
+  String get filterYear => 'Release year';
+
+  @override
+  String get filterSort => 'Sort';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterApply => 'Apply';
+
+  @override
+  String get filterReset => 'Reset';
+
+  @override
+  String get sortRating => 'Top rated';
+
+  @override
+  String get sortNewest => 'Newest';
+
+  @override
+  String get sortTitle => 'Name';
+
+  @override
+  String get librarySectionReading => 'Reading';
+
+  @override
+  String get librarySectionLater => 'Later';
+
+  @override
+  String get librarySectionCompleted => 'Completed';
+
+  @override
+  String get librarySectionPlanned => 'Plan to read';
+
+  @override
+  String get librarySearchHint => 'Search your library';
+
+  @override
+  String get librarySort => 'Library order';
+
+  @override
+  String get sortAdded => 'Recently added';
+
+  @override
+  String get sortLastRead => 'Last read';
+
+  @override
+  String get libraryEmptyTitleReading => 'Nothing in progress';
+
+  @override
+  String get libraryEmptyDescriptionReading =>
+      'Add a manga you follow to see it here.';
+
+  @override
+  String get libraryEmptyTitleLater => 'Later list is empty';
+
+  @override
+  String get libraryEmptyDescriptionLater =>
+      'Save works you want to read later.';
+
+  @override
+  String get libraryEmptyTitleCompleted => 'Nothing completed yet';
+
+  @override
+  String get libraryEmptyDescriptionCompleted =>
+      'Works you finish appear here.';
+
+  @override
+  String get libraryEmptyTitlePlanned => 'No planned works';
+
+  @override
+  String get libraryEmptyDescriptionPlanned =>
+      'Add manga you plan to read soon.';
+
+  @override
+  String get libraryRemoved => 'Removed from library';
+
+  @override
+  String get menuAddToLibrary => 'Add to library';
+
+  @override
+  String get menuRemoveFromLibrary => 'Remove from library';
+
+  @override
+  String get menuOpenDetails => 'Open details';
+
+  @override
+  String get menuReadLastChapter => 'Read latest chapter';
+
+  @override
+  String get menuShare => 'Share';
+
+  @override
+  String get menuMoveTo => 'Move to another section';
+
+  @override
+  String get menuMarkCompleted => 'Mark as fully read';
+
+  @override
+  String get menuContinueReading => 'Continue reading';
+
+  @override
+  String get menuStartReading => 'Start reading';
+
+  @override
+  String get menuReread => 'Read again';
+
+  @override
+  String libraryLastRead(int chapter) {
+    return 'Last read: Chapter $chapter';
+  }
+
+  @override
+  String libraryAddedTo(String section) {
+    return 'Added to $section';
+  }
+
+  @override
+  String get timeJustNow => 'Just now';
+
+  @override
+  String get timeYesterday => 'Yesterday';
+
+  @override
+  String timeMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeWeeksAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks ago',
+      one: '1 week ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeMonthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months ago',
+      one: '1 month ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeYearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years ago',
+      one: '1 year ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsSectionAppearance => 'Appearance and display';
+
+  @override
+  String get settingsSectionReader => 'Reader';
+
+  @override
+  String get settingsSectionSources => 'Sources';
+
+  @override
+  String get settingsSectionStorage => 'Downloads and storage';
+
+  @override
+  String get settingsSectionNotifications => 'Notifications';
+
+  @override
+  String get settingsSectionAbout => 'About';
+
+  @override
+  String get settingsUsername => '@lord';
+
+  @override
+  String get settingsDisplayName => 'Lord';
+
+  @override
+  String get settingsStatsReadingTime => 'Reading time';
+
+  @override
+  String get settingsStatsChapters => 'Chapters read';
+
+  @override
+  String get settingsStatsStreak => 'Day streak';
+
+  @override
+  String get settingsNotificationsTooltip => 'Notifications';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLanguageArabic => 'Arabic';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeSystem => 'System';
+
+  @override
+  String get settingsAmoled => 'Black mode (AMOLED)';
+
+  @override
+  String get settingsAmoledBadge => 'Recommended';
+
+  @override
+  String get settingsAmoledDescription =>
+      'True black background for AMOLED screens';
+
+  @override
+  String get settingsFontSize => 'Text size';
+
+  @override
+  String get settingsFontSmall => 'Small';
+
+  @override
+  String get settingsFontMedium => 'Medium';
+
+  @override
+  String get settingsFontLarge => 'Large';
+
+  @override
+  String get settingsFontXLarge => 'Extra large';
+
+  @override
+  String get settingsFontPreview =>
+      'Text size preview: enjoy reading with Mlord';
+
+  @override
+  String get settingsReaderSettings => 'Reader settings';
+
+  @override
+  String get settingsSourcesDescription =>
+      'Manga sources appear here with the option to turn each one on or off.';
+
+  @override
+  String get settingsSourcesEmptyTitle => 'No sources yet';
+
+  @override
+  String get settingsSourcesEmptyDescription =>
+      'Sources are added in a later stage.';
+
+  @override
+  String get settingsClearCache => 'Clear image cache';
+
+  @override
+  String settingsCacheSize(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String get settingsClearCacheTitle => 'Clear the cache?';
+
+  @override
+  String get settingsClearCacheMessage =>
+      'Cached images are deleted and downloaded again when needed.';
+
+  @override
+  String get settingsClear => 'Clear';
+
+  @override
+  String get settingsCacheCleared => 'Cache cleared';
+
+  @override
+  String get settingsWifiOnly => 'Download images on Wi-Fi only';
+
+  @override
+  String get settingsWifiOnlyDescription => 'Applied with future features';
+
+  @override
+  String get settingsDownloads => 'Manage downloads';
+
+  @override
+  String get settingsNotificationsEnable => 'Enable notifications';
+
+  @override
+  String get settingsNotificationsChapters => 'New chapters in my library';
+
+  @override
+  String get settingsNotificationsUpdates => 'App updates';
+
+  @override
+  String get settingsNotificationsNote =>
+      'Real notifications are enabled in a later stage.';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get settingsAboutRate => 'Rate the app';
+
+  @override
+  String get settingsAboutContact => 'Contact us';
+
+  @override
+  String get settingsAboutTerms => 'Terms and privacy';
+
+  @override
+  String settingsAboutFooter(String version) {
+    return 'Mlord • $version';
+  }
+}

@@ -1,0 +1,48 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/storage/preferences_provider.dart';
+import '../data/shared_prefs_settings_repository.dart';
+import '../domain/app_settings.dart';
+import '../domain/settings_repository.dart';
+
+final Provider<SettingsRepository> settingsRepositoryProvider =
+    Provider<SettingsRepository>(
+  (Ref ref) => SharedPrefsSettingsRepository(ref.watch(sharedPreferencesProvider)),
+);
+
+class SettingsNotifier extends Notifier<AppSettings> {
+  late final SettingsRepository _repository =
+      ref.watch(settingsRepositoryProvider);
+
+  @override
+  AppSettings build() => _repository.read();
+
+  void setTheme(AppThemeChoice theme) => _save(state.copyWith(theme: theme));
+
+  void setAmoled(bool enabled) => _save(state.copyWith(amoled: enabled));
+
+  void setFontSize(AppFontSize size) => _save(state.copyWith(fontSize: size));
+
+  void setLanguage(String languageCode) =>
+      _save(state.copyWith(languageCode: languageCode));
+
+  void setNotificationsEnabled(bool enabled) =>
+      _save(state.copyWith(notificationsEnabled: enabled));
+
+  void setNotifyNewChapters(bool enabled) =>
+      _save(state.copyWith(notifyNewChapters: enabled));
+
+  void setNotifyUpdates(bool enabled) =>
+      _save(state.copyWith(notifyUpdates: enabled));
+
+  void setWifiOnlyImages(bool enabled) =>
+      _save(state.copyWith(wifiOnlyImages: enabled));
+
+  void _save(AppSettings next) {
+    _repository.write(next);
+    state = next;
+  }
+}
+
+final NotifierProvider<SettingsNotifier, AppSettings> settingsProvider =
+    NotifierProvider<SettingsNotifier, AppSettings>(SettingsNotifier.new);

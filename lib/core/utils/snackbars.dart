@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
+import '../l10n/l10n.dart';
 
 import '../constants/app_sizes.dart';
-import '../constants/app_strings.dart';
 import '../theme/app_text_styles.dart';
 
 /// Floating "coming soon" snackbar used by unfinished actions.
 void showComingSoonSnackBar(BuildContext context) {
   _show(
     context,
-    message: AppStrings.comingSoon,
+    message: context.l10n.comingSoon,
   );
 }
 
@@ -26,7 +26,7 @@ void showUndoSnackBar(
   _show(
     context,
     message: message,
-    actionLabel: AppStrings.undo,
+    actionLabel: context.l10n.undo,
     onAction: onUndo,
   );
 }

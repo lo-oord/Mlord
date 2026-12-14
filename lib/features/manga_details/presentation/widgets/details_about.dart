@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../../core/l10n/l10n.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
 /// Genre chips and a description that expands on demand.
@@ -73,8 +73,8 @@ class _DetailsAboutState extends State<DetailsAbout> {
             padding: const EdgeInsets.symmetric(vertical: AppSizes.sm),
             child: Text(
               _expanded
-                  ? AppStrings.detailsShowLess
-                  : AppStrings.detailsShowMore,
+                  ? context.l10n.detailsShowLess
+                  : context.l10n.detailsShowMore,
               style: AppTextStyles.label.copyWith(
                 fontWeight: FontWeight.w600,
                 color: scheme.primary,

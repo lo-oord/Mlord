@@ -1,12 +1,12 @@
-import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/l10n.dart';
 
 enum LibrarySort { added, title, rating, lastRead }
 
 extension LibrarySortLabel on LibrarySort {
-  String get label => switch (this) {
-        LibrarySort.added => AppStrings.sortAdded,
-        LibrarySort.title => AppStrings.sortTitle,
-        LibrarySort.rating => AppStrings.sortRating,
-        LibrarySort.lastRead => AppStrings.sortLastRead,
+  String label(AppLocalizations l10n) => switch (this) {
+        LibrarySort.added => l10n.sortAdded,
+        LibrarySort.title => l10n.sortTitle,
+        LibrarySort.rating => l10n.sortRating,
+        LibrarySort.lastRead => l10n.sortLastRead,
       };
 }

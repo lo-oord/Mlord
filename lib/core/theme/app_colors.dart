@@ -16,6 +16,12 @@ abstract final class AppColors {
   static const Color darkText = Color(0xFFF5F6F8);
   static const Color darkTextMuted = Color(0xFF9AA1AE);
 
+  // AMOLED
+  static const Color amoledBackground = Color(0xFF000000);
+  static const Color amoledSurface = Color(0xFF0A0A0C);
+  static const Color amoledSurfaceHigh = Color(0xFF141417);
+  static const Color amoledOutline = Color(0xFF242429);
+
   // Light theme
   static const Color lightBackground = Color(0xFFFAF9FB);
   static const Color lightSurface = Color(0xFFFFFFFF);

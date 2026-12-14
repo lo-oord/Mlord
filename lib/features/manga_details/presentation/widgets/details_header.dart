@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../../../../core/utils/format.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -145,7 +146,7 @@ class DetailsHeader extends StatelessWidget {
                         ),
                         const SizedBox(width: AppSizes.xs),
                         Text(
-                          AppStrings.detailsRating(details.rating),
+                          formatRating(details.rating),
                           style: AppTextStyles.label.copyWith(
                             fontWeight: FontWeight.w600,
                             color: scheme.onSurface,

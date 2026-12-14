@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../../core/l10n/l10n.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
 class LatestSectionHeader extends StatelessWidget {
@@ -30,7 +30,7 @@ class LatestSectionHeader extends StatelessWidget {
           ),
           const SizedBox(width: AppSizes.md),
           Text(
-            AppStrings.latestChapters,
+            context.l10n.latestChapters,
             style: AppTextStyles.title.copyWith(
               fontSize: 19,
               color: scheme.onSurface,
@@ -45,7 +45,7 @@ class LatestSectionHeader extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            child: const Text(AppStrings.viewAll),
+            child: Text(context.l10n.viewAll),
           ),
         ],
       ),

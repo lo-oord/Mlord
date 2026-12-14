@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../../core/l10n/l10n.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
 import '../../../../core/domain/manga_filter.dart';
 import '../../../../core/domain/manga_status.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -82,7 +82,7 @@ class _ExploreFilterSheetState extends ConsumerState<_ExploreFilterSheet> {
               child: Row(
                 children: <Widget>[
                   Text(
-                    AppStrings.filterTitle,
+                    context.l10n.filterTitle,
                     style: AppTextStyles.title.copyWith(
                       fontSize: 19,
                       color: scheme.onSurface,
@@ -95,7 +95,7 @@ class _ExploreFilterSheetState extends ConsumerState<_ExploreFilterSheet> {
                       foregroundColor: scheme.onSurfaceVariant,
                       textStyle: AppTextStyles.label,
                     ),
-                    child: const Text(AppStrings.filterReset),
+                    child: Text(context.l10n.filterReset),
                   ),
                 ],
               ),
@@ -112,9 +112,9 @@ class _ExploreFilterSheetState extends ConsumerState<_ExploreFilterSheet> {
                     ),
                   ),
                 ),
-                error: (Object error, StackTrace stack) => const SizedBox(
+                error: (Object error, StackTrace stack) => SizedBox(
                   height: 120,
-                  child: Center(child: Text(AppStrings.latestErrorDescription)),
+                  child: Center(child: Text(context.l10n.latestErrorDescription)),
                 ),
                 data: (MangaFacets facets) => SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(
@@ -123,7 +123,7 @@ class _ExploreFilterSheetState extends ConsumerState<_ExploreFilterSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      _SectionLabel(text: AppStrings.filterGenres),
+                      _SectionLabel(text: context.l10n.filterGenres),
                       Wrap(
                         spacing: AppSizes.sm,
                         runSpacing: AppSizes.sm,
@@ -138,14 +138,14 @@ class _ExploreFilterSheetState extends ConsumerState<_ExploreFilterSheet> {
                             ),
                         ],
                       ),
-                      _SectionLabel(text: AppStrings.filterStatus),
+                      _SectionLabel(text: context.l10n.filterStatus),
                       Wrap(
                         spacing: AppSizes.sm,
                         runSpacing: AppSizes.sm,
                         children: <Widget>[
                           for (final MangaStatus status in MangaStatus.values)
                             _ChoiceChip(
-                              label: statusLabelAndColor(status).$1,
+                              label: statusLabelAndColor(context, status).$1,
                               selected: _status == status,
                               onTap: () => setState(
                                 () => _status = _status == status ? null : status,
@@ -153,7 +153,7 @@ class _ExploreFilterSheetState extends ConsumerState<_ExploreFilterSheet> {
                             ),
                         ],
                       ),
-                      _SectionLabel(text: AppStrings.filterYear),
+                      _SectionLabel(text: context.l10n.filterYear),
                       Wrap(
                         spacing: AppSizes.sm,
                         runSpacing: AppSizes.sm,
@@ -168,25 +168,25 @@ class _ExploreFilterSheetState extends ConsumerState<_ExploreFilterSheet> {
                             ),
                         ],
                       ),
-                      _SectionLabel(text: AppStrings.filterSort),
+                      _SectionLabel(text: context.l10n.filterSort),
                       Wrap(
                         spacing: AppSizes.sm,
                         runSpacing: AppSizes.sm,
                         children: <Widget>[
                           _ChoiceChip(
-                            label: AppStrings.sortRating,
+                            label: context.l10n.sortRating,
                             selected: _sort == MangaSort.rating,
                             onTap: () =>
                                 setState(() => _sort = MangaSort.rating),
                           ),
                           _ChoiceChip(
-                            label: AppStrings.sortNewest,
+                            label: context.l10n.sortNewest,
                             selected: _sort == MangaSort.newest,
                             onTap: () =>
                                 setState(() => _sort = MangaSort.newest),
                           ),
                           _ChoiceChip(
-                            label: AppStrings.sortTitle,
+                            label: context.l10n.sortTitle,
                             selected: _sort == MangaSort.title,
                             onTap: () =>
                                 setState(() => _sort = MangaSort.title),
@@ -213,7 +213,7 @@ class _ExploreFilterSheetState extends ConsumerState<_ExploreFilterSheet> {
                             ),
                             shape: const StadiumBorder(),
                           ),
-                          child: const Text(AppStrings.filterApply),
+                          child: Text(context.l10n.filterApply),
                         ),
                       ),
                       const SizedBox(height: AppSizes.lg),

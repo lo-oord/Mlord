@@ -4,9 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../../../core/l10n/l10n.dart';
 
 import '../../../core/constants/app_sizes.dart';
-import '../../../core/constants/app_strings.dart';
 import '../../../core/domain/manga.dart';
 import '../../../core/domain/manga_filter.dart';
 import '../../../core/router/app_routes.dart';
@@ -103,7 +103,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                     child: Row(
                       children: <Widget>[
                         Text(
-                          AppStrings.tabExplore,
+                          context.l10n.tabExplore,
                           style: AppTextStyles.display.copyWith(
                             color: scheme.onSurface,
                           ),
@@ -111,7 +111,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                         const Spacer(),
                         IconButton(
                           onPressed: _openRandom,
-                          tooltip: AppStrings.exploreRandom,
+                          tooltip: context.l10n.exploreRandom,
                           icon: Icon(
                             PhosphorIconsRegular.shuffle,
                             size: 22,
@@ -148,8 +148,8 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                         ),
                         child: AppStateView(
                           icon: PhosphorIconsRegular.warningCircle,
-                          title: AppStrings.exploreErrorTitle,
-                          description: AppStrings.latestErrorDescription,
+                          title: context.l10n.exploreErrorTitle,
+                          description: context.l10n.latestErrorDescription,
                           onRetry: () => ref.invalidate(exploreProvider),
                         ),
                       ),
@@ -177,10 +177,10 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
           child: Center(
             child: Padding(
               padding: const EdgeInsets.only(bottom: AppSizes.pageBottomInset),
-              child: const AppStateView(
+              child: AppStateView(
                 icon: PhosphorIconsRegular.magnifyingGlass,
-                title: AppStrings.exploreNoResultsTitle,
-                description: AppStrings.exploreNoResultsDescription,
+                title: context.l10n.exploreNoResultsTitle,
+                description: context.l10n.exploreNoResultsDescription,
               ),
             ),
           ),
@@ -199,8 +199,8 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
           ),
           child: Text(
             state.isDefault
-                ? AppStrings.exploreSuggestions
-                : AppStrings.exploreResults,
+                ? context.l10n.exploreSuggestions
+                : context.l10n.exploreResults,
             style: AppTextStyles.label.copyWith(
               fontSize: 13,
               color: scheme.onSurfaceVariant,

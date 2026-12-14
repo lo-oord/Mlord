@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../../../../core/l10n/l10n.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
 class ExploreSearchBar extends StatelessWidget {
@@ -55,7 +55,7 @@ class ExploreSearchBar extends StatelessWidget {
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
-                hintText: AppStrings.exploreSearchHint,
+                hintText: context.l10n.exploreSearchHint,
                 hintStyle: AppTextStyles.body.copyWith(
                   fontSize: 14,
                   color: scheme.onSurfaceVariant,
@@ -82,7 +82,7 @@ class _FilterButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: AppStrings.filterTitle,
+      label: context.l10n.filterTitle,
       child: InkWell(
         onTap: onPressed,
         borderRadius: BorderRadius.circular(AppSizes.radiusPill),

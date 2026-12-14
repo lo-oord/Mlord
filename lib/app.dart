@@ -3,10 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'core/constants/app_strings.dart';
+import 'core/l10n/l10n.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
-import 'core/theme/theme_mode_provider.dart';
+import 'features/settings/application/settings_providers.dart';
+import 'features/settings/domain/app_settings.dart';
 
 class MlordApp extends ConsumerWidget {
   const MlordApp({super.key});
@@ -14,23 +15,35 @@ class MlordApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final GoRouter router = ref.watch(appRouterProvider);
-    final ThemeMode themeMode = ref.watch(themeModeProvider);
+    final AppSettings settings = ref.watch(settingsProvider);
 
     return MaterialApp.router(
-      title: AppStrings.appName,
+      onGenerateTitle: (BuildContext context) => context.l10n.appName,
       debugShowCheckedModeBanner: false,
       routerConfig: router,
       theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: themeMode,
-      locale: const Locale('ar'),
-      supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      darkTheme: AppTheme.dark(amoled: settings.amoled),
+      themeMode: switch (settings.theme) {
+        AppThemeChoice.dark => ThemeMode.dark,
+        AppThemeChoice.light => ThemeMode.light,
+        AppThemeChoice.system => ThemeMode.system,
+      },
+      themeAnimationDuration: const Duration(milliseconds: 300),
+      themeAnimationCurve: Curves.easeOutCubic,
+      locale: Locale(settings.languageCode),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       builder: (BuildContext context, Widget? child) {
+        final MediaQueryData media = MediaQuery.of(context);
         final bool isDark = Theme.of(context).brightness == Brightness.dark;
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: AppTheme.overlayStyle(isDark: isDark),
-          child: child ?? const SizedBox.shrink(),
+          child: MediaQuery(
+            data: media.copyWith(
+              textScaler: TextScaler.linear(settings.textScale),
+            ),
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
       },
     );

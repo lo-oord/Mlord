@@ -5,13 +5,15 @@ import 'app_colors.dart';
 import 'app_text_styles.dart';
 
 abstract final class AppTheme {
-  static ThemeData get dark {
+  /// Dark theme, or true-black AMOLED surfaces when [amoled] is set.
+  static ThemeData dark({bool amoled = false}) {
     final ColorScheme scheme = _scheme(
       brightness: Brightness.dark,
-      background: AppColors.darkBackground,
-      surface: AppColors.darkSurface,
-      surfaceHigh: AppColors.darkSurfaceHigh,
-      outline: AppColors.darkOutline,
+      background: amoled ? AppColors.amoledBackground : AppColors.darkBackground,
+      surface: amoled ? AppColors.amoledSurface : AppColors.darkSurface,
+      surfaceHigh:
+          amoled ? AppColors.amoledSurfaceHigh : AppColors.darkSurfaceHigh,
+      outline: amoled ? AppColors.amoledOutline : AppColors.darkOutline,
       text: AppColors.darkText,
       muted: AppColors.darkTextMuted,
     );
@@ -81,7 +83,8 @@ abstract final class AppTheme {
       brightness: scheme.brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: scheme.surfaceContainerLowest,
-      textTheme: AppTextStyles.textTheme(scheme.onSurface, scheme.onSurfaceVariant),
+      textTheme:
+          AppTextStyles.textTheme(scheme.onSurface, scheme.onSurfaceVariant),
       splashFactory: InkSparkle.splashFactory,
     );
 
@@ -92,12 +95,20 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        systemOverlayStyle: overlayStyle(isDark: scheme.brightness == Brightness.dark),
+        systemOverlayStyle:
+            overlayStyle(isDark: scheme.brightness == Brightness.dark),
         titleTextStyle: AppTextStyles.headline.copyWith(color: scheme.onSurface),
         iconTheme: IconThemeData(color: scheme.onSurface),
       ),
       iconTheme: IconThemeData(color: scheme.onSurface),
       dividerColor: scheme.outlineVariant,
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
+      ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,

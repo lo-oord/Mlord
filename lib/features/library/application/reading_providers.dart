@@ -1,22 +1,30 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Chapters the user opened in this session, per manga id.
+import 'library_providers.dart';
+
+/// Chapters the user opened, per manga id. Saved after every change.
 class ReadChaptersNotifier extends Notifier<Map<String, Set<int>>> {
   @override
-  Map<String, Set<int>> build() => const <String, Set<int>>{};
+  Map<String, Set<int>> build() =>
+      ref.watch(libraryRepositoryProvider).readProgress();
 
   void markRead(String mangaId, int chapterNumber) {
     final Set<int> current = state[mangaId] ?? const <int>{};
-    state = <String, Set<int>>{
+    _save(<String, Set<int>>{
       ...state,
       mangaId: <int>{...current, chapterNumber},
-    };
+    });
   }
 
   void clear(String mangaId) {
     final Map<String, Set<int>> next = <String, Set<int>>{...state}
       ..remove(mangaId);
-    state = next;
+    _save(next);
+  }
+
+  void _save(Map<String, Set<int>> progress) {
+    ref.read(libraryRepositoryProvider).writeProgress(progress);
+    state = progress;
   }
 }
 

@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../../../core/l10n/l10n.dart';
 
 import '../../../core/constants/app_sizes.dart';
-import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../application/manga_details_providers.dart';
@@ -32,7 +32,7 @@ class ReaderComingSoonPage extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Text(
-              AppStrings.readerComingSoon,
+              context.l10n.readerComingSoon,
               style: AppTextStyles.title.copyWith(
                 fontSize: 16,
                 color: scheme.onSurface,
@@ -40,7 +40,7 @@ class ReaderComingSoonPage extends ConsumerWidget {
             ),
             if (details != null)
               Text(
-                '${details.title} • ${AppStrings.chapterNumber(chapterNumber)}',
+                '${details.title} • ${context.l10n.chapterNumber(chapterNumber)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.label.copyWith(
@@ -55,10 +55,10 @@ class ReaderComingSoonPage extends ConsumerWidget {
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSizes.xxl),
-            child: const AppStateView(
+            child: AppStateView(
               icon: PhosphorIconsRegular.bookOpen,
-              title: AppStrings.readerComingSoon,
-              description: AppStrings.readerDescription,
+              title: context.l10n.readerComingSoon,
+              description: context.l10n.readerDescription,
             ),
           ),
         ),

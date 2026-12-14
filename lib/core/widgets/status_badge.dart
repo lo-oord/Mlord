@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import '../l10n/l10n.dart';
 
 import '../constants/app_sizes.dart';
-import '../constants/app_strings.dart';
 import '../domain/manga_status.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
@@ -14,7 +14,7 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (String label, Color color) = statusLabelAndColor(status);
+    final (String label, Color color) = statusLabelAndColor(context, status);
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -50,13 +50,16 @@ class StatusBadge extends StatelessWidget {
   }
 }
 
-(String, Color) statusLabelAndColor(MangaStatus status) {
+(String, Color) statusLabelAndColor(
+  BuildContext context,
+  MangaStatus status,
+) {
   return switch (status) {
-    MangaStatus.ongoing => (AppStrings.statusOngoing, AppColors.statusOngoing),
+    MangaStatus.ongoing => (context.l10n.statusOngoing, AppColors.statusOngoing),
     MangaStatus.completed => (
-        AppStrings.statusCompleted,
+        context.l10n.statusCompleted,
         AppColors.statusCompleted
       ),
-    MangaStatus.hiatus => (AppStrings.statusHiatus, AppColors.statusHiatus),
+    MangaStatus.hiatus => (context.l10n.statusHiatus, AppColors.statusHiatus),
   };
 }

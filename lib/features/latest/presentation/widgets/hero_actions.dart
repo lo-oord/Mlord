@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../../../../core/l10n/l10n.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../library/presentation/widgets/library_action_button.dart';
@@ -26,7 +26,7 @@ class HeroActions extends ConsumerWidget {
         FilledButton.icon(
           onPressed: () => context.push(AppRoutes.mangaDetail(manga.id)),
           icon: const Icon(PhosphorIconsRegular.bookOpen, size: 20),
-          label: const Text(AppStrings.readNow),
+          label: Text(context.l10n.readNow),
           style: FilledButton.styleFrom(
             backgroundColor: scheme.primary,
             foregroundColor: scheme.onPrimary,

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../l10n/l10n.dart';
 
 import '../constants/app_sizes.dart';
 import '../constants/app_strings.dart';
@@ -126,7 +127,7 @@ class _MangaListTileState extends State<MangaListTile> {
                               ),
                               const SizedBox(height: AppSizes.xs + 2),
                               Text(
-                                '${AppStrings.mangaWord}${AppStrings.genresSeparator}${manga.releaseYear}',
+                                '${context.l10n.mangaWord}${AppStrings.genresSeparator}${manga.releaseYear}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTextStyles.label.copyWith(
@@ -152,7 +153,7 @@ class _MangaListTileState extends State<MangaListTile> {
                     if (widget.progress != null) ...<Widget>[
                       const SizedBox(height: AppSizes.md),
                       Text(
-                        AppStrings.libraryLastRead(widget.lastReadChapter ?? manga.latestChapter),
+                        context.l10n.libraryLastRead(widget.lastReadChapter ?? manga.latestChapter),
                         style: AppTextStyles.label.copyWith(
                           fontSize: 12,
                           color: scheme.onSurfaceVariant,

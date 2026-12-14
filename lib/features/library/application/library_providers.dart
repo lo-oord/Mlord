@@ -1,18 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/manga.dart';
+import '../../../core/storage/preferences_provider.dart';
 import '../../latest/application/latest_providers.dart';
-import '../data/in_memory_library_repository.dart';
+import '../data/shared_prefs_library_repository.dart';
 import '../domain/library_entry.dart';
 import '../domain/library_repository.dart';
 import '../domain/library_section.dart';
 
 final Provider<LibraryRepository> libraryRepositoryProvider =
-    Provider<LibraryRepository>((Ref ref) => InMemoryLibraryRepository());
+    Provider<LibraryRepository>((Ref ref) => SharedPrefsLibraryRepository(
+          ref.watch(sharedPreferencesProvider),
+        ));
 
 class LibraryNotifier extends Notifier<Map<String, LibraryEntry>> {
   @override
-  Map<String, LibraryEntry> build() => ref.watch(libraryRepositoryProvider).read();
+  Map<String, LibraryEntry> build() =>
+      ref.watch(libraryRepositoryProvider).read();
 
   LibraryEntry? entryOf(String mangaId) => state[mangaId];
 
@@ -71,7 +75,8 @@ final Provider<Map<LibrarySection, List<Manga>>> librarySectionsProvider =
     for (final Manga manga in catalogue) manga.id: manga,
   };
 
-  final Map<LibrarySection, List<Manga>> sections = <LibrarySection, List<Manga>>{
+  final Map<LibrarySection, List<Manga>> sections =
+      <LibrarySection, List<Manga>>{
     for (final LibrarySection section in LibrarySection.values)
       section: <Manga>[],
   };

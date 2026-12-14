@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../../../core/l10n/l10n.dart';
 
 import '../../../core/constants/app_sizes.dart';
-import '../../../core/constants/app_strings.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/utils/snackbars.dart';
 import '../../../core/widgets/app_state_view.dart';
@@ -59,18 +59,18 @@ class LatestPage extends ConsumerWidget {
               error: (Object error, StackTrace stack) => _ScrollableState(
                 child: AppStateView(
                   icon: PhosphorIconsRegular.warningCircle,
-                  title: AppStrings.latestErrorTitle,
-                  description: AppStrings.latestErrorDescription,
+                  title: context.l10n.latestErrorTitle,
+                  description: context.l10n.latestErrorDescription,
                   onRetry: () => ref.invalidate(latestMangaProvider),
                 ),
               ),
               data: (List<Manga> items) {
                 if (items.isEmpty) {
-                  return const _ScrollableState(
+                  return _ScrollableState(
                     child: AppStateView(
                       icon: PhosphorIconsRegular.books,
-                      title: AppStrings.latestEmptyTitle,
-                      description: AppStrings.latestEmptyDescription,
+                      title: context.l10n.latestEmptyTitle,
+                      description: context.l10n.latestEmptyDescription,
                     ),
                   );
                 }

@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../../../core/l10n/l10n.dart';
 
 import '../../../core/constants/app_sizes.dart';
-import '../../../core/constants/app_strings.dart';
 import '../../../core/domain/manga.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/snackbars.dart';
@@ -59,11 +59,11 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     await showAppPopupMenu(
       context: context,
       anchor: anchor,
-      title: AppStrings.librarySort,
+      title: context.l10n.librarySort,
       actions: <AppPopupAction>[
         for (final LibrarySort sort in LibrarySort.values)
           AppPopupAction(
-            label: sort.label,
+            label: sort.label(context.l10n),
             icon: sort == _sort
                 ? PhosphorIconsRegular.check
                 : PhosphorIconsRegular.circle,
@@ -112,7 +112,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                           key: const ValueKey<String>('title'),
                           children: <Widget>[
                             Text(
-                              AppStrings.tabLibrary,
+                              context.l10n.tabLibrary,
                               style: AppTextStyles.display.copyWith(
                                 color: scheme.onSurface,
                               ),
@@ -120,19 +120,19 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                             const Spacer(),
                             _HeaderIcon(
                               icon: PhosphorIconsRegular.magnifyingGlass,
-                              label: AppStrings.librarySearchHint,
+                              label: context.l10n.librarySearchHint,
                               onPressed: () =>
                                   setState(() => _searching = true),
                             ),
                             _HeaderIcon(
                               key: _sortKey,
                               icon: PhosphorIconsRegular.arrowsDownUp,
-                              label: AppStrings.librarySort,
+                              label: context.l10n.librarySort,
                               onPressed: _openSort,
                             ),
                             _HeaderIcon(
                               icon: PhosphorIconsRegular.downloadSimple,
-                              label: AppStrings.detailsDownloadAll,
+                              label: context.l10n.detailsDownloadAll,
                               onPressed: () => showComingSoonSnackBar(context),
                             ),
                           ],
@@ -239,7 +239,7 @@ class _LibrarySearchField extends StatelessWidget {
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
-                hintText: AppStrings.librarySearchHint,
+                hintText: context.l10n.librarySearchHint,
                 hintStyle: AppTextStyles.body.copyWith(
                   fontSize: 14,
                   color: scheme.onSurfaceVariant,

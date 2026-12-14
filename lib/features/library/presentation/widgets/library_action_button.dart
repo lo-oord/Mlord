@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../../core/l10n/l10n.dart';
 
-import '../../../../core/constants/app_strings.dart';
 import '../../../../core/utils/app_haptics.dart';
 import '../../domain/library_entry.dart';
 import '../../application/library_providers.dart';
@@ -50,7 +50,7 @@ class _LibraryActionButtonState extends ConsumerState<LibraryActionButton> {
     return Semantics(
       button: true,
       toggled: saved,
-      label: saved ? AppStrings.inLibrary : AppStrings.addToLibrary,
+      label: saved ? context.l10n.inLibrary : context.l10n.addToLibrary,
       child: Material(
         key: _key,
         color: scheme.onSurface.withValues(alpha: 0.08),

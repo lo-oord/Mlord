@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../../../core/l10n/l10n.dart';
 
-import '../../../core/constants/app_strings.dart';
 import '../../../core/domain/manga.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/utils/snackbars.dart';
@@ -25,7 +25,7 @@ List<AppPopupAction> _sectionActions({
     for (final LibrarySection section in LibrarySection.values)
       if (section != exclude)
         AppPopupAction(
-          label: section.label,
+          label: section.label(context.l10n),
           icon: _sectionIcon(section),
           onSelected: () => addMangaToLibrary(
             context: context,
@@ -45,7 +45,7 @@ void addMangaToLibrary({
   required LibrarySection section,
 }) {
   ref.read(libraryProvider.notifier).addTo(mangaId, section);
-  showMessageSnackBar(context, AppStrings.libraryAddedTo(section.label));
+  showMessageSnackBar(context, context.l10n.libraryAddedTo(section.label(context.l10n)));
 }
 
 /// Removes the manga and offers an undo action.
@@ -62,7 +62,7 @@ void removeMangaFromLibrary({
   ref.read(libraryProvider.notifier).remove(mangaId);
   showUndoSnackBar(
     context,
-    message: AppStrings.libraryRemoved,
+    message: context.l10n.libraryRemoved,
     onUndo: () {
       if (section != null) {
         ref.read(libraryProvider.notifier).addTo(mangaId, section);
@@ -81,7 +81,7 @@ Future<void> showLibrarySectionMenu({
   return showAppPopupMenu(
     context: context,
     anchor: anchor,
-    title: AppStrings.menuAddToLibrary,
+    title: context.l10n.menuAddToLibrary,
     actions: _sectionActions(context: context, ref: ref, mangaId: mangaId),
   );
 }
@@ -111,7 +111,7 @@ Future<void> showLatestMangaActions({
   final List<AppPopupAction> actions = <AppPopupAction>[
     if (saved)
       AppPopupAction(
-        label: AppStrings.menuRemoveFromLibrary,
+        label: context.l10n.menuRemoveFromLibrary,
         icon: PhosphorIconsRegular.bookmarkSimple,
         danger: true,
         onSelected: () => removeMangaFromLibrary(
@@ -122,7 +122,7 @@ Future<void> showLatestMangaActions({
       )
     else
       AppPopupAction(
-        label: AppStrings.menuAddToLibrary,
+        label: context.l10n.menuAddToLibrary,
         icon: PhosphorIconsRegular.plus,
         children: _sectionActions(
           context: context,
@@ -131,17 +131,17 @@ Future<void> showLatestMangaActions({
         ),
       ),
     AppPopupAction(
-      label: AppStrings.menuOpenDetails,
+      label: context.l10n.menuOpenDetails,
       icon: PhosphorIconsRegular.info,
       onSelected: () => _openDetails(context, manga),
     ),
     AppPopupAction(
-      label: AppStrings.menuReadLastChapter,
+      label: context.l10n.menuReadLastChapter,
       icon: PhosphorIconsRegular.bookOpen,
       onSelected: () => _openReader(context, ref, manga, manga.latestChapter),
     ),
     AppPopupAction(
-      label: AppStrings.menuShare,
+      label: context.l10n.menuShare,
       icon: PhosphorIconsRegular.shareNetwork,
       onSelected: () => showComingSoonSnackBar(context),
     ),
@@ -167,13 +167,13 @@ Future<void> showLibraryMangaActions({
 
   final List<AppPopupAction> actions = <AppPopupAction>[
     AppPopupAction(
-      label: AppStrings.menuMoveTo,
+      label: context.l10n.menuMoveTo,
       icon: PhosphorIconsRegular.arrowsLeftRight,
       children: <AppPopupAction>[
         for (final LibrarySection target in LibrarySection.values)
           if (target != section)
             AppPopupAction(
-              label: target.label,
+              label: target.label(context.l10n),
               icon: target.icon,
               onSelected: () {
                 ref.read(libraryProvider.notifier).moveTo(manga.id, target);
@@ -183,7 +183,7 @@ Future<void> showLibraryMangaActions({
     ),
     if (section == LibrarySection.reading) ...<AppPopupAction>[
       AppPopupAction(
-        label: AppStrings.menuContinueReading,
+        label: context.l10n.menuContinueReading,
         icon: PhosphorIconsRegular.bookOpen,
         onSelected: () => _openReader(
           context,
@@ -195,7 +195,7 @@ Future<void> showLibraryMangaActions({
         ),
       ),
       AppPopupAction(
-        label: AppStrings.menuMarkCompleted,
+        label: context.l10n.menuMarkCompleted,
         icon: PhosphorIconsRegular.checkCircle,
         onSelected: () {
           ref
@@ -209,7 +209,7 @@ Future<void> showLibraryMangaActions({
     ],
     if (section == LibrarySection.completed)
       AppPopupAction(
-        label: AppStrings.menuReread,
+        label: context.l10n.menuReread,
         icon: PhosphorIconsRegular.arrowCounterClockwise,
         onSelected: () {
           ref.read(readChaptersProvider.notifier).clear(manga.id);
@@ -221,17 +221,17 @@ Future<void> showLibraryMangaActions({
     if (section == LibrarySection.later ||
         section == LibrarySection.planned)
       AppPopupAction(
-        label: AppStrings.menuStartReading,
+        label: context.l10n.menuStartReading,
         icon: PhosphorIconsRegular.bookOpen,
         onSelected: () => _openReader(context, ref, manga, 1),
       ),
     AppPopupAction(
-      label: AppStrings.menuOpenDetails,
+      label: context.l10n.menuOpenDetails,
       icon: PhosphorIconsRegular.info,
       onSelected: () => _openDetails(context, manga),
     ),
     AppPopupAction(
-      label: AppStrings.menuRemoveFromLibrary,
+      label: context.l10n.menuRemoveFromLibrary,
       icon: PhosphorIconsRegular.trashSimple,
       danger: true,
       onSelected: () => removeMangaFromLibrary(

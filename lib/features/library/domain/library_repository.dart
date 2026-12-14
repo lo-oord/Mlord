@@ -1,11 +1,12 @@
 import 'library_entry.dart';
 
-/// Storage for the user library.
-///
-/// The in-memory version keeps data for the session only. A persistent
-/// implementation can replace it without touching the notifier or screens.
+/// Storage for the user library and reading progress.
 abstract interface class LibraryRepository {
   Map<String, LibraryEntry> read();
 
-  void write(Map<String, LibraryEntry> entries);
+  Future<void> write(Map<String, LibraryEntry> entries);
+
+  Map<String, Set<int>> readProgress();
+
+  Future<void> writeProgress(Map<String, Set<int>> progress);
 }

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../../core/l10n/l10n.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/manga_details.dart';
 
@@ -32,22 +32,22 @@ class DetailsInfoCard extends StatelessWidget {
       child: Column(
         children: <Widget>[
           _InfoRow(
-            label: AppStrings.detailsInfoAuthor,
+            label: context.l10n.detailsInfoAuthor,
             value: details.author,
           ),
           const _InfoDivider(),
           _InfoRow(
-            label: AppStrings.detailsInfoArtist,
+            label: context.l10n.detailsInfoArtist,
             value: details.artist,
           ),
           const _InfoDivider(),
           _InfoRow(
-            label: AppStrings.detailsInfoPublisher,
+            label: context.l10n.detailsInfoPublisher,
             value: details.publisher,
           ),
           const _InfoDivider(),
           _InfoRow(
-            label: AppStrings.detailsInfoYear,
+            label: context.l10n.detailsInfoYear,
             value: '${details.releaseYear}',
           ),
         ],
