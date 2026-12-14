@@ -5,7 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../features/explore/presentation/explore_page.dart';
 import '../../features/home/presentation/home_shell.dart';
 import '../../features/latest/presentation/latest_page.dart';
-import '../../features/latest/presentation/manga_coming_soon_page.dart';
+import '../../features/manga_details/presentation/manga_details_page.dart';
+import '../../features/manga_details/presentation/reader_coming_soon_page.dart';
 import '../../features/library/presentation/library_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../features/splash/presentation/splash_screen.dart';
@@ -49,7 +50,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (BuildContext context, GoRouterState state) {
           return CustomTransitionPage<void>(
             key: state.pageKey,
-            child: MangaComingSoonPage(
+            child: MangaDetailsPage(
               mangaId: state.pathParameters['id'] ?? '',
             ),
             transitionDuration: const Duration(milliseconds: 320),
@@ -76,6 +77,35 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
                   ),
                   child: child,
                 ),
+              );
+            },
+          );
+        },
+      ),
+      GoRoute(
+        path: '/manga/:id/chapter/:chapter',
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          return CustomTransitionPage<void>(
+            key: state.pageKey,
+            child: ReaderComingSoonPage(
+              mangaId: state.pathParameters['id'] ?? '',
+              chapterNumber:
+                  int.tryParse(state.pathParameters['chapter'] ?? '') ?? 1,
+            ),
+            transitionDuration: const Duration(milliseconds: 280),
+            transitionsBuilder: (
+              BuildContext context,
+              Animation<double> animation,
+              Animation<double> secondaryAnimation,
+              Widget child,
+            ) {
+              return FadeTransition(
+                opacity: CurvedAnimation(
+                  parent: animation,
+                  curve: Curves.easeOutCubic,
+                ),
+                child: child,
               );
             },
           );

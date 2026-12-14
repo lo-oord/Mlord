@@ -4,6 +4,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/hero_tags.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/app_network_image.dart';
 import '../../domain/manga.dart';
@@ -37,12 +38,18 @@ class LatestChapterCard extends StatelessWidget {
                 width: AppSizes.latestCardCoverWidth,
                 child: AspectRatio(
                   aspectRatio: 2 / 3,
-                  child: AppNetworkImage(
-                    url: manga.coverUrl,
-                    borderRadius: AppSizes.latestCardCoverRadius,
-                    memCacheWidth:
-                        (AppSizes.latestCardCoverWidth * devicePixelRatio)
-                            .round(),
+                  child: Hero(
+                    tag: mangaCoverHeroTag(manga.id),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: AppNetworkImage(
+                        url: manga.coverUrl,
+                        borderRadius: AppSizes.latestCardCoverRadius,
+                        memCacheWidth:
+                            (AppSizes.latestCardCoverWidth * devicePixelRatio)
+                                .round(),
+                      ),
+                    ),
                   ),
                 ),
               ),

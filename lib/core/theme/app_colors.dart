@@ -24,6 +24,12 @@ abstract final class AppColors {
   static const Color lightText = Color(0xFF14151A);
   static const Color lightTextMuted = Color(0xFF5F6470);
 
+  // Status and accents
+  static const Color statusOngoing = Color(0xFF3FBF7F);
+  static const Color statusCompleted = Color(0xFF4C8DFF);
+  static const Color statusHiatus = Color(0xFF8A90A0);
+  static const Color gold = Color(0xFFFFC24B);
+
   // Splash
   static const Color splashBackground = darkBackground;
 

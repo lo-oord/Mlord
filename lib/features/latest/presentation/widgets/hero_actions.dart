@@ -8,7 +8,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/app_haptics.dart';
-import '../../application/latest_providers.dart';
+import '../../../library/application/library_providers.dart';
 import '../../domain/manga.dart';
 
 /// Read-now button plus the library toggle.

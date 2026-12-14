@@ -32,6 +32,35 @@ abstract final class AppStrings {
 
   static String chapterNumber(int number) => 'الفصل $number';
 
+  // Manga details
+  static const String detailsStartReading = 'ابدأ القراءة';
+  static const String detailsInfoAuthor = 'المؤلف';
+  static const String detailsInfoArtist = 'الرسام';
+  static const String detailsInfoPublisher = 'الناشر';
+  static const String detailsInfoYear = 'سنة الإصدار';
+  static const String detailsShowMore = 'عرض المزيد';
+  static const String detailsShowLess = 'عرض أقل';
+  static const String detailsStatusOngoing = 'مستمرة';
+  static const String detailsStatusCompleted = 'مكتملة';
+  static const String detailsStatusHiatus = 'متوقفة';
+  static const String detailsSort = 'ترتيب الفصول';
+  static const String detailsDownloadAll = 'تحميل كل الفصول';
+  static const String detailsErrorTitle = 'تعذر تحميل التفاصيل';
+  static const String detailsErrorDescription =
+      'تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+  static const String readerComingSoon = 'القارئ - قريبًا';
+  static const String detailsBack = 'رجوع';
+  static const String detailsShare = 'مشاركة';
+  static const String readerDescription =
+      'ستتمكن من قراءة الفصول هنا في مرحلة قادمة.';
+
+  static String detailsContinueReading(int chapter) =>
+      'تابع القراءة - الفصل $chapter';
+  static String detailsChaptersCount(int count) => 'الفصول ($count)';
+  static String detailsRating(double rating) => rating.toStringAsFixed(1);
+  static String detailsDownloadChapter(int chapter) =>
+      'تحميل الفصل $chapter';
+
   // Relative time
   static const String timeJustNow = 'الآن';
   static const String timeYesterday = 'أمس';

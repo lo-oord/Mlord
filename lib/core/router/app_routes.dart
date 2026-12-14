@@ -6,4 +6,5 @@ abstract final class AppRoutes {
   static const String settings = '/settings';
 
   static String mangaDetail(String id) => '/manga/$id';
+  static String reader(String id, int chapter) => '/manga/$id/chapter/$chapter';
 }

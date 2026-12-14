@@ -1,0 +1,167 @@
+import 'dart:ui';
+
+import 'package:cached_network_image/cached_network_image.dart';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+
+import '../../../../core/constants/app_sizes.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/hero_tags.dart';
+import '../../../../core/widgets/app_network_image.dart';
+import '../../domain/manga_details.dart';
+import 'details_status_badge.dart';
+
+/// Blurred backdrop, cover and the main facts about the manga.
+class DetailsHeader extends StatelessWidget {
+  const DetailsHeader({required this.details, super.key});
+
+  final MangaDetails details;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final Color background = scheme.surfaceContainerLowest;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        RepaintBoundary(
+          child: ImageFiltered(
+            imageFilter: ImageFilter.blur(
+              sigmaX: AppSizes.detailsBackdropBlur,
+              sigmaY: AppSizes.detailsBackdropBlur,
+            ),
+            child: CachedNetworkImage(
+              imageUrl: details.backgroundUrl,
+              fit: BoxFit.cover,
+              memCacheWidth:
+                  (MediaQuery.sizeOf(context).width * 2).round(),
+              placeholder: (BuildContext context, String url) =>
+                  ColoredBox(color: scheme.surfaceContainerHigh),
+              errorWidget:
+                  (BuildContext context, String url, Object error) =>
+                      ColoredBox(color: scheme.surfaceContainerHigh),
+            ),
+          ),
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[
+                background.withValues(alpha: 0.35),
+                background.withValues(alpha: 0.15),
+                background.withValues(alpha: 0.8),
+                background,
+              ],
+              stops: const <double>[0, 0.32, 0.78, 1],
+            ),
+          ),
+        ),
+        Positioned(
+          left: AppSizes.pageHorizontalPadding,
+          right: AppSizes.pageHorizontalPadding,
+          bottom: AppSizes.lg,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              Hero(
+                tag: mangaCoverHeroTag(details.id),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Container(
+                    width: AppSizes.detailsCoverWidth,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(
+                        AppSizes.detailsCoverRadius,
+                      ),
+                      boxShadow: <BoxShadow>[
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.35),
+                          blurRadius: 22,
+                          offset: const Offset(0, 12),
+                        ),
+                      ],
+                    ),
+                    child: AspectRatio(
+                      aspectRatio: 2 / 3,
+                      child: AppNetworkImage(
+                        url: details.coverUrl,
+                        borderRadius: AppSizes.detailsCoverRadius,
+                        memCacheWidth:
+                            (AppSizes.detailsCoverWidth * 3).round(),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSizes.lg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      details.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.headline.copyWith(
+                        fontSize: 23,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: AppSizes.xs),
+                    Text(
+                      details.alternativeTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.label.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: AppSizes.sm),
+                    Row(
+                      children: <Widget>[
+                        Text(
+                          '${details.releaseYear}',
+                          style: AppTextStyles.label.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                        Text(
+                          AppStrings.genresSeparator,
+                          style: AppTextStyles.label.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const Icon(
+                          PhosphorIconsFill.star,
+                          size: 13,
+                          color: AppColors.gold,
+                        ),
+                        const SizedBox(width: AppSizes.xs),
+                        Text(
+                          AppStrings.detailsRating(details.rating),
+                          style: AppTextStyles.label.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSizes.md),
+                    DetailsStatusBadge(status: details.status),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

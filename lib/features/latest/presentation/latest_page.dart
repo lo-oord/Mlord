@@ -9,7 +9,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/router/app_routes.dart';
-import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/snackbars.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../application/latest_providers.dart';
 import '../domain/manga.dart';
@@ -106,7 +106,7 @@ class _LatestContent extends StatelessWidget {
         const SliverToBoxAdapter(child: SizedBox(height: AppSizes.xxxl)),
         SliverToBoxAdapter(
           child: LatestSectionHeader(
-            onViewAll: () => _showComingSoon(context),
+            onViewAll: () => showComingSoonSnackBar(context),
           ),
         ),
         SliverPadding(
@@ -142,30 +142,6 @@ class _LatestContent extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  void _showComingSoon(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            AppStrings.comingSoon,
-            style: AppTextStyles.label.copyWith(color: scheme.onSurface),
-          ),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: scheme.surfaceContainerHigh,
-          elevation: 0,
-          shape: const StadiumBorder(),
-          margin: const EdgeInsets.fromLTRB(
-            AppSizes.xxl,
-            AppSizes.sm,
-            AppSizes.xxl,
-            AppSizes.pageBottomInset,
-          ),
-        ),
-      );
   }
 }
 
