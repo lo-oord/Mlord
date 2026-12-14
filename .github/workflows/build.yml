@@ -67,6 +67,17 @@ jobs:
           name: build-log
           path: build.txt
 
+      - name: Publish build log to branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B build-logs
+          cp build.txt build-log.txt
+          git add build-log.txt
+          git commit -m "build log" || true
+          git push origin build-logs --force || true
+
       - name: Collect APKs
         run: |
           mkdir -p dist
