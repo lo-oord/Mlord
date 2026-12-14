@@ -160,6 +160,18 @@ class _MangaListTileState extends State<MangaListTile> {
                                   color: scheme.onSurfaceVariant,
                                 ),
                               ),
+                              if (manga.genres.isNotEmpty) ...<Widget>[
+                                const SizedBox(height: AppSizes.xs),
+                                Text(
+                                  manga.genres.join(AppStrings.genresSeparator),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyles.label.copyWith(
+                                    fontSize: 11.5,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
                               const SizedBox(height: AppSizes.md),
                               Row(
                                 children: <Widget>[
@@ -171,6 +183,22 @@ class _MangaListTileState extends State<MangaListTile> {
                                     const SizedBox(width: AppSizes.md),
                                   if (manga.rating > 0)
                                     RatingBadge(rating: manga.rating),
+                                  if (manga.chapterCount > 0) ...<Widget>[
+                                    const SizedBox(width: AppSizes.md),
+                                    Flexible(
+                                      child: Text(
+                                        context.l10n.chaptersCount(
+                                          manga.chapterCount,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTextStyles.label.copyWith(
+                                          fontSize: 11.5,
+                                          color: scheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ],

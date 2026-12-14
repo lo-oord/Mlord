@@ -46,7 +46,7 @@ abstract final class AppSizes {
   static const double detailsCoverWidth = 132;
   static const double detailsCoverRadius = 16;
   static const double detailsBackdropBlur = 2;
-  static const double chapterThumbWidth = 54;
+  static const double chapterThumbWidth = 56;
   static const double chapterThumbRadius = 12;
   static const double infoCardRadius = 22;
 

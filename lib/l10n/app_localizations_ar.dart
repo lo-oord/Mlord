@@ -1062,4 +1062,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get more => 'المزيد';
+
+  @override
+  String get latestLoadMoreError => 'تعذر تحميل المزيد - إعادة المحاولة';
+
+  @override
+  String get latestEndReached => 'وصلت إلى نهاية القائمة';
+
+  @override
+  String chaptersCount(int count) {
+    return '$count فصل';
+  }
 }

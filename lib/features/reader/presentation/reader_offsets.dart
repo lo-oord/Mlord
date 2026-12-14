@@ -1,3 +1,4 @@
+import '../application/reader_aspect_cache.dart';
 import '../domain/reader_page.dart';
 import '../domain/reader_session.dart';
 import 'reader_metrics.dart';
@@ -31,6 +32,7 @@ class ReaderOffsets {
     required this.metrics,
     required this.showDivider,
     required this.knownHeights,
+    this.aspects,
   });
 
   final List<ReaderChapter> chapters;
@@ -39,12 +41,18 @@ class ReaderOffsets {
   final bool showDivider;
   final Map<double, double> knownHeights;
 
+  /// Real image ratios, when the pages have been decoded before.
+  final ReaderAspectCache? aspects;
+
+  double _heightOfPage(ReaderPage page) =>
+      metrics.heightOf(page, aspect: aspects?.aspectOf(page.url));
+
   double heightOf(ReaderChapter chapter) {
     final List<ReaderPage>? pages = chapter.pages;
     if (pages == null) return knownHeights[chapter.number] ?? 132;
     double total = 0;
     for (final ReaderPage page in pages) {
-      total += metrics.heightOf(page);
+      total += _heightOfPage(page);
     }
     if (showDivider && pages.isNotEmpty) total += ReaderMetrics.dividerHeight;
     return total;
@@ -110,7 +118,7 @@ class ReaderOffsets {
     double walked = 0;
     int page = 0;
     for (int i = 0; i < pages.length; i++) {
-      final double height = metrics.heightOf(pages[i]);
+      final double height = _heightOfPage(pages[i]);
       if (local < walked + height) {
         page = i;
         break;
@@ -137,7 +145,7 @@ class ReaderOffsets {
       final List<ReaderPage>? pages = item.pages;
       if (pages == null) return offset;
       for (int i = 0; i < page && i < pages.length; i++) {
-        offset += metrics.heightOf(pages[i]);
+        offset += _heightOfPage(pages[i]);
       }
       return offset;
     }

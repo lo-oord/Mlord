@@ -147,45 +147,53 @@ class DetailsHeader extends StatelessWidget {
                         color: scheme.onSurface,
                       ),
                     ),
-                    const SizedBox(height: AppSizes.xs),
-                    Text(
-                      details.alternativeTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.label.copyWith(
-                        color: scheme.onSurfaceVariant,
+                    if (details.alternativeTitle.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: AppSizes.xs),
+                      Text(
+                        details.alternativeTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.label.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: AppSizes.sm),
-                    Row(
-                      children: <Widget>[
-                        Text(
-                          '${details.releaseYear}',
-                          style: AppTextStyles.label.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                        Text(
-                          AppStrings.genresSeparator,
-                          style: AppTextStyles.label.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const Icon(
-                          PhosphorIconsFill.star,
-                          size: 13,
-                          color: AppColors.gold,
-                        ),
-                        const SizedBox(width: AppSizes.xs),
-                        Text(
-                          formatRating(details.rating),
-                          style: AppTextStyles.label.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: scheme.onSurface,
-                          ),
-                        ),
-                      ],
-                    ),
+                    ],
+                    if (details.releaseYear > 0 || details.rating > 0) ...[
+                      const SizedBox(height: AppSizes.sm),
+                      Row(
+                        children: <Widget>[
+                          if (details.releaseYear > 0)
+                            Text(
+                              '${details.releaseYear}',
+                              style: AppTextStyles.label.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          if (details.releaseYear > 0 && details.rating > 0)
+                            Text(
+                              AppStrings.genresSeparator,
+                              style: AppTextStyles.label.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          if (details.rating > 0) ...<Widget>[
+                            const Icon(
+                              PhosphorIconsFill.star,
+                              size: 13,
+                              color: AppColors.gold,
+                            ),
+                            const SizedBox(width: AppSizes.xs),
+                            Text(
+                              formatRating(details.rating),
+                              style: AppTextStyles.label.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: scheme.onSurface,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: AppSizes.md),
                     StatusBadge(status: details.status),
                   ],

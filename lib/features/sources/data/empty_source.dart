@@ -1,5 +1,6 @@
 import '../../../core/domain/manga.dart';
 import '../../../core/domain/manga_filter.dart';
+import '../../latest/domain/manga_meta.dart';
 import '../../latest/domain/manga_repository.dart';
 import '../../manga_details/domain/manga_details.dart';
 import '../../manga_details/domain/manga_details_repository.dart';
@@ -12,7 +13,10 @@ class EmptyMangaRepository implements MangaRepository {
   const EmptyMangaRepository();
 
   @override
-  Future<List<Manga>> fetchLatestManga() async => const <Manga>[];
+  Future<List<Manga>> fetchLatestManga({int page = 1}) async => const <Manga>[];
+
+  @override
+  Future<MangaMeta?> fetchMeta(String mangaId) async => null;
 
   @override
   Future<List<Manga>> search({

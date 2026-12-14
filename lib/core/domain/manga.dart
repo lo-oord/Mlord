@@ -13,6 +13,7 @@ class Manga {
     required this.releaseYear,
     required this.rating,
     required this.status,
+    this.chapterCount = 0,
   });
 
   final String id;
@@ -36,6 +37,38 @@ class Manga {
 
   /// Null when the source does not show the status in this list.
   final MangaStatus? status;
+
+  /// Total chapters when the source prints it in the list. Zero when unknown.
+  final int chapterCount;
+
+  Manga copyWith({
+    String? title,
+    String? coverUrl,
+    List<String>? genres,
+    double? latestChapter,
+    DateTime? updatedAt,
+    bool? isNew,
+    String? description,
+    int? releaseYear,
+    double? rating,
+    MangaStatus? status,
+    int? chapterCount,
+  }) {
+    return Manga(
+      id: id,
+      title: title ?? this.title,
+      coverUrl: coverUrl ?? this.coverUrl,
+      genres: genres ?? this.genres,
+      latestChapter: latestChapter ?? this.latestChapter,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isNew: isNew ?? this.isNew,
+      description: description ?? this.description,
+      releaseYear: releaseYear ?? this.releaseYear,
+      rating: rating ?? this.rating,
+      status: status ?? this.status,
+      chapterCount: chapterCount ?? this.chapterCount,
+    );
+  }
 
   /// A chapter is fresh when it is new and less than 24 hours old.
   bool get isFresh {

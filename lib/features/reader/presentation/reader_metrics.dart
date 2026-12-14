@@ -17,23 +17,27 @@ class ReaderMetrics {
 
   static const double dividerHeight = 56;
 
-  double heightOf(ReaderPage page) {
+  /// Height of one page. [aspect] is the real width/height of the image when
+  /// it is known, so the box matches the pixels and nothing is cropped.
+  double heightOf(ReaderPage page, {double? aspect}) {
+    final double ratio = aspect ?? page.aspectRatio;
     switch (fit) {
       case ReaderImageFit.fitWidth:
-        return size.width / page.aspectRatio;
+        return size.width / ratio;
       case ReaderImageFit.fitHeight:
         return size.height;
       case ReaderImageFit.original:
+        if (aspect != null) return size.width / ratio;
         final double height = (page.height ?? 1200) / pixelRatio;
         return height.clamp(size.height * 0.4, size.height * 3).toDouble();
     }
   }
 
   BoxFit get boxFit => switch (fit) {
-        ReaderImageFit.fitWidth => BoxFit.fitWidth,
-        ReaderImageFit.fitHeight => BoxFit.contain,
-        ReaderImageFit.original => BoxFit.contain,
-      };
+    ReaderImageFit.fitWidth => BoxFit.fitWidth,
+    ReaderImageFit.fitHeight => BoxFit.contain,
+    ReaderImageFit.original => BoxFit.contain,
+  };
 
   int memCacheWidth(ReaderPage page) {
     final double target = fit == ReaderImageFit.original

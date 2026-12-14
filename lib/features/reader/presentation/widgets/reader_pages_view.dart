@@ -1,5 +1,9 @@
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../application/reader_aspect_cache.dart';
 import '../../domain/reader_page.dart';
 import '../../domain/reader_session.dart';
 import '../reader_metrics.dart';
@@ -14,7 +18,7 @@ import 'reader_zoom_view.dart';
 ///
 /// The empty sliver behind [centerKey] is the scroll anchor: a chapter added
 /// above it never moves the content below, so the reader never jumps.
-class ReaderPagesView extends StatelessWidget {
+class ReaderPagesView extends ConsumerWidget {
   const ReaderPagesView({
     required this.state,
     required this.metrics,
@@ -49,10 +53,12 @@ class ReaderPagesView extends StatelessWidget {
   final ValueChanged<bool> onZoomChanged;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ReaderAspectCache aspects = ref.watch(readerAspectCacheProvider);
+
     for (final ReaderChapter chapter in state.chapters) {
       if (chapter.isLoaded) {
-        onHeight(chapter.number, _heightOf(chapter));
+        onHeight(chapter.number, _heightOf(chapter, aspects));
       }
     }
 
@@ -60,7 +66,7 @@ class ReaderPagesView extends StatelessWidget {
     final List<Widget> after = <Widget>[];
 
     for (final ReaderChapter chapter in state.chapters) {
-      final Widget sliver = _chapterSliver(chapter);
+      final Widget sliver = _chapterSliver(context, chapter, aspects);
       if (chapter.number < state.anchorChapter) {
         before.add(sliver);
       } else {
@@ -81,13 +87,14 @@ class ReaderPagesView extends StatelessWidget {
     return NotificationListener<ScrollNotification>(
       onNotification: (ScrollNotification notification) {
         if (notification is ScrollUpdateNotification) {
-          _reportPosition(notification.metrics);
+          _reportPosition(notification.metrics, aspects);
         }
         return false;
       },
       child: CustomScrollView(
         controller: scrollController,
         center: centerKey,
+        scrollCacheExtent: const ScrollCacheExtent.viewport(2.5),
         physics: zoomed
             ? const NeverScrollableScrollPhysics()
             : const ClampingScrollPhysics(),
@@ -110,34 +117,38 @@ class ReaderPagesView extends StatelessWidget {
     );
   }
 
-  ReaderOffsets _offsets() => ReaderOffsets(
+  ReaderOffsets _offsets(ReaderAspectCache aspects) => ReaderOffsets(
     chapters: state.chapters,
     anchorChapter: state.anchorChapter,
     metrics: metrics,
     showDivider: showDivider,
     knownHeights: knownHeights,
+    aspects: aspects,
   );
 
-  double _heightOf(ReaderChapter chapter) {
+  double _heightOf(ReaderChapter chapter, ReaderAspectCache aspects) {
     final List<ReaderPage>? pages = chapter.pages;
     if (pages == null) return knownHeights[chapter.number] ?? 132;
     double total = 0;
     for (final ReaderPage page in pages) {
-      total += metrics.heightOf(page);
+      total += metrics.heightOf(page, aspect: aspects.aspectOf(page.url));
     }
     if (showDivider && pages.isNotEmpty) total += ReaderMetrics.dividerHeight;
     return total;
   }
 
-  void _reportPosition(ScrollMetrics scroll) {
-    final ReaderHit? hit = _offsets().hitTest(
-      scroll.pixels + scroll.viewportDimension / 2,
-    );
+  void _reportPosition(ScrollMetrics scroll, ReaderAspectCache aspects) {
+    final ReaderHit? hit = _offsets(aspects)
+        .hitTest(scroll.pixels + scroll.viewportDimension / 2);
     if (hit == null) return;
     onPosition(hit.chapter, hit.page, hit.pageCount, hit.progress);
   }
 
-  Widget _chapterSliver(ReaderChapter chapter) {
+  Widget _chapterSliver(
+    BuildContext context,
+    ReaderChapter chapter,
+    ReaderAspectCache aspects,
+  ) {
     final List<ReaderPage>? pages = chapter.pages;
 
     if (chapter.failed) {
@@ -170,21 +181,26 @@ class ReaderPagesView extends StatelessWidget {
             );
           }
           final ReaderPage page = pages[index];
-          final List<String> ahead = <String>[
-            for (int i = index + 1; i < pages.length && i <= index + 5; i++)
-              pages[i].url,
+          final List<ReaderPage> ahead = <ReaderPage>[
+            for (int i = index + 1; i < pages.length && i <= index + 8; i++)
+              pages[i],
+          ];
+          final List<ReaderPage> behind = <ReaderPage>[
+            for (int i = math.max(0, index - 3); i < index; i++) pages[i],
           ];
 
           return RepaintBoundary(
-            key: ValueKey<String>(page.url),
+            key: ValueKey<String>('${chapter.number}_$index'),
             child: ReaderZoomView(
               onZoomChanged: onZoomChanged,
               child: ReaderPageImage(
                 page: page,
-                height: metrics.heightOf(page),
                 metrics: metrics,
                 palette: palette,
-                precacheUrls: ahead,
+                ahead: ahead,
+                behind: behind,
+                pageNumber: index + 1,
+                pageCount: pages.length,
               ),
             ),
           );

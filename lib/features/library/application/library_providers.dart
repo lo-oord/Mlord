@@ -70,7 +70,7 @@ final Provider<Map<LibrarySection, List<Manga>>> librarySectionsProvider =
     Provider<Map<LibrarySection, List<Manga>>>((Ref ref) {
   final Map<String, LibraryEntry> entries = ref.watch(libraryProvider);
   final List<Manga> catalogue =
-      ref.watch(latestMangaProvider).value ?? const <Manga>[];
+      ref.watch(latestMangaProvider).value?.items ?? const <Manga>[];
   final Map<String, Manga> byId = <String, Manga>{
     for (final Manga manga in catalogue) manga.id: manga,
   };

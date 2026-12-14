@@ -1044,4 +1044,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get more => 'More';
+
+  @override
+  String get latestLoadMoreError => 'Could not load more - retry';
+
+  @override
+  String get latestEndReached => 'You reached the end of the list';
+
+  @override
+  String chaptersCount(int count) {
+    return '$count chapters';
+  }
 }

@@ -767,7 +767,6 @@ class DownloadStore {
           <String, Object?>{
             'number': chapter.number,
             'title': chapter.title,
-            'thumbnailUrl': chapter.thumbnailUrl,
             'publishedAt': chapter.publishedAt?.millisecondsSinceEpoch,
           },
       ],
@@ -803,7 +802,6 @@ class DownloadStore {
             MangaChapter(
               number: (value['number'] as num?)?.toDouble() ?? 0,
               title: value['title'] as String?,
-              thumbnailUrl: value['thumbnailUrl'] as String?,
               publishedAt: value['publishedAt'] == null
                   ? null
                   : DateTime.fromMillisecondsSinceEpoch(

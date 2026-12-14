@@ -552,5 +552,17 @@
       }
     }
   },
-  "more": "المزيد"
+  "more": "المزيد",
+  "latestLoadMoreError": "تعذر تحميل المزيد - إعادة المحاولة",
+  "@latestLoadMoreError": {},
+  "latestEndReached": "وصلت إلى نهاية القائمة",
+  "@latestEndReached": {},
+  "chaptersCount": "{count} فصل",
+  "@chaptersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

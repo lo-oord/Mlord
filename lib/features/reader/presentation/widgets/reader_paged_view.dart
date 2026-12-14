@@ -221,7 +221,7 @@ class ReaderPagedViewState extends State<ReaderPagedView> {
               },
               child: ReaderPageImage(
                 page: entry.page,
-                height: widget.metrics.size.height,
+                forcedHeight: widget.metrics.size.height,
                 metrics: widget.metrics,
                 palette: widget.palette,
                 boxFit: BoxFit.contain,

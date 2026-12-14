@@ -43,7 +43,7 @@ class _LibrarySectionViewState extends ConsumerState<LibrarySectionView>
   Widget build(BuildContext context) {
     super.build(context);
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final AsyncValue<List<Manga>> catalogue = ref.watch(latestMangaProvider);
+    final AsyncValue<LatestState> catalogue = ref.watch(latestMangaProvider);
     final List<Manga> all =
         ref.watch(librarySectionsProvider)[widget.section] ?? const <Manga>[];
     final String query = widget.query.trim().toLowerCase();

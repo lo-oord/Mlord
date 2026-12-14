@@ -14,7 +14,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_skeleton.dart';
 import '../../../core/widgets/app_state_view.dart';
-import '../../../core/widgets/manga_list_tile.dart';
+import 'widgets/manga_result_tile.dart';
 import '../../latest/application/latest_providers.dart';
 import '../application/explore_providers.dart';
 import 'widgets/explore_filter_sheet.dart';
@@ -268,7 +268,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
           ),
           itemBuilder: (BuildContext context, int index) {
             final Manga manga = state.items[index];
-            return MangaListTile(
+            return MangaResultTile(
               key: ValueKey<String>(manga.id),
               manga: manga,
               onTap: () => context.push(AppRoutes.mangaDetail(manga.id)),

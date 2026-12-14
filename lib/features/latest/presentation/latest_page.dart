@@ -10,10 +10,11 @@ import '../../../core/l10n/l10n.dart';
 
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_skeleton.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../../library/presentation/library_actions.dart';
-import '../application/latest_providers.dart';
+import '../../latest/application/latest_providers.dart';
 import '../../../core/domain/manga.dart';
 import 'widgets/hero_backdrop.dart';
 import 'widgets/hero_section.dart';
@@ -43,7 +44,7 @@ class _LatestPageState extends ConsumerState<LatestPage> {
 
   @override
   Widget build(BuildContext context) {
-    final AsyncValue<List<Manga>> latest = ref.watch(latestMangaProvider);
+    final AsyncValue<LatestState> latest = ref.watch(latestMangaProvider);
     final List<Manga> featured = ref.watch(featuredMangaProvider);
     final int heroIndex = ref.watch(heroIndexProvider);
     final Manga? heroManga = featured.isEmpty
@@ -53,7 +54,7 @@ class _LatestPageState extends ConsumerState<LatestPage> {
         ? null
         : ref.watch(coverPaletteProvider(heroManga.coverUrl)).value;
 
-    ref.listen(latestMangaProvider, (_, AsyncValue<List<Manga>> next) {
+    ref.listen(latestMangaProvider, (_, AsyncValue<LatestState> next) {
       if (next.hasValue && _timedOut) setState(() => _timedOut = false);
     });
 
@@ -83,7 +84,7 @@ class _LatestPageState extends ConsumerState<LatestPage> {
     );
   }
 
-  Widget _buildBody(BuildContext context, AsyncValue<List<Manga>> latest) {
+  Widget _buildBody(BuildContext context, AsyncValue<LatestState> latest) {
     if (_timedOut) {
       return KeyedSubtree(
         key: const ValueKey<String>('latest-error'),
@@ -102,7 +103,8 @@ class _LatestPageState extends ConsumerState<LatestPage> {
         key: const ValueKey<String>('latest-error'),
         child: _ScrollableState(child: _errorView(context)),
       ),
-      data: (List<Manga> items) {
+      data: (LatestState data) {
+        final List<Manga> items = data.items;
         if (items.isEmpty) {
           return KeyedSubtree(
             key: const ValueKey<String>('latest-empty'),
@@ -117,7 +119,7 @@ class _LatestPageState extends ConsumerState<LatestPage> {
         }
         return KeyedSubtree(
           key: const ValueKey<String>('latest-data'),
-          child: _LatestContent(items: items),
+          child: _LatestContent(state: data),
         );
       },
     );
@@ -134,69 +136,161 @@ class _LatestPageState extends ConsumerState<LatestPage> {
 }
 
 class _LatestContent extends ConsumerWidget {
-  const _LatestContent({required this.items});
+  const _LatestContent({required this.state});
 
-  final List<Manga> items;
+  final LatestState state;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final double topInset = MediaQuery.paddingOf(context).top;
+    final List<Manga> items = state.items;
 
-    return CustomScrollView(
-      physics: const AlwaysScrollableScrollPhysics(
-        parent: ClampingScrollPhysics(),
-      ),
-      slivers: <Widget>[
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.only(top: topInset + AppSizes.sm),
-            child: HeroSection(items: items.take(7).toList(growable: false)),
-          ),
+    return NotificationListener<ScrollNotification>(
+      onNotification: (ScrollNotification notification) {
+        if (notification.metrics.extentAfter < 480) {
+          ref.read(latestMangaProvider.notifier).loadMore();
+        }
+        return false;
+      },
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: ClampingScrollPhysics(),
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: AppSizes.xxxl)),
-        const SliverToBoxAdapter(child: LatestSectionHeader()),
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSizes.pageHorizontalPadding,
-            vertical: AppSizes.sm,
+        slivers: <Widget>[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(top: topInset + AppSizes.sm),
+              child: HeroSection(items: items.take(7).toList(growable: false)),
+            ),
           ),
-          sliver: SliverList.separated(
-            itemCount: items.length,
-            separatorBuilder: (BuildContext context, int index) =>
-                const SizedBox(height: AppSizes.sm),
-            itemBuilder: (BuildContext context, int index) {
-              final Manga manga = items[index];
-              return RepaintBoundary(
-                key: ValueKey<String>(manga.id),
-                child:
-                    LatestChapterCard(
-                          manga: manga,
-                          onTap: () =>
-                              context.push(AppRoutes.mangaDetail(manga.id)),
-                          onLongPress: (Rect anchor) => showLatestMangaActions(
-                            context: context,
-                            ref: ref,
+          const SliverToBoxAdapter(child: SizedBox(height: AppSizes.xxxl)),
+          const SliverToBoxAdapter(child: LatestSectionHeader()),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSizes.pageHorizontalPadding,
+              vertical: AppSizes.sm,
+            ),
+            sliver: SliverList.separated(
+              itemCount: items.length,
+              separatorBuilder: (BuildContext context, int index) =>
+                  const SizedBox(height: AppSizes.sm),
+              itemBuilder: (BuildContext context, int index) {
+                final Manga manga = items[index];
+                return RepaintBoundary(
+                  key: ValueKey<String>('${manga.id}#${manga.latestChapter}'),
+                  child:
+                      LatestChapterCard(
                             manga: manga,
-                            anchor: anchor,
+                            onTap: () =>
+                                context.push(AppRoutes.mangaDetail(manga.id)),
+                            onLongPress: (Rect anchor) =>
+                                showLatestMangaActions(
+                                  context: context,
+                                  ref: ref,
+                                  manga: manga,
+                                  anchor: anchor,
+                                ),
+                          )
+                          .animate(delay: (index.clamp(0, 8) * 55).ms)
+                          .fadeIn(duration: 320.ms, curve: Curves.easeOut)
+                          .slideY(
+                            begin: 0.08,
+                            end: 0,
+                            duration: 320.ms,
+                            curve: Curves.easeOutCubic,
                           ),
-                        )
-                        .animate(delay: (index.clamp(0, 8) * 55).ms)
-                        .fadeIn(duration: 320.ms, curve: Curves.easeOut)
-                        .slideY(
-                          begin: 0.08,
-                          end: 0,
-                          duration: 320.ms,
-                          curve: Curves.easeOutCubic,
-                        ),
-              );
-            },
+                );
+              },
+            ),
+          ),
+          SliverToBoxAdapter(child: _LatestFooter(state: state)),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: AppSizes.pageBottomInset + AppSizes.lg),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Loading, retry and end marker of the endless latest list.
+class _LatestFooter extends ConsumerWidget {
+  const _LatestFooter({required this.state});
+
+  final LatestState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final AppLocalizations l10n = context.l10n;
+
+    if (state.loadMoreFailed) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSizes.pageHorizontalPadding,
+          vertical: AppSizes.md,
+        ),
+        child: Material(
+          color: scheme.surfaceContainerHigh.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+            onTap: () => ref.read(latestMangaProvider.notifier).loadMore(),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSizes.md),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Icon(
+                    PhosphorIconsRegular.arrowsClockwise,
+                    size: 17,
+                    color: scheme.primary,
+                  ),
+                  const SizedBox(width: AppSizes.sm),
+                  Text(
+                    l10n.latestLoadMoreError,
+                    style: AppTextStyles.label.copyWith(
+                      fontSize: 12.5,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
-        const SliverToBoxAdapter(
-          child: SizedBox(height: AppSizes.pageBottomInset + AppSizes.lg),
+      );
+    }
+    if (state.loadingMore) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSizes.lg),
+        child: Center(
+          child: SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: scheme.primary,
+            ),
+          ),
         ),
-      ],
-    );
+      );
+    }
+    if (!state.hasMore && state.items.isNotEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSizes.lg),
+        child: Center(
+          child: Text(
+            l10n.latestEndReached,
+            style: AppTextStyles.label.copyWith(
+              fontSize: 12,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      );
+    }
+    return const SizedBox(height: AppSizes.lg);
   }
 }
 

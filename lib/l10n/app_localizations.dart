@@ -1876,6 +1876,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المزيد'**
   String get more;
+
+  /// No description provided for @latestLoadMoreError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل المزيد - إعادة المحاولة'**
+  String get latestLoadMoreError;
+
+  /// No description provided for @latestEndReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت إلى نهاية القائمة'**
+  String get latestEndReached;
+
+  /// No description provided for @chaptersCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} فصل'**
+  String chaptersCount(int count);
 }
 
 class _AppLocalizationsDelegate

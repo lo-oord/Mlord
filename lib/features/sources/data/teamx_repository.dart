@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../core/domain/manga.dart';
 import '../../../core/domain/manga_filter.dart';
+import '../../latest/domain/manga_meta.dart';
 import '../../../core/utils/format.dart';
 import '../../latest/domain/manga_repository.dart';
 import '../../manga_details/domain/manga_chapter.dart';
@@ -48,11 +49,21 @@ class TeamXRepository
   // ============================== Network ==============================
 
   Future<dom.Document> _document(Uri uri) async {
-    final http.Response response;
-    try {
-      response = await _client.get(uri, headers: _headers).timeout(_timeout);
-    } on Object catch (error) {
-      throw SourceException('$error');
+    http.Response? response;
+    Object? lastError;
+    for (int attempt = 0; attempt < 2; attempt++) {
+      try {
+        response = await _client.get(uri, headers: _headers).timeout(_timeout);
+        if (response.statusCode < 500) break;
+      } on Object catch (error) {
+        lastError = error;
+      }
+      if (attempt == 0) {
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+      }
+    }
+    if (response == null) {
+      throw SourceException('$lastError');
     }
     if (response.statusCode != 200) {
       throw SourceException('HTTP ${response.statusCode}');
@@ -77,8 +88,8 @@ class TeamXRepository
   // ============================== Catalogue ==============================
 
   @override
-  Future<List<Manga>> fetchLatestManga() async {
-    final dom.Document document = await _page('/');
+  Future<List<Manga>> fetchLatestManga({int page = 1}) async {
+    final dom.Document document = await _page(page <= 1 ? '/' : '/?page=$page');
     final List<Manga> items = <Manga>[];
     final Set<String> seen = <String>{};
     for (final dom.Element box in document.querySelectorAll(
@@ -104,11 +115,12 @@ class TeamXRepository
         _query('/search', <String, String>{'keyword': term}),
       );
       final List<Manga> results = <Manga>[];
+      final Set<String> seen = <String>{};
       for (final dom.Element card in document.querySelectorAll(
         'div.tx-grid a.tx-card',
       )) {
         final Manga? manga = _parseSearchCard(card);
-        if (manga != null) results.add(manga);
+        if (manga != null && seen.add(manga.id)) results.add(manga);
       }
       if (filter.sort == MangaSort.title) {
         results.sort((Manga a, Manga b) => a.title.compareTo(b.title));
@@ -220,7 +232,7 @@ class TeamXRepository
         '';
     if (title.isEmpty) return null;
     final dom.Element? image = box.querySelector('div.imgu img');
-    final dom.Element? chapterLink = box.querySelector('div.info ul li a');
+    final dom.Element? chapterLink = _readableChapterLink(box);
     final String chapterText = chapterLink?.text.trim() ?? '';
     return Manga(
       id: id,
@@ -250,20 +262,61 @@ class TeamXRepository
     final dom.Element? image = card.querySelector('img');
     final String badge = card.querySelector('.tx-badge')?.text.trim() ?? '';
     final String type = card.querySelector('.tx-type')?.text.trim() ?? '';
+    final int chapterCount =
+        int.tryParse(RegExp(r'[0-9]+').firstMatch(badge)?.group(0) ?? '') ?? 0;
     return Manga(
       id: id,
-      title: title,
+      title: _cleanText(title),
       coverUrl: _cleanUrl(
         image?.attributes['src'] ?? image?.attributes['data-src'] ?? '',
       ),
-      genres: <String>[if (type.isNotEmpty) type],
-      latestChapter: double.tryParse(_numberIn(badge) ?? '') ?? 0,
+      genres: <String>[if (type.isNotEmpty) _cleanText(type)],
+      latestChapter: 0,
+      chapterCount: chapterCount,
       updatedAt: null,
       isNew: false,
       description: '',
       releaseYear: null,
       rating: 0,
       status: null,
+    );
+  }
+
+  @override
+  Future<MangaMeta?> fetchMeta(String mangaId) async {
+    final String path = '/series/$mangaId';
+    final dom.Document document = await _page(path);
+    final List<MangaChapter> visible = _parseChapterCards(
+      document,
+      mangaId,
+    ).toList(growable: false);
+    final String coverUrl = _cleanUrl(
+      document.querySelector('div.text-right img')?.attributes['src'] ?? '',
+    );
+    DateTime? newest;
+    double? latest;
+    for (final MangaChapter chapter in visible) {
+      final DateTime? date = chapter.publishedAt;
+      if (date != null && (newest == null || date.isAfter(newest))) {
+        newest = date;
+      }
+      if (latest == null || chapter.number > latest) {
+        latest = chapter.number;
+      }
+    }
+    final int pages = _lastPage(document);
+    return MangaMeta(
+      id: mangaId,
+      title: _cleanText(
+        document.querySelector('div.author-info-title h1')?.text ?? '',
+      ),
+      coverUrl: coverUrl.isEmpty ? null : coverUrl,
+      genres: _genres(document),
+      status: _statusFrom(_infoValue(document, 'الحالة')),
+      rating: _rating(document),
+      chapterCount: pages <= 1 && visible.isNotEmpty ? visible.length : null,
+      latestChapter: latest,
+      updatedAt: newest,
     );
   }
 
@@ -300,23 +353,15 @@ class TeamXRepository
         mangaId;
     final dom.Element? cover = document.querySelector('div.text-right img');
     final String coverUrl = _cleanUrl(cover?.attributes['src'] ?? '');
-    final String description =
-        document.querySelector('div.review-content')?.text.trim() ?? '';
-    final List<String> genres = <String>[
-      for (final dom.Element link in document.querySelectorAll(
-        'div.review-author-info a',
-      ))
-        if (link.text.trim().isNotEmpty) link.text.trim(),
-    ];
+    final String description = _cleanText(
+      document.querySelector('div.review-content')?.text ?? '',
+    );
+    final List<String> genres = _genres(document);
 
-    final String author =
-        _infoValue(document, 'المؤلف') ?? _infoValue(document, 'الرسام') ?? '';
-    final String artist = _infoValue(document, 'الرسام') ?? '';
-    final String publisher = _infoValue(document, 'الناشر') ?? 'Team X';
-    final String ratingText =
-        document.querySelector('#average_rating')?.text.trim() ?? '';
-    final double rating =
-        double.tryParse(ratingText.split('/').first.trim()) ?? 0;
+    final String author = _known(_infoValue(document, 'المؤلف') ?? '');
+    final String artist = _known(_infoValue(document, 'الرسام') ?? '');
+    final String publisher = _known(_infoValue(document, 'الناشر') ?? '');
+    final double rating = _rating(document);
     final DateTime? firstDate = chapters.isEmpty
         ? null
         : chapters.first.publishedAt;
@@ -324,11 +369,11 @@ class TeamXRepository
     return MangaDetails(
       id: mangaId,
       title: title,
-      alternativeTitle: _infoValue(document, 'الاسم البديل') ?? '',
+      alternativeTitle: _cleanText(_infoValue(document, 'الاسم البديل') ?? ''),
       coverUrl: coverUrl,
       backgroundUrl: coverUrl,
       rating: rating,
-      releaseYear: firstDate?.year ?? DateTime.now().year,
+      releaseYear: firstDate?.year ?? 0,
       status:
           _statusFrom(_infoValue(document, 'الحالة')) ?? MangaStatus.ongoing,
       genres: genres,
@@ -351,7 +396,7 @@ class TeamXRepository
         document,
         mangaId,
       )) {
-        byNumber.putIfAbsent(chapter.number.toString(), () => chapter);
+        byNumber.putIfAbsent(_chapterKey(chapter.number), () => chapter);
       }
     }
 
@@ -396,16 +441,10 @@ class TeamXRepository
           title == raw ||
           title == 'الفصل $raw' ||
           title == 'الفصل رقم $raw';
-      final dom.Element? image = card.querySelector(
-        'div.chapter-image-container img',
-      );
       _chapterPaths['$mangaId:$number'] = _path(href);
       yield MangaChapter(
         number: number,
-        title: redundant ? null : title,
-        thumbnailUrl: _cleanUrl(
-          image?.attributes['src'] ?? image?.attributes['data-src'] ?? '',
-        ),
+        title: redundant ? null : _cleanText(title),
         publishedAt: seconds > 0
             ? DateTime.fromMillisecondsSinceEpoch(seconds * 1000)
             : null,
@@ -476,16 +515,73 @@ class TeamXRepository
     return null;
   }
 
-  String _known(String value) =>
-      value.trim() == 'غير معروف' ? '' : value.trim();
+  String _known(String value) {
+    final String text = _cleanText(value);
+    return text == 'غير معروف' || text == 'غير معروفه' ? '' : text;
+  }
+
+  /// Reads the newest chapter that is not behind a paywall.
+  dom.Element? _readableChapterLink(dom.Element box) {
+    dom.Element? fallback;
+    for (final dom.Element anchor in box.querySelectorAll('div.info ul li a')) {
+      fallback ??= anchor;
+      final String href = anchor.attributes['href'] ?? '';
+      if (href.contains('/series/')) return anchor;
+    }
+    return fallback;
+  }
+
+  String _chapterKey(double number) => number == number.roundToDouble()
+      ? number.toInt().toString()
+      : number.toStringAsFixed(3);
+
+  List<String> _genres(dom.Document document) {
+    final Set<String> seen = <String>{};
+    for (final dom.Element link in document.querySelectorAll(
+      'div.review-author-info a',
+    )) {
+      final String text = _cleanText(link.text);
+      if (text.isNotEmpty) seen.add(text);
+    }
+    return seen.toList(growable: false);
+  }
+
+  double _rating(dom.Document document) {
+    final String text = document.querySelector('#average_rating')?.text ?? '';
+    final RegExpMatch? match = RegExp(r'([0-9]+(?:[.,][0-9]+)?)')
+        .firstMatch(text);
+    if (match == null) return 0;
+    final double value =
+        double.tryParse(match.group(1)!.replaceAll(',', '.')) ?? 0;
+    return value.clamp(0, 5).toDouble();
+  }
+
+  String _cleanText(String value) => value
+      .replaceAll(RegExp(r'<[^>]*>'), ' ')
+      .replaceAll('&nbsp;', ' ')
+      .replaceAll('&amp;', '&')
+      .replaceAll('&quot;', '"')
+      .replaceAll('&#39;', "'")
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
 
   MangaStatus? _statusFrom(String? value) {
-    final String text = value?.trim() ?? '';
-    if (text.contains('مكتمل')) return MangaStatus.completed;
-    if (text.contains('متوقف') || text.contains('متروك')) {
+    final String text = value?.trim().toLowerCase() ?? '';
+    if (text.contains('مكتمل') || text.contains('completed')) {
+      return MangaStatus.completed;
+    }
+    if (text.contains('متوقف') ||
+        text.contains('متروك') ||
+        text.contains('hiatus') ||
+        text.contains('paused')) {
       return MangaStatus.hiatus;
     }
-    if (text.contains('مستمر') || text.contains('قادم')) {
+    if (text.contains('مستمر') ||
+        text.contains('قادم') ||
+        text.contains('ongoing') ||
+        text.contains('يعمل')) {
       return MangaStatus.ongoing;
     }
     return null;

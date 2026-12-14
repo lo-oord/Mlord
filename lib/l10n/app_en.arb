@@ -504,5 +504,17 @@
       }
     }
   },
-  "more": "More"
+  "more": "More",
+  "latestLoadMoreError": "Could not load more - retry",
+  "@latestLoadMoreError": {},
+  "latestEndReached": "You reached the end of the list",
+  "@latestEndReached": {},
+  "chaptersCount": "{count} chapters",
+  "@chaptersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

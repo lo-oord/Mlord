@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../../core/l10n/l10n.dart';
 
 import '../../../../core/constants/app_sizes.dart';
@@ -29,28 +30,28 @@ class DetailsInfoCard extends StatelessWidget {
         horizontal: AppSizes.xl,
         vertical: AppSizes.xs,
       ),
-      child: Column(
-        children: <Widget>[
-          _InfoRow(
-            label: context.l10n.detailsInfoAuthor,
-            value: details.author,
-          ),
-          const _InfoDivider(),
-          _InfoRow(
-            label: context.l10n.detailsInfoArtist,
-            value: details.artist,
-          ),
-          const _InfoDivider(),
-          _InfoRow(
-            label: context.l10n.detailsInfoPublisher,
-            value: details.publisher,
-          ),
-          const _InfoDivider(),
-          _InfoRow(
-            label: context.l10n.detailsInfoYear,
-            value: '${details.releaseYear}',
-          ),
-        ],
+      child: Builder(
+        builder: (BuildContext context) {
+          final List<(String, String)> rows = <(String, String)>[
+            if (details.author.trim().isNotEmpty)
+              (context.l10n.detailsInfoAuthor, details.author),
+            if (details.artist.trim().isNotEmpty)
+              (context.l10n.detailsInfoArtist, details.artist),
+            if (details.publisher.trim().isNotEmpty)
+              (context.l10n.detailsInfoPublisher, details.publisher),
+            if (details.releaseYear > 0)
+              (context.l10n.detailsInfoYear, '${details.releaseYear}'),
+          ];
+          if (rows.isEmpty) return const SizedBox.shrink();
+          return Column(
+            children: <Widget>[
+              for (int index = 0; index < rows.length; index++) ...<Widget>[
+                if (index > 0) const _InfoDivider(),
+                _InfoRow(label: rows[index].$1, value: rows[index].$2),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -72,9 +73,7 @@ class _InfoRow extends StatelessWidget {
         children: <Widget>[
           Text(
             label,
-            style: AppTextStyles.label.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
+            style: AppTextStyles.label.copyWith(color: scheme.onSurfaceVariant),
           ),
           const Spacer(),
           Flexible(
@@ -102,7 +101,8 @@ class _InfoDivider extends StatelessWidget {
     return Divider(
       height: 1,
       thickness: 1,
-      color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.4),
+      color: Theme.of(context).colorScheme.outlineVariant
+          .withValues(alpha: 0.4),
     );
   }
 }

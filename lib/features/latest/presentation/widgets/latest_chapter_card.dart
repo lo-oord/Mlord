@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
@@ -9,12 +10,14 @@ import '../../../../core/domain/manga.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/utils/format.dart';
-import '../../../../core/utils/hero_tags.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/app_network_image.dart';
+import '../../../../core/widgets/app_shimmer.dart';
 import '../../../../core/widgets/status_badge.dart';
+import '../../application/manga_meta_providers.dart';
+import '../../domain/manga_meta.dart';
 
-class LatestChapterCard extends StatefulWidget {
+class LatestChapterCard extends ConsumerStatefulWidget {
   const LatestChapterCard({
     required this.manga,
     required this.onTap,
@@ -31,10 +34,10 @@ class LatestChapterCard extends StatefulWidget {
   final bool skeleton;
 
   @override
-  State<LatestChapterCard> createState() => _LatestChapterCardState();
+  ConsumerState<LatestChapterCard> createState() => _LatestChapterCardState();
 }
 
-class _LatestChapterCardState extends State<LatestChapterCard> {
+class _LatestChapterCardState extends ConsumerState<LatestChapterCard> {
   bool _highlighted = false;
 
   Future<void> _handleLongPress() async {
@@ -53,9 +56,27 @@ class _LatestChapterCardState extends State<LatestChapterCard> {
     }
   }
 
+  Manga _merged(Manga manga, MangaMeta? meta) {
+    if (meta == null) return manga;
+    return manga.copyWith(
+      genres: manga.genres.isEmpty ? meta.genres : null,
+      status: manga.status ?? meta.status,
+      rating: manga.rating == 0 ? meta.rating : null,
+      releaseYear: manga.releaseYear ?? meta.releaseYear,
+      chapterCount: manga.chapterCount == 0 ? meta.chapterCount : null,
+      updatedAt: manga.updatedAt ?? meta.updatedAt,
+      latestChapter: manga.latestChapter == 0 ? meta.latestChapter : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final Manga manga = widget.manga;
+    final Manga original = widget.manga;
+    final AsyncValue<MangaMeta?> asyncMeta = widget.skeleton
+        ? const AsyncValue<MangaMeta?>.data(null)
+        : ref.watch(mangaMetaProvider(original.id));
+    final Manga manga = _merged(original, asyncMeta.value);
+    final bool metaPending = asyncMeta.isLoading && !asyncMeta.hasValue;
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final int devicePixelRatio = MediaQuery.devicePixelRatioOf(context)
         .round()
@@ -102,15 +123,9 @@ class _LatestChapterCardState extends State<LatestChapterCard> {
                     width: AppSizes.latestCardCoverWidth,
                     child: AspectRatio(
                       aspectRatio: 2 / 3,
-                      child: widget.skeleton
-                          ? cover
-                          : Hero(
-                              tag: mangaCoverHeroTag(manga.id),
-                              child: Material(
-                                type: MaterialType.transparency,
-                                child: cover,
-                              ),
-                            ),
+                      // The same work can appear twice on this list, so the
+                      // card never uses a Hero tag that must stay unique.
+                      child: cover,
                     ),
                   ),
                   const SizedBox(width: AppSizes.md),
@@ -127,29 +142,24 @@ class _LatestChapterCardState extends State<LatestChapterCard> {
                             color: scheme.onSurface,
                           ),
                         ),
-                        if (manga.genres.isNotEmpty) ...<Widget>[
-                          const SizedBox(height: AppSizes.xs),
-                          Text(
-                            manga.genres.join(AppStrings.genresSeparator),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.label.copyWith(
-                              fontSize: 12,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
+                        const SizedBox(height: AppSizes.xs),
+                        _MetaLine(
+                          pending: metaPending,
+                          text: manga.genres.join(AppStrings.genresSeparator),
+                          scheme: scheme,
+                        ),
                         const SizedBox(height: AppSizes.sm),
                         Wrap(
                           spacing: AppSizes.sm,
                           runSpacing: AppSizes.xs,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: <Widget>[
-                            _Badge(
-                              label: context.l10n.chapterNumber(
-                                formatChapterNumber(manga.latestChapter),
+                            if (manga.latestChapter > 0)
+                              _Badge(
+                                label: context.l10n.chapterNumber(
+                                  formatChapterNumber(manga.latestChapter),
+                                ),
                               ),
-                            ),
                             if (manga.isFresh)
                               _Badge(label: context.l10n.newBadge),
                           ],
@@ -163,29 +173,9 @@ class _LatestChapterCardState extends State<LatestChapterCard> {
                             if (manga.status != null)
                               StatusBadge(status: manga.status!),
                             if (manga.updatedAt != null)
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Icon(
-                                    PhosphorIconsRegular.clock,
-                                    size: 12,
-                                    color: scheme.onSurfaceVariant,
-                                  ),
-                                  const SizedBox(width: AppSizes.xs),
-                                  Text(
-                                    formatRelativeTime(
-                                      context.l10n,
-                                      manga.updatedAt!,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTextStyles.label.copyWith(
-                                      fontSize: 11.5,
-                                      color: scheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              _UpdatedAt(time: manga.updatedAt!)
+                            else if (metaPending)
+                              _PendingPill(scheme: scheme),
                           ],
                         ),
                       ],
@@ -195,6 +185,103 @@ class _LatestChapterCardState extends State<LatestChapterCard> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One line of genres, with a small skeleton while the facts load.
+class _MetaLine extends StatelessWidget {
+  const _MetaLine({
+    required this.pending,
+    required this.text,
+    required this.scheme,
+  });
+
+  final bool pending;
+  final String text;
+  final ColorScheme scheme;
+
+  @override
+  Widget build(BuildContext context) {
+    if (text.isNotEmpty) {
+      return Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppTextStyles.label.copyWith(
+          fontSize: 12,
+          color: scheme.onSurfaceVariant,
+        ),
+      );
+    }
+    if (!pending) return const SizedBox(height: 15);
+    return SizedBox(
+      height: 15,
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: AppShimmer(
+          child: Container(
+            width: 92,
+            height: 9,
+            decoration: BoxDecoration(
+              color: scheme.onSurface.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(AppSizes.radiusPill),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _UpdatedAt extends StatelessWidget {
+  const _UpdatedAt({required this.time});
+
+  final DateTime time;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Icon(
+          PhosphorIconsRegular.clock,
+          size: 12,
+          color: scheme.onSurfaceVariant,
+        ),
+        const SizedBox(width: AppSizes.xs),
+        Text(
+          formatRelativeTime(context.l10n, time),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.label.copyWith(
+            fontSize: 11.5,
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PendingPill extends StatelessWidget {
+  const _PendingPill({required this.scheme});
+
+  final ColorScheme scheme;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppShimmer(
+      child: Container(
+        width: 58,
+        height: 18,
+        decoration: BoxDecoration(
+          color: scheme.onSurface.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(AppSizes.radiusPill),
         ),
       ),
     );
