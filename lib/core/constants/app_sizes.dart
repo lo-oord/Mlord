@@ -59,6 +59,11 @@ abstract final class AppSizes {
   static const int explorePageSize = 10;
   static const double searchBarHeight = 54;
 
+  // Overlays and messages
+  static const double navBarVisualHeight = 88;
+  static const double popupMinHeight = 120;
+  static const double toastRadius = 18;
+
   // Settings
   static const double profileAvatarSize = 116;
   static const double statsRadius = 26;

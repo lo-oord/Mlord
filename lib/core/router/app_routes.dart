@@ -4,6 +4,8 @@ abstract final class AppRoutes {
   static const String explore = '/explore';
   static const String library = '/library';
   static const String settings = '/settings';
+  static const String notifications = '/notifications';
+  static const String downloads = '/downloads';
 
   static String mangaDetail(String id) => '/manga/$id';
   static String reader(String id, int chapter) => '/manga/$id/chapter/$chapter';

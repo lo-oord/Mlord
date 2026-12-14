@@ -21,7 +21,13 @@
   "latestErrorDescription": "تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.",
   "mangaDetailsSoon": "ستظهر تفاصيل المانجا والفصول في مرحلة قادمة.",
   "chapterNumber": "الفصل {number}",
-  "@chapterNumber": { "placeholders": { "number": { "type": "int" } } },
+  "@chapterNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "detailsStartReading": "ابدأ القراءة",
   "detailsInfoAuthor": "المؤلف",
   "detailsInfoArtist": "الرسام",
@@ -38,11 +44,29 @@
   "detailsShare": "مشاركة",
   "readerDescription": "ستتمكن من قراءة الفصول هنا في مرحلة قادمة.",
   "detailsContinueReading": "تابع القراءة - الفصل {chapter}",
-  "@detailsContinueReading": { "placeholders": { "chapter": { "type": "int" } } },
+  "@detailsContinueReading": {
+    "placeholders": {
+      "chapter": {
+        "type": "int"
+      }
+    }
+  },
   "detailsChaptersCount": "الفصول ({count})",
-  "@detailsChaptersCount": { "placeholders": { "count": { "type": "int" } } },
+  "@detailsChaptersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "detailsDownloadChapter": "تحميل الفصل {chapter}",
-  "@detailsDownloadChapter": { "placeholders": { "chapter": { "type": "int" } } },
+  "@detailsDownloadChapter": {
+    "placeholders": {
+      "chapter": {
+        "type": "int"
+      }
+    }
+  },
   "statusOngoing": "مستمرة",
   "statusCompleted": "مكتملة",
   "statusHiatus": "متوقفة",
@@ -93,23 +117,71 @@
   "menuStartReading": "ابدأ القراءة",
   "menuReread": "إعادة القراءة",
   "libraryLastRead": "آخر قراءة: الفصل {chapter}",
-  "@libraryLastRead": { "placeholders": { "chapter": { "type": "int" } } },
+  "@libraryLastRead": {
+    "placeholders": {
+      "chapter": {
+        "type": "int"
+      }
+    }
+  },
   "libraryAddedTo": "أُضيفت إلى {section}",
-  "@libraryAddedTo": { "placeholders": { "section": { "type": "String" } } },
+  "@libraryAddedTo": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
   "timeJustNow": "الآن",
   "timeYesterday": "أمس",
   "timeMinutesAgo": "{count, plural, =1{قبل دقيقة} =2{قبل دقيقتين} few{قبل {count} دقائق} many{قبل {count} دقيقة} other{قبل {count} دقيقة}}",
-  "@timeMinutesAgo": { "placeholders": { "count": { "type": "int" } } },
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "timeHoursAgo": "{count, plural, =1{قبل ساعة} =2{قبل ساعتين} few{قبل {count} ساعات} many{قبل {count} ساعة} other{قبل {count} ساعة}}",
-  "@timeHoursAgo": { "placeholders": { "count": { "type": "int" } } },
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "timeDaysAgo": "{count, plural, =1{قبل يوم} =2{قبل يومين} few{قبل {count} أيام} many{قبل {count} يومًا} other{قبل {count} يوم}}",
-  "@timeDaysAgo": { "placeholders": { "count": { "type": "int" } } },
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "timeWeeksAgo": "{count, plural, =1{قبل أسبوع} =2{قبل أسبوعين} few{قبل {count} أسابيع} many{قبل {count} أسبوعًا} other{قبل {count} أسبوع}}",
-  "@timeWeeksAgo": { "placeholders": { "count": { "type": "int" } } },
+  "@timeWeeksAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "timeMonthsAgo": "{count, plural, =1{قبل شهر} =2{قبل شهرين} few{قبل {count} أشهر} many{قبل {count} شهرًا} other{قبل {count} شهر}}",
-  "@timeMonthsAgo": { "placeholders": { "count": { "type": "int" } } },
+  "@timeMonthsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "timeYearsAgo": "{count, plural, =1{قبل سنة} =2{قبل سنتين} few{قبل {count} سنوات} many{قبل {count} سنة} other{قبل {count} سنة}}",
-  "@timeYearsAgo": { "placeholders": { "count": { "type": "int" } } },
+  "@timeYearsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsSectionAppearance": "المظهر والعرض",
   "settingsSectionReader": "القارئ",
   "settingsSectionSources": "المصادر",
@@ -144,7 +216,13 @@
   "settingsSourcesEmptyDescription": "ستُضاف المصادر في مرحلة قادمة.",
   "settingsClearCache": "مسح ذاكرة الصور المؤقتة",
   "settingsCacheSize": "{size} ميجابايت",
-  "@settingsCacheSize": { "placeholders": { "size": { "type": "String" } } },
+  "@settingsCacheSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "settingsClearCacheTitle": "مسح الذاكرة المؤقتة؟",
   "settingsClearCacheMessage": "ستُحذف الصور المحفوظة مؤقتًا، وستُحمَّل مرة أخرى عند الحاجة.",
   "settingsClear": "مسح",
@@ -157,10 +235,94 @@
   "settingsNotificationsUpdates": "تحديثات التطبيق",
   "settingsNotificationsNote": "الإشعارات الفعلية ستُفعَّل في مرحلة لاحقة.",
   "settingsVersion": "الإصدار {version}",
-  "@settingsVersion": { "placeholders": { "version": { "type": "String" } } },
+  "@settingsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "settingsAboutRate": "تقييم التطبيق",
   "settingsAboutContact": "تواصل معنا",
   "settingsAboutTerms": "الشروط والخصوصية",
   "settingsAboutFooter": "Mlord • {version}",
-  "@settingsAboutFooter": { "placeholders": { "version": { "type": "String" } } }
+  "@settingsAboutFooter": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsTitle": "الإشعارات",
+  "notificationsMarkAllRead": "تعليم الكل كمقروء",
+  "notificationsDeleteAll": "حذف الكل",
+  "notificationsDeleteAllTitle": "حذف كل الإشعارات؟",
+  "notificationsDeleteAllMessage": "ستُحذف كل الإشعارات ولا يمكن استعادتها.",
+  "notificationsEmptyTitle": "لا توجد إشعارات",
+  "notificationsEmptyDescription": "ستظهر هنا إشعارات الفصول والتحديثات.",
+  "notificationsToday": "اليوم",
+  "notificationsYesterday": "أمس",
+  "notificationsEarlier": "سابقًا",
+  "notificationsMarkedAllRead": "تم تعليم الكل كمقروء",
+  "notificationsDeleted": "تم حذف الإشعار",
+  "notificationsSampleTitle": "إشعار تجريبي",
+  "notificationsSampleBody": "أضيف هذا الإشعار من وضع التطوير.",
+  "notificationNewChapterTitle": "فصل جديد",
+  "notificationAppUpdateTitle": "تحديث التطبيق",
+  "notificationSystemTitle": "النظام",
+  "delete": "حذف",
+  "downloadsTitle": "التنزيلات",
+  "downloadsStorageSummary": "{used} مستخدمة من التنزيلات • {free} متاحة",
+  "@downloadsStorageSummary": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsTabActive": "قيد التنزيل",
+  "downloadsTabCompleted": "المكتملة",
+  "downloadsEmptyActiveTitle": "لا يوجد تنزيل في هذه اللحظة",
+  "downloadsEmptyActiveDescription": "ستظهر هنا الفصول التي تبدأ تنزيلها.",
+  "downloadsEmptyCompletedTitle": "لا توجد تنزيلات مكتملة",
+  "downloadsEmptyCompletedDescription": "ستظهر هنا الفصول المكتملة.",
+  "downloadsDeleteCompleted": "حذف كل المكتملة",
+  "downloadsDeleteCompletedTitle": "حذف التنزيلات المكتملة؟",
+  "downloadsDeleteCompletedMessage": "ستُحذف الفصول المكتملة من هذا الجهاز.",
+  "downloadsCleared": "تم حذف التنزيلات المكتملة",
+  "downloadsPause": "إيقاف مؤقت",
+  "downloadsResume": "استئناف",
+  "downloadsCancel": "إلغاء",
+  "downloadsChapter": "الفصل {number}",
+  "@downloadsChapter": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadsStatusPending": "في الانتظار",
+  "downloadsStatusDownloading": "جارٍ التنزيل",
+  "downloadsStatusPaused": "متوقف",
+  "downloadsStatusCompleted": "مكتمل",
+  "downloadsStatusFailed": "فشل",
+  "sizeMb": "{value} ميجابايت",
+  "@sizeMb": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sizeGb": "{value} جيجابايت",
+  "@sizeGb": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  }
 }

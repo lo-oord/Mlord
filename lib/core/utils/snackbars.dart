@@ -1,68 +1,28 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../l10n/l10n.dart';
+import '../widgets/app_toast.dart';
 
-import '../constants/app_sizes.dart';
-import '../theme/app_text_styles.dart';
-
-/// Floating "coming soon" snackbar used by unfinished actions.
+/// Info toast used by unfinished actions.
 void showComingSoonSnackBar(BuildContext context) {
-  _show(
-    context,
-    message: context.l10n.comingSoon,
-  );
+  AppToast.info(context, context.l10n.comingSoon);
 }
 
-/// Floating snackbar with a short message.
+/// Short toast message.
 void showMessageSnackBar(BuildContext context, String message) {
-  _show(context, message: message);
+  AppToast.info(context, message);
 }
 
-/// Floating snackbar with an undo action.
+/// Toast with a working undo action.
 void showUndoSnackBar(
   BuildContext context, {
   required String message,
   required VoidCallback onUndo,
 }) {
-  _show(
+  AppToast.info(
     context,
-    message: message,
+    message,
     actionLabel: context.l10n.undo,
     onAction: onUndo,
   );
-}
-
-void _show(
-  BuildContext context, {
-  required String message,
-  String? actionLabel,
-  VoidCallback? onAction,
-}) {
-  final ColorScheme scheme = Theme.of(context).colorScheme;
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(
-          message,
-          style: AppTextStyles.label.copyWith(color: scheme.onSurface),
-        ),
-        action: actionLabel == null
-            ? null
-            : SnackBarAction(
-                label: actionLabel,
-                textColor: scheme.primary,
-                onPressed: onAction ?? () {},
-              ),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: scheme.surfaceContainerHigh,
-        elevation: 0,
-        shape: const StadiumBorder(),
-        margin: const EdgeInsets.fromLTRB(
-          AppSizes.xxl,
-          AppSizes.sm,
-          AppSizes.xxl,
-          AppSizes.pageBottomInset,
-        ),
-      ),
-    );
 }

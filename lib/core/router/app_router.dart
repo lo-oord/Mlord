@@ -4,13 +4,17 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/explore/presentation/explore_page.dart';
 import '../../features/home/presentation/home_shell.dart';
+import '../../features/downloads/presentation/downloads_page.dart';
 import '../../features/latest/presentation/latest_page.dart';
 import '../../features/manga_details/presentation/manga_details_page.dart';
 import '../../features/manga_details/presentation/reader_coming_soon_page.dart';
+import '../../features/notifications/presentation/notifications_page.dart';
 import '../../features/library/presentation/library_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../features/splash/presentation/splash_screen.dart';
+import '../../core/widgets/app_popup_menu.dart';
 import 'app_routes.dart';
+import 'overlay_route_observer.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey =
     GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -19,6 +23,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
   final GoRouter router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.splash,
+    observers: <NavigatorObserver>[OverlayDismissObserver()],
     routes: <RouteBase>[
       GoRoute(
         path: AppRoutes.splash,
@@ -111,6 +116,18 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (BuildContext context, GoRouterState state) =>
+            _subPage(path: AppRoutes.notifications, page: const NotificationsPage()),
+      ),
+      GoRoute(
+        path: AppRoutes.downloads,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (BuildContext context, GoRouterState state) =>
+            _subPage(path: AppRoutes.downloads, page: const DownloadsPage()),
+      ),
       StatefulShellRoute.indexedStack(
         builder:
             (
@@ -162,6 +179,40 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 
+  PopupOverlayController.instance.backButtonDispatcher = router.backButtonDispatcher;
   ref.onDispose(router.dispose);
   return router;
 });
+
+/// Full-screen sub pages above the shell, so the bottom bar stays hidden.
+CustomTransitionPage<void> _subPage({
+  required String path,
+  required Widget page,
+}) {
+  return CustomTransitionPage<void>(
+    key: ValueKey<String>(path),
+    child: page,
+    transitionDuration: const Duration(milliseconds: 280),
+    transitionsBuilder: (
+      BuildContext context,
+      Animation<double> animation,
+      Animation<double> secondaryAnimation,
+      Widget child,
+    ) {
+      final Animation<double> curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.035),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}

@@ -1,4 +1,5 @@
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -6,6 +7,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../application/cache_providers.dart';
 import '../application/settings_providers.dart';
@@ -133,9 +135,10 @@ class SettingsPage extends ConsumerWidget {
                           value: settings.wifiOnlyImages,
                           onChanged: notifier.setWifiOnlyImages,
                         ),
-                        ComingSoonTile(
+                        SettingsTile(
                           icon: PhosphorIconsRegular.downloadSimple,
                           title: l10n.settingsDownloads,
+                          onTap: () => context.push(AppRoutes.downloads),
                         ),
                       ],
                     ),

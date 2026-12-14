@@ -532,4 +532,141 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsAboutFooter(String version) {
     return 'Mlord • $version';
   }
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsMarkAllRead => 'Mark all as read';
+
+  @override
+  String get notificationsDeleteAll => 'Delete all';
+
+  @override
+  String get notificationsDeleteAllTitle => 'Delete all notifications?';
+
+  @override
+  String get notificationsDeleteAllMessage =>
+      'All notifications are deleted and cannot be restored.';
+
+  @override
+  String get notificationsEmptyTitle => 'No notifications';
+
+  @override
+  String get notificationsEmptyDescription =>
+      'Chapter and update notifications appear here.';
+
+  @override
+  String get notificationsToday => 'Today';
+
+  @override
+  String get notificationsYesterday => 'Yesterday';
+
+  @override
+  String get notificationsEarlier => 'Earlier';
+
+  @override
+  String get notificationsMarkedAllRead => 'All marked as read';
+
+  @override
+  String get notificationsDeleted => 'Notification deleted';
+
+  @override
+  String get notificationsSampleTitle => 'Test notification';
+
+  @override
+  String get notificationsSampleBody =>
+      'This notification came from debug mode.';
+
+  @override
+  String get notificationNewChapterTitle => 'New chapter';
+
+  @override
+  String get notificationAppUpdateTitle => 'App update';
+
+  @override
+  String get notificationSystemTitle => 'System';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get downloadsTitle => 'Downloads';
+
+  @override
+  String downloadsStorageSummary(String used, String free) {
+    return '$used used by downloads • $free free';
+  }
+
+  @override
+  String get downloadsTabActive => 'Downloading';
+
+  @override
+  String get downloadsTabCompleted => 'Completed';
+
+  @override
+  String get downloadsEmptyActiveTitle => 'Nothing downloading right now';
+
+  @override
+  String get downloadsEmptyActiveDescription =>
+      'Chapters you start downloading appear here.';
+
+  @override
+  String get downloadsEmptyCompletedTitle => 'No completed downloads';
+
+  @override
+  String get downloadsEmptyCompletedDescription =>
+      'Finished chapters appear here.';
+
+  @override
+  String get downloadsDeleteCompleted => 'Delete all completed';
+
+  @override
+  String get downloadsDeleteCompletedTitle => 'Delete completed downloads?';
+
+  @override
+  String get downloadsDeleteCompletedMessage =>
+      'Completed chapters are deleted from this device.';
+
+  @override
+  String get downloadsCleared => 'Completed downloads deleted';
+
+  @override
+  String get downloadsPause => 'Pause';
+
+  @override
+  String get downloadsResume => 'Resume';
+
+  @override
+  String get downloadsCancel => 'Cancel';
+
+  @override
+  String downloadsChapter(int number) {
+    return 'Chapter $number';
+  }
+
+  @override
+  String get downloadsStatusPending => 'Queued';
+
+  @override
+  String get downloadsStatusDownloading => 'Downloading';
+
+  @override
+  String get downloadsStatusPaused => 'Paused';
+
+  @override
+  String get downloadsStatusCompleted => 'Completed';
+
+  @override
+  String get downloadsStatusFailed => 'Failed';
+
+  @override
+  String sizeMb(String value) {
+    return '$value MB';
+  }
+
+  @override
+  String sizeGb(String value) {
+    return '$value GB';
+  }
 }

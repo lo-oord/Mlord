@@ -1,4 +1,5 @@
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -7,7 +8,8 @@ import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/utils/snackbars.dart';
+import '../../../../core/router/app_routes.dart';
+import '../../../notifications/application/notifications_providers.dart';
 import '../../application/stats_providers.dart';
 import '../../domain/user_profile.dart';
 import 'stats_card.dart';
@@ -20,13 +22,14 @@ class ProfileHeader extends ConsumerWidget {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final AppLocalizations l10n = context.l10n;
     final UserProfile profile = ref.watch(userProfileProvider);
+    final int unread = ref.watch(unreadNotificationsProvider);
 
     return Stack(
       children: <Widget>[
         Align(
           alignment: AlignmentDirectional.topStart,
           child: IconButton(
-            onPressed: () => showComingSoonSnackBar(context),
+            onPressed: () => context.push(AppRoutes.notifications),
             tooltip: l10n.settingsNotificationsTooltip,
             iconSize: 20,
             style: IconButton.styleFrom(
@@ -34,9 +37,15 @@ class ProfileHeader extends ConsumerWidget {
               side: BorderSide(color: scheme.outlineVariant),
               padding: const EdgeInsets.all(AppSizes.sm + 2),
             ),
-            icon: Icon(
-              PhosphorIconsRegular.bell,
-              color: scheme.onSurfaceVariant,
+            icon: Badge.count(
+              count: unread,
+              isLabelVisible: unread > 0,
+              backgroundColor: scheme.primary,
+              textColor: scheme.onPrimary,
+              child: Icon(
+                PhosphorIconsRegular.bell,
+                color: scheme.onSurfaceVariant,
+              ),
             ),
           ),
         ),

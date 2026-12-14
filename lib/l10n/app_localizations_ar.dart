@@ -546,4 +546,139 @@ class AppLocalizationsAr extends AppLocalizations {
   String settingsAboutFooter(String version) {
     return 'Mlord • $version';
   }
+
+  @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String get notificationsMarkAllRead => 'تعليم الكل كمقروء';
+
+  @override
+  String get notificationsDeleteAll => 'حذف الكل';
+
+  @override
+  String get notificationsDeleteAllTitle => 'حذف كل الإشعارات؟';
+
+  @override
+  String get notificationsDeleteAllMessage =>
+      'ستُحذف كل الإشعارات ولا يمكن استعادتها.';
+
+  @override
+  String get notificationsEmptyTitle => 'لا توجد إشعارات';
+
+  @override
+  String get notificationsEmptyDescription =>
+      'ستظهر هنا إشعارات الفصول والتحديثات.';
+
+  @override
+  String get notificationsToday => 'اليوم';
+
+  @override
+  String get notificationsYesterday => 'أمس';
+
+  @override
+  String get notificationsEarlier => 'سابقًا';
+
+  @override
+  String get notificationsMarkedAllRead => 'تم تعليم الكل كمقروء';
+
+  @override
+  String get notificationsDeleted => 'تم حذف الإشعار';
+
+  @override
+  String get notificationsSampleTitle => 'إشعار تجريبي';
+
+  @override
+  String get notificationsSampleBody => 'أضيف هذا الإشعار من وضع التطوير.';
+
+  @override
+  String get notificationNewChapterTitle => 'فصل جديد';
+
+  @override
+  String get notificationAppUpdateTitle => 'تحديث التطبيق';
+
+  @override
+  String get notificationSystemTitle => 'النظام';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get downloadsTitle => 'التنزيلات';
+
+  @override
+  String downloadsStorageSummary(String used, String free) {
+    return '$used مستخدمة من التنزيلات • $free متاحة';
+  }
+
+  @override
+  String get downloadsTabActive => 'قيد التنزيل';
+
+  @override
+  String get downloadsTabCompleted => 'المكتملة';
+
+  @override
+  String get downloadsEmptyActiveTitle => 'لا يوجد تنزيل في هذه اللحظة';
+
+  @override
+  String get downloadsEmptyActiveDescription =>
+      'ستظهر هنا الفصول التي تبدأ تنزيلها.';
+
+  @override
+  String get downloadsEmptyCompletedTitle => 'لا توجد تنزيلات مكتملة';
+
+  @override
+  String get downloadsEmptyCompletedDescription => 'ستظهر هنا الفصول المكتملة.';
+
+  @override
+  String get downloadsDeleteCompleted => 'حذف كل المكتملة';
+
+  @override
+  String get downloadsDeleteCompletedTitle => 'حذف التنزيلات المكتملة؟';
+
+  @override
+  String get downloadsDeleteCompletedMessage =>
+      'ستُحذف الفصول المكتملة من هذا الجهاز.';
+
+  @override
+  String get downloadsCleared => 'تم حذف التنزيلات المكتملة';
+
+  @override
+  String get downloadsPause => 'إيقاف مؤقت';
+
+  @override
+  String get downloadsResume => 'استئناف';
+
+  @override
+  String get downloadsCancel => 'إلغاء';
+
+  @override
+  String downloadsChapter(int number) {
+    return 'الفصل $number';
+  }
+
+  @override
+  String get downloadsStatusPending => 'في الانتظار';
+
+  @override
+  String get downloadsStatusDownloading => 'جارٍ التنزيل';
+
+  @override
+  String get downloadsStatusPaused => 'متوقف';
+
+  @override
+  String get downloadsStatusCompleted => 'مكتمل';
+
+  @override
+  String get downloadsStatusFailed => 'فشل';
+
+  @override
+  String sizeMb(String value) {
+    return '$value ميجابايت';
+  }
+
+  @override
+  String sizeGb(String value) {
+    return '$value جيجابايت';
+  }
 }

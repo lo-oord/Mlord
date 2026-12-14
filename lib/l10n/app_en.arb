@@ -21,7 +21,13 @@
   "latestErrorDescription": "Check your connection and try again.",
   "mangaDetailsSoon": "Manga details and chapters arrive in a later stage.",
   "chapterNumber": "Chapter {number}",
-  "@chapterNumber": { "placeholders": { "number": { "type": "int" } } },
+  "@chapterNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "detailsStartReading": "Start reading",
   "detailsInfoAuthor": "Author",
   "detailsInfoArtist": "Artist",
@@ -38,11 +44,29 @@
   "detailsShare": "Share",
   "readerDescription": "You can read chapters here in a later stage.",
   "detailsContinueReading": "Continue - Chapter {chapter}",
-  "@detailsContinueReading": { "placeholders": { "chapter": { "type": "int" } } },
+  "@detailsContinueReading": {
+    "placeholders": {
+      "chapter": {
+        "type": "int"
+      }
+    }
+  },
   "detailsChaptersCount": "Chapters ({count})",
-  "@detailsChaptersCount": { "placeholders": { "count": { "type": "int" } } },
+  "@detailsChaptersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "detailsDownloadChapter": "Download chapter {chapter}",
-  "@detailsDownloadChapter": { "placeholders": { "chapter": { "type": "int" } } },
+  "@detailsDownloadChapter": {
+    "placeholders": {
+      "chapter": {
+        "type": "int"
+      }
+    }
+  },
   "statusOngoing": "Ongoing",
   "statusCompleted": "Completed",
   "statusHiatus": "Hiatus",
@@ -93,23 +117,71 @@
   "menuStartReading": "Start reading",
   "menuReread": "Read again",
   "libraryLastRead": "Last read: Chapter {chapter}",
-  "@libraryLastRead": { "placeholders": { "chapter": { "type": "int" } } },
+  "@libraryLastRead": {
+    "placeholders": {
+      "chapter": {
+        "type": "int"
+      }
+    }
+  },
   "libraryAddedTo": "Added to {section}",
-  "@libraryAddedTo": { "placeholders": { "section": { "type": "String" } } },
+  "@libraryAddedTo": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
   "timeJustNow": "Just now",
   "timeYesterday": "Yesterday",
   "timeMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
-  "@timeMinutesAgo": { "placeholders": { "count": { "type": "int" } } },
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "timeHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
-  "@timeHoursAgo": { "placeholders": { "count": { "type": "int" } } },
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "timeDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
-  "@timeDaysAgo": { "placeholders": { "count": { "type": "int" } } },
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "timeWeeksAgo": "{count, plural, =1{1 week ago} other{{count} weeks ago}}",
-  "@timeWeeksAgo": { "placeholders": { "count": { "type": "int" } } },
+  "@timeWeeksAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "timeMonthsAgo": "{count, plural, =1{1 month ago} other{{count} months ago}}",
-  "@timeMonthsAgo": { "placeholders": { "count": { "type": "int" } } },
+  "@timeMonthsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "timeYearsAgo": "{count, plural, =1{1 year ago} other{{count} years ago}}",
-  "@timeYearsAgo": { "placeholders": { "count": { "type": "int" } } },
+  "@timeYearsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsSectionAppearance": "Appearance and display",
   "settingsSectionReader": "Reader",
   "settingsSectionSources": "Sources",
@@ -144,7 +216,13 @@
   "settingsSourcesEmptyDescription": "Sources are added in a later stage.",
   "settingsClearCache": "Clear image cache",
   "settingsCacheSize": "{size} MB",
-  "@settingsCacheSize": { "placeholders": { "size": { "type": "String" } } },
+  "@settingsCacheSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "settingsClearCacheTitle": "Clear the cache?",
   "settingsClearCacheMessage": "Cached images are deleted and downloaded again when needed.",
   "settingsClear": "Clear",
@@ -157,10 +235,63 @@
   "settingsNotificationsUpdates": "App updates",
   "settingsNotificationsNote": "Real notifications are enabled in a later stage.",
   "settingsVersion": "Version {version}",
-  "@settingsVersion": { "placeholders": { "version": { "type": "String" } } },
+  "@settingsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "settingsAboutRate": "Rate the app",
   "settingsAboutContact": "Contact us",
   "settingsAboutTerms": "Terms and privacy",
   "settingsAboutFooter": "Mlord • {version}",
-  "@settingsAboutFooter": { "placeholders": { "version": { "type": "String" } } }
+  "@settingsAboutFooter": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsTitle": "Notifications",
+  "notificationsMarkAllRead": "Mark all as read",
+  "notificationsDeleteAll": "Delete all",
+  "notificationsDeleteAllTitle": "Delete all notifications?",
+  "notificationsDeleteAllMessage": "All notifications are deleted and cannot be restored.",
+  "notificationsEmptyTitle": "No notifications",
+  "notificationsEmptyDescription": "Chapter and update notifications appear here.",
+  "notificationsToday": "Today",
+  "notificationsYesterday": "Yesterday",
+  "notificationsEarlier": "Earlier",
+  "notificationsMarkedAllRead": "All marked as read",
+  "notificationsDeleted": "Notification deleted",
+  "notificationsSampleTitle": "Test notification",
+  "notificationsSampleBody": "This notification came from debug mode.",
+  "notificationNewChapterTitle": "New chapter",
+  "notificationAppUpdateTitle": "App update",
+  "notificationSystemTitle": "System",
+  "delete": "Delete",
+  "downloadsTitle": "Downloads",
+  "downloadsStorageSummary": "{used} used by downloads • {free} free",
+  "downloadsTabActive": "Downloading",
+  "downloadsTabCompleted": "Completed",
+  "downloadsEmptyActiveTitle": "Nothing downloading right now",
+  "downloadsEmptyActiveDescription": "Chapters you start downloading appear here.",
+  "downloadsEmptyCompletedTitle": "No completed downloads",
+  "downloadsEmptyCompletedDescription": "Finished chapters appear here.",
+  "downloadsDeleteCompleted": "Delete all completed",
+  "downloadsDeleteCompletedTitle": "Delete completed downloads?",
+  "downloadsDeleteCompletedMessage": "Completed chapters are deleted from this device.",
+  "downloadsCleared": "Completed downloads deleted",
+  "downloadsPause": "Pause",
+  "downloadsResume": "Resume",
+  "downloadsCancel": "Cancel",
+  "downloadsChapter": "Chapter {number}",
+  "downloadsStatusPending": "Queued",
+  "downloadsStatusDownloading": "Downloading",
+  "downloadsStatusPaused": "Paused",
+  "downloadsStatusCompleted": "Completed",
+  "downloadsStatusFailed": "Failed",
+  "sizeMb": "{value} MB",
+  "sizeGb": "{value} GB"
 }

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'core/l10n/l10n.dart';
 import 'core/router/app_router.dart';
+import 'core/widgets/overlay_activity_dismisser.dart';
 import 'core/theme/app_theme.dart';
 import 'features/settings/application/settings_providers.dart';
 import 'features/settings/domain/app_settings.dart';
@@ -42,7 +43,9 @@ class MlordApp extends ConsumerWidget {
             data: media.copyWith(
               textScaler: TextScaler.linear(settings.textScale),
             ),
-            child: child ?? const SizedBox.shrink(),
+            child: OverlayActivityDismisser(
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         );
       },

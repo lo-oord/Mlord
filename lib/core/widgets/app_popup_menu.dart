@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../constants/app_sizes.dart';
 import '../theme/app_text_styles.dart';
+import 'app_toast.dart';
 
 class AppPopupAction {
   const AppPopupAction({
@@ -23,53 +25,159 @@ class AppPopupAction {
   final List<AppPopupAction>? children;
 }
 
-/// Floating menu anchored to a widget rect. Opens a submenu inside the same
-/// window when an action has children.
+/// Single owner of the popup overlay.
+///
+/// Root causes of the old overlap bugs: every call inserted a new overlay entry
+/// even while another was open, entries outlived navigation, and placement was
+/// estimated instead of measured. This controller keeps exactly one entry,
+/// measures the menu before placing it, and closes on every exit path.
+class PopupOverlayController {
+  PopupOverlayController._();
+
+  static final PopupOverlayController instance = PopupOverlayController._();
+
+  final ValueNotifier<bool> visible = ValueNotifier<bool>(false);
+
+  OverlayEntry? _entry;
+  VoidCallback? _requestClose;
+  Completer<void>? _completer;
+  BackButtonDispatcher? _backDispatcher;
+  bool _backAttached = false;
+
+  bool get isOpen => _entry != null;
+
+  /// Wired by the router so Android back closes the menu, not the page.
+  set backButtonDispatcher(BackButtonDispatcher? value) =>
+      _backDispatcher = value;
+
+  Future<void> show({
+    required BuildContext context,
+    required Rect anchor,
+    required List<AppPopupAction> actions,
+    String? title,
+  }) {
+    final OverlayState overlay = Overlay.of(context, rootOverlay: true);
+    _removeNow();
+
+    final Completer<void> completer = Completer<void>();
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (BuildContext overlayContext) => _PopupLayer(
+        anchor: anchor,
+        actions: actions,
+        title: title,
+        onCloseRequested: (VoidCallback close) => _requestClose = close,
+        onClosed: () => _finish(entry, completer),
+      ),
+    );
+
+    _entry = entry;
+    _completer = completer;
+    final OverlayEntry? toastEntry = ToastHost.instance.overlayEntry;
+    if (toastEntry != null && toastEntry.mounted) {
+      overlay.insert(entry, below: toastEntry);
+    } else {
+      overlay.insert(entry);
+    }
+    visible.value = true;
+    _attachBack();
+    return completer.future;
+  }
+
+  /// Animated close for taps outside, back button and lifecycle changes.
+  void dismiss() {
+    if (_requestClose != null) {
+      _requestClose!();
+      return;
+    }
+    _removeNow();
+  }
+
+  /// Immediate close used when a new menu opens or the route changes.
+  void dismissNow() => _removeNow();
+
+  Future<bool> _handleBack() async {
+    if (!isOpen) return false;
+    dismiss();
+    return true;
+  }
+
+  void _attachBack() {
+    if (_backAttached) return;
+    _backDispatcher?.addCallback(_handleBack);
+    _backAttached = _backDispatcher != null;
+  }
+
+  void _detachBack() {
+    if (!_backAttached) return;
+    _backDispatcher?.removeCallback(_handleBack);
+    _backAttached = false;
+  }
+
+  void _finish(OverlayEntry entry, Completer<void> completer) {
+    if (entry.mounted) entry.remove();
+    if (identical(_entry, entry)) {
+      _entry = null;
+      _requestClose = null;
+      visible.value = false;
+      _detachBack();
+    }
+    if (!completer.isCompleted) completer.complete();
+  }
+
+  void _removeNow() {
+    final OverlayEntry? entry = _entry;
+    final Completer<void>? completer = _completer;
+    _entry = null;
+    _requestClose = null;
+    _completer = null;
+    visible.value = false;
+    _detachBack();
+    if (entry != null && entry.mounted) entry.remove();
+    if (completer != null && !completer.isCompleted) completer.complete();
+  }
+}
+
+final Provider<PopupOverlayController> popupOverlayControllerProvider =
+    Provider<PopupOverlayController>(
+  (Ref ref) => PopupOverlayController.instance,
+);
+
+/// Shows the shared floating menu anchored to [anchor].
 Future<void> showAppPopupMenu({
   required BuildContext context,
   required Rect anchor,
   required List<AppPopupAction> actions,
   String? title,
 }) {
-  final OverlayState overlay = Overlay.of(context, rootOverlay: true);
-  final Completer<void> completer = Completer<void>();
-  late final OverlayEntry entry;
-
-  void remove() {
-    if (entry.mounted) entry.remove();
-    if (!completer.isCompleted) completer.complete();
-  }
-
-  entry = OverlayEntry(
-    builder: (BuildContext overlayContext) => _AppPopupLayer(
-      anchor: anchor,
-      actions: actions,
-      title: title,
-      onDismiss: remove,
-    ),
+  return PopupOverlayController.instance.show(
+    context: context,
+    anchor: anchor,
+    actions: actions,
+    title: title,
   );
-  overlay.insert(entry);
-  return completer.future;
 }
 
-class _AppPopupLayer extends StatefulWidget {
-  const _AppPopupLayer({
+class _PopupLayer extends StatefulWidget {
+  const _PopupLayer({
     required this.anchor,
     required this.actions,
     required this.title,
-    required this.onDismiss,
+    required this.onCloseRequested,
+    required this.onClosed,
   });
 
   final Rect anchor;
   final List<AppPopupAction> actions;
   final String? title;
-  final VoidCallback onDismiss;
+  final ValueChanged<VoidCallback> onCloseRequested;
+  final VoidCallback onClosed;
 
   @override
-  State<_AppPopupLayer> createState() => _AppPopupLayerState();
+  State<_PopupLayer> createState() => _PopupLayerState();
 }
 
-class _AppPopupLayerState extends State<_AppPopupLayer>
+class _PopupLayerState extends State<_PopupLayer>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -79,20 +187,28 @@ class _AppPopupLayerState extends State<_AppPopupLayer>
   late final Animation<double> _curve = CurvedAnimation(
     parent: _controller,
     curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeInCubic,
   );
 
   List<AppPopupAction>? _submenuActions;
   String? _submenuTitle;
   bool _closing = false;
 
+  @override
+  void initState() {
+    super.initState();
+    widget.onCloseRequested(_close);
+  }
+
   Future<void> _close() async {
     if (_closing) return;
     _closing = true;
     await _controller.reverse();
-    widget.onDismiss();
+    widget.onClosed();
   }
 
   void _select(AppPopupAction action) {
+    if (_closing) return;
     if (action.children != null) {
       setState(() {
         _submenuActions = action.children;
@@ -102,6 +218,13 @@ class _AppPopupLayerState extends State<_AppPopupLayer>
     }
     _close();
     action.onSelected?.call();
+  }
+
+  void _goBack() {
+    setState(() {
+      _submenuActions = null;
+      _submenuTitle = null;
+    });
   }
 
   @override
@@ -118,32 +241,19 @@ class _AppPopupLayerState extends State<_AppPopupLayer>
     final List<AppPopupAction> actions = _submenuActions ?? widget.actions;
     final String? title = _submenuTitle ?? widget.title;
 
-    final double width = AppSizes.popupWidth
-        .clamp(0, media.size.width - AppSizes.xxl * 2)
-        .toDouble();
-    final double estimatedHeight = (actions.length * 48) +
-        AppSizes.sm * 2 +
-        (title != null ? 40 : 0) -
-        (_submenuActions != null ? 0 : 0);
-
+    final double width =
+        AppSizes.popupWidth.clamp(0, media.size.width - AppSizes.xxxl).toDouble();
     final double safeTop = media.padding.top + AppSizes.sm;
-    final double safeBottom =
-        media.size.height - media.padding.bottom - AppSizes.sm;
+    final double safeBottom = media.size.height -
+        media.padding.bottom -
+        AppSizes.navBarVisualHeight -
+        AppSizes.md;
 
-    double left = rtl ? widget.anchor.right - width : widget.anchor.left;
-    left = left.clamp(AppSizes.lg, media.size.width - width - AppSizes.lg);
-
-    final bool opensBelow =
-        widget.anchor.bottom + estimatedHeight + AppSizes.sm <= safeBottom ||
-            widget.anchor.top - estimatedHeight - AppSizes.sm < safeTop;
-    double top = opensBelow
-        ? widget.anchor.bottom + AppSizes.sm
-        : widget.anchor.top - estimatedHeight - AppSizes.sm;
-    top = top.clamp(safeTop, safeBottom - estimatedHeight);
-
+    final bool opensBelow = widget.anchor.bottom + AppSizes.sm <
+        safeBottom - AppSizes.popupMinHeight;
     final Alignment scaleAlignment = Alignment(
-      rtl ? 0.6 : -0.6,
-      opensBelow ? -0.8 : 0.8,
+      ((widget.anchor.center.dx / media.size.width) * 2 - 1).clamp(-1.0, 1.0),
+      opensBelow ? -0.9 : 0.9,
     );
 
     return Stack(
@@ -156,74 +266,75 @@ class _AppPopupLayerState extends State<_AppPopupLayer>
               animation: _curve,
               builder: (BuildContext context, Widget? child) {
                 return ColoredBox(
-                  color: Colors.black.withValues(alpha: 0.28 * _curve.value),
+                  color: Colors.black.withValues(alpha: 0.26 * _curve.value),
                 );
               },
             ),
           ),
         ),
-        Positioned(
-          left: left,
-          top: top,
-          width: width,
-          child: FadeTransition(
-            opacity: _curve,
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 0.9, end: 1).animate(_curve),
-              alignment: scaleAlignment,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppSizes.popupRadius),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: scheme.surface.withValues(alpha: 0.94),
-                      borderRadius: BorderRadius.circular(AppSizes.popupRadius),
-                      border: Border.all(
-                        color: scheme.outlineVariant.withValues(alpha: 0.5),
-                      ),
-                      boxShadow: <BoxShadow>[
-                        BoxShadow(
-                          color: Colors.black.withValues(
-                            alpha: scheme.brightness == Brightness.dark
-                                ? 0.45
-                                : 0.15,
+        Positioned.fill(
+          child: CustomSingleChildLayout(
+            delegate: _PopupPositionDelegate(
+              anchor: widget.anchor,
+              width: width,
+              safeTop: safeTop,
+              safeBottom: safeBottom,
+              rtl: rtl,
+            ),
+            child: FadeTransition(
+              opacity: _curve,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.92, end: 1).animate(_curve),
+                alignment: scaleAlignment,
+                child: RepaintBoundary(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppSizes.popupRadius),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: scheme.surface.withValues(alpha: 0.96),
+                          borderRadius:
+                              BorderRadius.circular(AppSizes.popupRadius),
+                          border: Border.all(
+                            color: scheme.outlineVariant.withValues(alpha: 0.5),
                           ),
-                          blurRadius: 26,
-                          offset: const Offset(0, 12),
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: Colors.black.withValues(
+                                alpha: scheme.brightness == Brightness.dark
+                                    ? 0.45
+                                    : 0.15,
+                              ),
+                              blurRadius: 26,
+                              offset: const Offset(0, 12),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight: media.size.height - safeTop - safeBottom,
-                      ),
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSizes.sm,
-                        ),
-                        child: AnimatedSize(
-                          duration: const Duration(milliseconds: 180),
-                          curve: Curves.easeOutCubic,
-                          alignment: AlignmentDirectional.topStart,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              if (title != null)
-                                _MenuHeader(
-                                  title: title,
-                                  showBack: _submenuActions != null,
-                                  onBack: () => setState(() {
-                                    _submenuActions = null;
-                                    _submenuTitle = null;
-                                  }),
-                                ),
-                              for (final AppPopupAction action in actions)
-                                _MenuRow(
-                                  action: action,
-                                  onTap: () => _select(action),
-                                ),
-                            ],
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSizes.sm,
+                          ),
+                          child: AnimatedSize(
+                            duration: const Duration(milliseconds: 180),
+                            curve: Curves.easeOutCubic,
+                            alignment: AlignmentDirectional.topStart,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                if (title != null)
+                                  _MenuHeader(
+                                    title: title,
+                                    showBack: _submenuActions != null,
+                                    onBack: _goBack,
+                                  ),
+                                for (final AppPopupAction action in actions)
+                                  _MenuRow(
+                                    action: action,
+                                    onTap: () => _select(action),
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -236,6 +347,62 @@ class _AppPopupLayerState extends State<_AppPopupLayer>
         ),
       ],
     );
+  }
+}
+
+class _PopupPositionDelegate extends SingleChildLayoutDelegate {
+  _PopupPositionDelegate({
+    required this.anchor,
+    required this.width,
+    required this.safeTop,
+    required this.safeBottom,
+    required this.rtl,
+  });
+
+  final Rect anchor;
+  final double width;
+  final double safeTop;
+  final double safeBottom;
+  final bool rtl;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
+    return BoxConstraints(
+      maxWidth: width,
+      maxHeight: (safeBottom - safeTop).clamp(0, double.infinity),
+    );
+  }
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final double maxLeft = size.width - childSize.width - AppSizes.lg;
+    double left = rtl ? anchor.right - childSize.width : anchor.left;
+    left = left.clamp(AppSizes.lg, maxLeft < AppSizes.lg ? AppSizes.lg : maxLeft);
+
+    final bool fitsBelow =
+        anchor.bottom + AppSizes.sm + childSize.height <= safeBottom;
+    final bool fitsAbove =
+        anchor.top - AppSizes.sm - childSize.height >= safeTop;
+
+    double top;
+    if (fitsBelow) {
+      top = anchor.bottom + AppSizes.sm;
+    } else if (fitsAbove) {
+      top = anchor.top - AppSizes.sm - childSize.height;
+    } else {
+      top = anchor.center.dy - childSize.height / 2;
+      top = top.clamp(safeTop, (safeBottom - childSize.height).clamp(safeTop, safeBottom));
+    }
+    return Offset(left, top);
+  }
+
+  @override
+  bool shouldRelayout(_PopupPositionDelegate oldDelegate) {
+    return oldDelegate.anchor != anchor ||
+        oldDelegate.width != width ||
+        oldDelegate.safeTop != safeTop ||
+        oldDelegate.safeBottom != safeBottom ||
+        oldDelegate.rtl != rtl;
   }
 }
 
@@ -253,6 +420,7 @@ class _MenuHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
+    final bool rtl = Directionality.of(context) == TextDirection.rtl;
 
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
@@ -268,7 +436,7 @@ class _MenuHeader extends StatelessWidget {
               onPressed: onBack,
               visualDensity: VisualDensity.compact,
               icon: Icon(
-                PhosphorIconsRegular.caretLeft,
+                rtl ? PhosphorIconsRegular.caretRight : PhosphorIconsRegular.caretLeft,
                 size: 16,
                 color: scheme.onSurfaceVariant,
               ),
@@ -300,6 +468,7 @@ class _MenuRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final Color color = action.danger ? scheme.error : scheme.onSurface;
+    final bool rtl = Directionality.of(context) == TextDirection.rtl;
 
     return InkWell(
       onTap: onTap,
@@ -325,7 +494,9 @@ class _MenuRow extends StatelessWidget {
             ),
             if (action.children != null)
               Icon(
-                PhosphorIconsRegular.caretRight,
+                rtl
+                    ? PhosphorIconsRegular.caretLeft
+                    : PhosphorIconsRegular.caretRight,
                 size: 14,
                 color: scheme.onSurfaceVariant,
               ),
