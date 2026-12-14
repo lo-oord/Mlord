@@ -140,8 +140,8 @@ class PopupOverlayController {
 
 final Provider<PopupOverlayController> popupOverlayControllerProvider =
     Provider<PopupOverlayController>(
-  (Ref ref) => PopupOverlayController.instance,
-);
+      (Ref ref) => PopupOverlayController.instance,
+    );
 
 /// Shows the shared floating menu anchored to [anchor].
 Future<void> showAppPopupMenu({
@@ -235,26 +235,32 @@ class _PopupLayerState extends State<_PopupLayer>
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
     final MediaQueryData media = MediaQuery.of(context);
     final bool rtl = Directionality.of(context) == TextDirection.rtl;
     final List<AppPopupAction> actions = _submenuActions ?? widget.actions;
     final String? title = _submenuTitle ?? widget.title;
 
-    final double width =
-        AppSizes.popupWidth.clamp(0, media.size.width - AppSizes.xxxl).toDouble();
+    final double width = AppSizes.popupWidth
+        .clamp(0, media.size.width - AppSizes.xxxl)
+        .toDouble();
     final double safeTop = media.padding.top + AppSizes.sm;
-    final double safeBottom = media.size.height -
+    final double safeBottom =
+        media.size.height -
         media.padding.bottom -
         AppSizes.navBarVisualHeight -
         AppSizes.md;
 
-    final bool opensBelow = widget.anchor.bottom + AppSizes.sm <
+    final bool opensBelow =
+        widget.anchor.bottom + AppSizes.sm <
         safeBottom - AppSizes.popupMinHeight;
     final Alignment scaleAlignment = Alignment(
       ((widget.anchor.center.dx / media.size.width) * 2 - 1).clamp(-1.0, 1.0),
       opensBelow ? -0.9 : 0.9,
     );
+
+    final BorderRadius radius = BorderRadius.circular(AppSizes.popupRadius);
 
     return Stack(
       children: <Widget>[
@@ -284,58 +290,75 @@ class _PopupLayerState extends State<_PopupLayer>
             child: SizedBox(
               width: width,
               child: FadeTransition(
-              opacity: _curve,
-              child: ScaleTransition(
-                scale: Tween<double>(begin: 0.92, end: 1).animate(_curve),
-                alignment: scaleAlignment,
-                child: RepaintBoundary(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppSizes.popupRadius),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: scheme.surface.withValues(alpha: 0.96),
-                          borderRadius:
-                              BorderRadius.circular(AppSizes.popupRadius),
-                          border: Border.all(
-                            color: scheme.outlineVariant.withValues(alpha: 0.5),
-                          ),
-                          boxShadow: <BoxShadow>[
-                            BoxShadow(
-                              color: Colors.black.withValues(
-                                alpha: scheme.brightness == Brightness.dark
-                                    ? 0.45
-                                    : 0.15,
+                opacity: _curve,
+                child: ScaleTransition(
+                  scale: Tween<double>(begin: 0.92, end: 1).animate(_curve),
+                  alignment: scaleAlignment,
+                  child: RepaintBoundary(
+                    child: ClipRRect(
+                      borderRadius: radius,
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: scheme.surface.withValues(alpha: 0.96),
+                              borderRadius: radius,
+                              border: Border.all(
+                                color: scheme.outlineVariant.withValues(
+                                  alpha: 0.5,
+                                ),
                               ),
-                              blurRadius: 26,
-                              offset: const Offset(0, 12),
-                            ),
-                          ],
-                        ),
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: AppSizes.sm,
-                          ),
-                          child: AnimatedSize(
-                            duration: const Duration(milliseconds: 180),
-                            curve: Curves.easeOutCubic,
-                            alignment: AlignmentDirectional.topStart,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                if (title != null)
-                                  _MenuHeader(
-                                    title: title,
-                                    showBack: _submenuActions != null,
-                                    onBack: _goBack,
+                              boxShadow: <BoxShadow>[
+                                BoxShadow(
+                                  color: Colors.black.withValues(
+                                    alpha: scheme.brightness == Brightness.dark
+                                        ? 0.45
+                                        : 0.15,
                                   ),
-                                for (final AppPopupAction action in actions)
-                                  _MenuRow(
-                                    action: action,
-                                    onTap: () => _select(action),
-                                  ),
+                                  blurRadius: 26,
+                                  offset: const Offset(0, 12),
+                                ),
                               ],
+                            ),
+                            // The overlay sits above MaterialApp without a
+                            // Material ancestor, so the text needs an explicit
+                            // default style and decoration to avoid the yellow
+                            // double underline of an unstyled Text.
+                            child: DefaultTextStyle(
+                              style: AppTextStyles.body.copyWith(
+                                color: scheme.onSurface,
+                                decoration: TextDecoration.none,
+                              ),
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: AppSizes.xs,
+                                ),
+                                child: AnimatedSize(
+                                  duration: const Duration(milliseconds: 180),
+                                  curve: Curves.easeOutCubic,
+                                  alignment: AlignmentDirectional.topStart,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      if (title != null)
+                                        _MenuHeader(
+                                          title: title,
+                                          showBack: _submenuActions != null,
+                                          onBack: _goBack,
+                                        ),
+                                      for (final AppPopupAction action
+                                          in actions)
+                                        _MenuRow(
+                                          action: action,
+                                          onTap: () => _select(action),
+                                        ),
+                                      const SizedBox(height: AppSizes.xs),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -344,7 +367,6 @@ class _PopupLayerState extends State<_PopupLayer>
                   ),
                 ),
               ),
-            ),
             ),
           ),
         ),
@@ -380,7 +402,10 @@ class _PopupPositionDelegate extends SingleChildLayoutDelegate {
   Offset getPositionForChild(Size size, Size childSize) {
     final double maxLeft = size.width - childSize.width - AppSizes.lg;
     double left = rtl ? anchor.right - childSize.width : anchor.left;
-    left = left.clamp(AppSizes.lg, maxLeft < AppSizes.lg ? AppSizes.lg : maxLeft);
+    left = left.clamp(
+      AppSizes.lg,
+      maxLeft < AppSizes.lg ? AppSizes.lg : maxLeft,
+    );
 
     final bool fitsBelow =
         anchor.bottom + AppSizes.sm + childSize.height <= safeBottom;
@@ -394,7 +419,10 @@ class _PopupPositionDelegate extends SingleChildLayoutDelegate {
       top = anchor.top - AppSizes.sm - childSize.height;
     } else {
       top = anchor.center.dy - childSize.height / 2;
-      top = top.clamp(safeTop, (safeBottom - childSize.height).clamp(safeTop, safeBottom));
+      top = top.clamp(
+        safeTop,
+        (safeBottom - childSize.height).clamp(safeTop, safeBottom),
+      );
     }
     return Offset(left, top);
   }
@@ -425,12 +453,21 @@ class _MenuHeader extends StatelessWidget {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final bool rtl = Directionality.of(context) == TextDirection.rtl;
 
-    return Padding(
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSizes.xs),
       padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSizes.md,
         AppSizes.xs,
-        AppSizes.md,
-        AppSizes.sm,
+        AppSizes.xs,
+        AppSizes.lg,
+        AppSizes.xs,
+      ),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: scheme.outlineVariant.withValues(alpha: 0.35),
+            width: 1,
+          ),
+        ),
       ),
       child: Row(
         children: <Widget>[
@@ -438,12 +475,20 @@ class _MenuHeader extends StatelessWidget {
             IconButton(
               onPressed: onBack,
               visualDensity: VisualDensity.compact,
+              style: IconButton.styleFrom(
+                minimumSize: const Size.square(36),
+                padding: EdgeInsets.zero,
+              ),
               icon: Icon(
-                rtl ? PhosphorIconsRegular.caretRight : PhosphorIconsRegular.caretLeft,
-                size: 16,
+                rtl
+                    ? PhosphorIconsRegular.caretRight
+                    : PhosphorIconsRegular.caretLeft,
+                size: AppSizes.popupIconSize,
                 color: scheme.onSurfaceVariant,
               ),
-            ),
+            )
+          else
+            const SizedBox(width: AppSizes.md),
           Expanded(
             child: Text(
               title,
@@ -451,7 +496,9 @@ class _MenuHeader extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.label.copyWith(
                 fontSize: 12,
+                fontWeight: FontWeight.w600,
                 color: scheme.onSurfaceVariant,
+                decoration: TextDecoration.none,
               ),
             ),
           ),
@@ -470,40 +517,52 @@ class _MenuRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final Color color = action.danger ? scheme.error : scheme.onSurface;
+    final Color color = action.danger
+        ? scheme.error.withValues(alpha: 0.9)
+        : scheme.onSurface;
     final bool rtl = Directionality.of(context) == TextDirection.rtl;
 
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSizes.lg,
-          vertical: AppSizes.md + 1,
-        ),
-        child: Row(
-          children: <Widget>[
-            Icon(action.icon, size: 18, color: color),
-            const SizedBox(width: AppSizes.md),
-            Expanded(
-              child: Text(
-                action.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.label.copyWith(
-                  fontSize: 13,
-                  color: color,
-                ),
-              ),
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        splashColor: scheme.primary.withValues(alpha: 0.08),
+        highlightColor: scheme.onSurface.withValues(alpha: 0.05),
+        child: SizedBox(
+          height: AppSizes.popupRowHeight,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: AppSizes.lg,
+              end: AppSizes.lg,
             ),
-            if (action.children != null)
-              Icon(
-                rtl
-                    ? PhosphorIconsRegular.caretLeft
-                    : PhosphorIconsRegular.caretRight,
-                size: 14,
-                color: scheme.onSurfaceVariant,
-              ),
-          ],
+            child: Row(
+              children: <Widget>[
+                Icon(action.icon, size: AppSizes.popupIconSize, color: color),
+                const SizedBox(width: AppSizes.md),
+                Expanded(
+                  child: Text(
+                    action.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.label.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: color,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
+                ),
+                if (action.children != null)
+                  Icon(
+                    rtl
+                        ? PhosphorIconsRegular.caretLeft
+                        : PhosphorIconsRegular.caretRight,
+                    size: 14,
+                    color: scheme.onSurfaceVariant,
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

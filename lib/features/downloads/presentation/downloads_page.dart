@@ -240,7 +240,7 @@ class _TaskList extends ConsumerWidget {
     final DownloadsNotifier notifier = ref.read(downloadsProvider.notifier);
 
     return ListView.builder(
-      physics: const BouncingScrollPhysics(),
+      physics: const ClampingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(
         AppSizes.pageHorizontalPadding,
         AppSizes.xs,

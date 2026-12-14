@@ -1,13 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/l10n/l10n.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
+/// Section title of the latest chapters list.
 class LatestSectionHeader extends StatelessWidget {
-  const LatestSectionHeader({required this.onViewAll, super.key});
-
-  final VoidCallback onViewAll;
+  const LatestSectionHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +15,7 @@ class LatestSectionHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.only(
         start: AppSizes.pageHorizontalPadding,
-        end: AppSizes.sm,
+        end: AppSizes.pageHorizontalPadding,
       ),
       child: Row(
         children: <Widget>[
@@ -29,23 +28,16 @@ class LatestSectionHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSizes.md),
-          Text(
-            context.l10n.latestChapters,
-            style: AppTextStyles.title.copyWith(
-              fontSize: 19,
-              color: scheme.onSurface,
-            ),
-          ),
-          const Spacer(),
-          TextButton(
-            onPressed: onViewAll,
-            style: TextButton.styleFrom(
-              foregroundColor: scheme.primary,
-              textStyle: AppTextStyles.label.copyWith(
-                fontWeight: FontWeight.w600,
+          Expanded(
+            child: Text(
+              context.l10n.latestChapters,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.title.copyWith(
+                fontSize: 19,
+                color: scheme.onSurface,
               ),
             ),
-            child: Text(context.l10n.viewAll),
           ),
         ],
       ),

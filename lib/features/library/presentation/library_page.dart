@@ -1,12 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+
 import '../../../core/l10n/l10n.dart';
 
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/domain/manga.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
-import '../../../core/utils/snackbars.dart';
 import '../../../core/widgets/app_popup_menu.dart';
 import '../application/library_providers.dart';
 import '../domain/library_section.dart';
@@ -53,7 +55,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   }
 
   Future<void> _openSort() async {
-    final RenderBox? box = _sortKey.currentContext?.findRenderObject() as RenderBox?;
+    final RenderBox? box =
+        _sortKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null) return;
     final Rect anchor = box.localToGlobal(Offset.zero) & box.size;
     await showAppPopupMenu(
@@ -64,9 +67,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         for (final LibrarySort sort in LibrarySort.values)
           AppPopupAction(
             label: sort.label(context.l10n),
-            icon: sort == _sort
-                ? PhosphorIconsRegular.check
-                : PhosphorIconsRegular.circle,
+            icon: sort == _sort ? PhosphorIconsRegular.check : sort.icon,
             onSelected: () => setState(() => _sort = sort),
           ),
       ],
@@ -76,8 +77,9 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final Map<LibrarySection, List<Manga>> sections =
-        ref.watch(librarySectionsProvider);
+    final Map<LibrarySection, List<Manga>> sections = ref.watch(
+      librarySectionsProvider,
+    );
     final Map<LibrarySection, int> counts = <LibrarySection, int>{
       for (final LibrarySection section in LibrarySection.values)
         section: sections[section]?.length ?? 0,
@@ -111,10 +113,14 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                       : Row(
                           key: const ValueKey<String>('title'),
                           children: <Widget>[
-                            Text(
-                              context.l10n.tabLibrary,
-                              style: AppTextStyles.display.copyWith(
-                                color: scheme.onSurface,
+                            Flexible(
+                              child: Text(
+                                context.l10n.tabLibrary,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.display.copyWith(
+                                  color: scheme.onSurface,
+                                ),
                               ),
                             ),
                             const Spacer(),
@@ -132,8 +138,9 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                             ),
                             _HeaderIcon(
                               icon: PhosphorIconsRegular.downloadSimple,
-                              label: context.l10n.detailsDownloadAll,
-                              onPressed: () => showComingSoonSnackBar(context),
+                              label: context.l10n.downloadsTitle,
+                              onPressed: () =>
+                                  context.push(AppRoutes.downloads),
                             ),
                           ],
                         ),
@@ -183,7 +190,11 @@ class _HeaderIcon extends StatelessWidget {
     return IconButton(
       onPressed: onPressed,
       tooltip: label,
-      icon: Icon(icon, size: 21, color: Theme.of(context).colorScheme.onSurface),
+      icon: Icon(
+        icon,
+        size: 21,
+        color: Theme.of(context).colorScheme.onSurface,
+      ),
     );
   }
 }
@@ -211,9 +222,7 @@ class _LibrarySearchField extends StatelessWidget {
           alpha: scheme.brightness == Brightness.dark ? 0.55 : 0.9,
         ),
         borderRadius: BorderRadius.circular(AppSizes.radiusPill),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.4),
-        ),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.4)),
       ),
       padding: const EdgeInsetsDirectional.only(
         start: AppSizes.lg,

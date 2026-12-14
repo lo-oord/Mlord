@@ -21,32 +21,28 @@ abstract final class AppToast {
     String message, {
     String? actionLabel,
     VoidCallback? onAction,
-  }) =>
-      _show(context, message, AppToastType.success, actionLabel, onAction);
+  }) => _show(context, message, AppToastType.success, actionLabel, onAction);
 
   static void info(
     BuildContext context,
     String message, {
     String? actionLabel,
     VoidCallback? onAction,
-  }) =>
-      _show(context, message, AppToastType.info, actionLabel, onAction);
+  }) => _show(context, message, AppToastType.info, actionLabel, onAction);
 
   static void warning(
     BuildContext context,
     String message, {
     String? actionLabel,
     VoidCallback? onAction,
-  }) =>
-      _show(context, message, AppToastType.warning, actionLabel, onAction);
+  }) => _show(context, message, AppToastType.warning, actionLabel, onAction);
 
   static void error(
     BuildContext context,
     String message, {
     String? actionLabel,
     VoidCallback? onAction,
-  }) =>
-      _show(context, message, AppToastType.error, actionLabel, onAction);
+  }) => _show(context, message, AppToastType.error, actionLabel, onAction);
 
   static void dismiss() => ToastHost.instance.dismiss();
 
@@ -88,7 +84,8 @@ class ToastHost {
     VoidCallback? onAction,
   }) {
     final DateTime now = DateTime.now();
-    final bool duplicate = _lastMessage == message &&
+    final bool duplicate =
+        _lastMessage == message &&
         _lastShownAt != null &&
         now.difference(_lastShownAt!) < const Duration(seconds: 2);
 
@@ -270,17 +267,16 @@ class _ToastCardState extends State<_ToastCard>
     final MediaQueryData media = MediaQuery.of(context);
     final (IconData icon, Color color) = switch (_type) {
       AppToastType.success => (
-          PhosphorIconsRegular.checkCircle,
-          AppColors.statusOngoing,
-        ),
+        PhosphorIconsRegular.checkCircle,
+        AppColors.statusOngoing,
+      ),
       AppToastType.info => (PhosphorIconsRegular.info, scheme.onSurfaceVariant),
       AppToastType.warning => (PhosphorIconsRegular.warning, AppColors.gold),
       AppToastType.error => (PhosphorIconsRegular.xCircle, scheme.error),
     };
     final double maxWidth = math.min(media.size.width * 0.9, 480);
-    final double bottom = media.padding.bottom +
-        AppSizes.navBarVisualHeight +
-        AppSizes.lg;
+    final double bottom =
+        media.padding.bottom + AppSizes.navBarVisualHeight + AppSizes.lg;
 
     return Positioned(
       left: 0,
@@ -295,9 +291,7 @@ class _ToastCardState extends State<_ToastCard>
             child: Align(
               alignment: Alignment.bottomCenter,
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSizes.lg,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSizes.lg),
                 child: Listener(
                   onPointerDown: (_) => _timer?.cancel(),
                   onPointerUp: (_) => _startTimer(),
@@ -307,81 +301,103 @@ class _ToastCardState extends State<_ToastCard>
                     onPanEnd: _onPanEnd,
                     onHorizontalDragEnd: _onHorizontalEnd,
                     child: RepaintBoundary(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: maxWidth),
-                      child: ClipRRect(
-                        borderRadius:
-                            BorderRadius.circular(AppSizes.toastRadius),
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                          child: Container(
-                            padding: const EdgeInsetsDirectional.fromSTEB(
-                              AppSizes.lg,
-                              AppSizes.md,
-                              AppSizes.md,
-                              AppSizes.md,
-                            ),
-                            decoration: BoxDecoration(
-                              color: scheme.surfaceContainerHigh
-                                  .withValues(alpha: 0.94),
-                              borderRadius:
-                                  BorderRadius.circular(AppSizes.toastRadius),
-                              border: Border.all(
-                                color: scheme.outlineVariant
-                                    .withValues(alpha: 0.5),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: maxWidth),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(
+                            AppSizes.toastRadius,
+                          ),
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                            child: Material(
+                              type: MaterialType.transparency,
+                              child: Container(
+                                padding: const EdgeInsetsDirectional.fromSTEB(
+                                  AppSizes.lg,
+                                  AppSizes.md,
+                                  AppSizes.md,
+                                  AppSizes.md,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: scheme.surfaceContainerHigh.withValues(
+                                    alpha: 0.94,
+                                  ),
+                                  borderRadius: BorderRadius.circular(
+                                    AppSizes.toastRadius,
+                                  ),
+                                  border: Border.all(
+                                    color: scheme.outlineVariant.withValues(
+                                      alpha: 0.5,
+                                    ),
+                                  ),
+                                  boxShadow: <BoxShadow>[
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.25,
+                                      ),
+                                      blurRadius: 18,
+                                      offset: const Offset(0, 8),
+                                    ),
+                                  ],
+                                ),
+                                // Explicit style: the toast lives in the root
+                                // overlay, above the MaterialApp text defaults.
+                                child: DefaultTextStyle(
+                                  style: AppTextStyles.label.copyWith(
+                                    fontSize: 13,
+                                    color: scheme.onSurface,
+                                    decoration: TextDecoration.none,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      Icon(icon, size: 18, color: color),
+                                      const SizedBox(width: AppSizes.md),
+                                      Flexible(
+                                        child: Text(
+                                          _message,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppTextStyles.label.copyWith(
+                                            fontSize: 13,
+                                            color: scheme.onSurface,
+                                            decoration: TextDecoration.none,
+                                          ),
+                                        ),
+                                      ),
+                                      if (_actionLabel != null) ...<Widget>[
+                                        const SizedBox(width: AppSizes.sm),
+                                        TextButton(
+                                          onPressed: () {
+                                            final VoidCallback? action =
+                                                _onAction;
+                                            dismiss();
+                                            action?.call();
+                                          },
+                                          style: TextButton.styleFrom(
+                                            foregroundColor: scheme.primary,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: AppSizes.sm,
+                                            ),
+                                            minimumSize: const Size(0, 32),
+                                            tapTargetSize: MaterialTapTargetSize
+                                                .shrinkWrap,
+                                          ),
+                                          child: Text(
+                                            _actionLabel!,
+                                            style: AppTextStyles.label.copyWith(
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: scheme.primary,
+                                              decoration: TextDecoration.none,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
                               ),
-                              boxShadow: <BoxShadow>[
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.25),
-                                  blurRadius: 18,
-                                  offset: const Offset(0, 8),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                Icon(icon, size: 18, color: color),
-                                const SizedBox(width: AppSizes.md),
-                                Flexible(
-                                  child: Text(
-                                    _message,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTextStyles.label.copyWith(
-                                      fontSize: 13,
-                                      color: scheme.onSurface,
-                                    ),
-                                  ),
-                                ),
-                                if (_actionLabel != null) ...<Widget>[
-                                  const SizedBox(width: AppSizes.sm),
-                                  TextButton(
-                                    onPressed: () {
-                                      final VoidCallback? action = _onAction;
-                                      dismiss();
-                                      action?.call();
-                                    },
-                                    style: TextButton.styleFrom(
-                                      foregroundColor: scheme.primary,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: AppSizes.sm,
-                                      ),
-                                      minimumSize: const Size(0, 32),
-                                      tapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
-                                    ),
-                                    child: Text(
-                                      _actionLabel!,
-                                      style: AppTextStyles.label.copyWith(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: scheme.primary,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ],
                             ),
                           ),
                         ),
@@ -392,7 +408,6 @@ class _ToastCardState extends State<_ToastCard>
               ),
             ),
           ),
-        ),
         ),
       ),
     );

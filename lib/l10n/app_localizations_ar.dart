@@ -40,9 +40,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get latestChapters => 'أحدث الفصول';
 
   @override
-  String get viewAll => 'عرض الكل';
-
-  @override
   String get readNow => 'اقرأ الآن';
 
   @override
@@ -580,12 +577,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationsDeleted => 'تم حذف الإشعار';
 
   @override
-  String get notificationsSampleTitle => 'إشعار تجريبي';
-
-  @override
-  String get notificationsSampleBody => 'أضيف هذا الإشعار من وضع التطوير.';
-
-  @override
   String get notificationNewChapterTitle => 'فصل جديد';
 
   @override
@@ -786,6 +777,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get readerShowDivider => 'إظهار فاصل الفصل';
+
+  @override
+  String get readerAutoHide => 'إخفاء الواجهة تلقائيًا';
+
+  @override
+  String get readerHideDelay => 'زمن إخفاء الواجهة';
+
+  @override
+  String get readerHideDelayShort => 'قصير';
+
+  @override
+  String get readerHideDelayNormal => 'متوسط';
+
+  @override
+  String get readerHideDelayLong => 'طويل';
 
   @override
   String get readerPreviousChapter => 'الفصل السابق';

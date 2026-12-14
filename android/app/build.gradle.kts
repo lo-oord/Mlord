@@ -48,6 +48,14 @@ android {
 
     buildTypes {
         release {
+            // R8 shrinks the release build. The keep rules cover the Flutter
+            // engine, the plugins and the reflection used by the plugins.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             // CI writes key.properties from GitHub secrets before the build.
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")

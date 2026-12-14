@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../l10n/l10n.dart';
 
 import '../constants/app_sizes.dart';
@@ -54,7 +55,7 @@ class AppStateView extends StatelessWidget {
           const SizedBox(height: AppSizes.xl),
           FilledButton.icon(
             onPressed: onRetry,
-            icon: const Icon(Icons.refresh_rounded, size: 18),
+            icon: const Icon(PhosphorIconsRegular.arrowClockwise, size: 18),
             label: Text(context.l10n.retry),
             style: FilledButton.styleFrom(
               backgroundColor: scheme.primary,

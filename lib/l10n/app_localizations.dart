@@ -155,12 +155,6 @@ abstract class AppLocalizations {
   /// **'أحدث الفصول'**
   String get latestChapters;
 
-  /// No description provided for @viewAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'عرض الكل'**
-  String get viewAll;
-
   /// No description provided for @readNow.
   ///
   /// In ar, this message translates to:
@@ -1043,18 +1037,6 @@ abstract class AppLocalizations {
   /// **'تم حذف الإشعار'**
   String get notificationsDeleted;
 
-  /// No description provided for @notificationsSampleTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'إشعار تجريبي'**
-  String get notificationsSampleTitle;
-
-  /// No description provided for @notificationsSampleBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'أضيف هذا الإشعار من وضع التطوير.'**
-  String get notificationsSampleBody;
-
   /// No description provided for @notificationNewChapterTitle.
   ///
   /// In ar, this message translates to:
@@ -1390,6 +1372,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إظهار فاصل الفصل'**
   String get readerShowDivider;
+
+  /// No description provided for @readerAutoHide.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء الواجهة تلقائيًا'**
+  String get readerAutoHide;
+
+  /// No description provided for @readerHideDelay.
+  ///
+  /// In ar, this message translates to:
+  /// **'زمن إخفاء الواجهة'**
+  String get readerHideDelay;
+
+  /// No description provided for @readerHideDelayShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'قصير'**
+  String get readerHideDelayShort;
+
+  /// No description provided for @readerHideDelayNormal.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط'**
+  String get readerHideDelayNormal;
+
+  /// No description provided for @readerHideDelayLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'طويل'**
+  String get readerHideDelayLong;
 
   /// No description provided for @readerPreviousChapter.
   ///

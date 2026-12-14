@@ -40,9 +40,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get latestChapters => 'Latest chapters';
 
   @override
-  String get viewAll => 'View all';
-
-  @override
   String get readNow => 'Read now';
 
   @override
@@ -565,13 +562,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsDeleted => 'Notification deleted';
 
   @override
-  String get notificationsSampleTitle => 'Test notification';
-
-  @override
-  String get notificationsSampleBody =>
-      'This notification came from debug mode.';
-
-  @override
   String get notificationNewChapterTitle => 'New chapter';
 
   @override
@@ -767,6 +757,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readerShowDivider => 'Show the chapter divider';
+
+  @override
+  String get readerAutoHide => 'Hide the bars automatically';
+
+  @override
+  String get readerHideDelay => 'Bar hide delay';
+
+  @override
+  String get readerHideDelayShort => 'Short';
+
+  @override
+  String get readerHideDelayNormal => 'Medium';
+
+  @override
+  String get readerHideDelayLong => 'Long';
 
   @override
   String get readerPreviousChapter => 'Previous chapter';

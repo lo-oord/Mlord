@@ -101,7 +101,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
         child: PageView.builder(
           controller: _controller,
           padEnds: true,
-          physics: const BouncingScrollPhysics(),
+          physics: const ClampingScrollPhysics(),
           onPageChanged: (int page) {
             widget.onIndexChanged(page % widget.items.length);
             if (_autoplayTimer == null || !_autoplayTimer!.isActive) {

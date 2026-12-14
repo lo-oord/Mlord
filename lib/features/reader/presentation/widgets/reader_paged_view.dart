@@ -193,8 +193,9 @@ class ReaderPagedViewState extends State<ReaderPagedView> {
           controller: controller,
           scrollDirection: vertical ? Axis.vertical : Axis.horizontal,
           reverse: widget.direction == ReaderPageDirection.rtl,
-          physics:
-              _zoomed ? const NeverScrollableScrollPhysics() : null,
+          physics: _zoomed
+              ? const NeverScrollableScrollPhysics()
+              : const ClampingScrollPhysics(),
           itemCount: total,
           onPageChanged: (int index) {
             final _PagedEntry entry = entries[index];

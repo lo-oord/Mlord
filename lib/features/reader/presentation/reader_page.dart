@@ -99,8 +99,9 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
 
     _chapter.value = widget.chapterNumber;
 
-    final ReaderProgress? saved =
-        ref.read(readerProgressProvider)[widget.mangaId];
+    final ReaderProgress? saved = ref.read(
+      readerProgressProvider,
+    )[widget.mangaId];
     _initialPage = saved != null && saved.chapter == widget.chapterNumber
         ? saved.page
         : 0;
@@ -183,17 +184,23 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
         final double step = MediaQuery.sizeOf(context).height * 0.85;
         if (scroll != null && scroll.hasClients) {
           final double target = (scroll.offset - (delta > 0 ? step : -step))
-              .clamp(scroll.position.minScrollExtent, scroll.position.maxScrollExtent);
+              .clamp(
+                scroll.position.minScrollExtent,
+                scroll.position.maxScrollExtent,
+              );
           scroll.jumpTo(target);
         }
       }
-      VolumeController.instance.setVolume(_volumeLevel).catchError((Object _) {});
+      VolumeController.instance
+          .setVolume(_volumeLevel)
+          .catchError((Object _) {});
     });
   }
 
   void _tick() {
     if (!_active) return;
-    if (DateTime.now().difference(_lastActivity) > const Duration(seconds: 90)) {
+    if (DateTime.now().difference(_lastActivity) >
+        const Duration(seconds: 90)) {
       return;
     }
     _pendingSeconds++;
@@ -209,8 +216,9 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
   void _bumpActivity() {
     _lastActivity = DateTime.now();
     _hideTimer?.cancel();
-    if (_chrome.value > 0.5) {
-      _hideTimer = Timer(const Duration(seconds: 3), _hideChrome);
+    final AppSettings settings = ref.read(settingsProvider);
+    if (settings.readerAutoHide && _chrome.value > 0.5) {
+      _hideTimer = Timer(settings.readerHideDelay.duration, _hideChrome);
     }
   }
 
@@ -243,7 +251,9 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
     _pageCount.value = pageCount;
     _progress.value = progress;
     _lastActivity = DateTime.now();
-    ref.read(readerControllerProvider(_args).notifier).reportPosition(
+    ref
+        .read(readerControllerProvider(_args).notifier)
+        .reportPosition(
           chapter: chapter,
           page: page,
           pageCount: pageCount,
@@ -256,7 +266,9 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
   void _persistProgress() {
     final int chapter = _chapter.value;
     if (chapter <= 0) return;
-    ref.read(readerProgressProvider.notifier).save(
+    ref
+        .read(readerProgressProvider.notifier)
+        .save(
           widget.mangaId,
           ReaderProgress(
             chapter: chapter,
@@ -299,10 +311,10 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
 
     if (_initialPage <= 0) return;
 
-    final double target = _offsets(state, metrics).offsetOfPage(
-      state.anchorChapter,
-      _initialPage,
-    );
+    final double target = _offsets(
+      state,
+      metrics,
+    ).offsetOfPage(state.anchorChapter, _initialPage);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ScrollController? scroll = _scroll;
       if (!mounted || scroll == null || !scroll.hasClients) return;
@@ -413,7 +425,10 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
     _metrics = metrics;
     _scroll ??= ScrollController();
 
-    ref.listen<AppSettings>(settingsProvider, (AppSettings? previous, AppSettings next) {
+    ref.listen<AppSettings>(settingsProvider, (
+      AppSettings? previous,
+      AppSettings next,
+    ) {
       if (previous?.readerKeepAwake != next.readerKeepAwake) {
         _syncWakelock(next.readerKeepAwake);
       }
@@ -425,105 +440,121 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
     _restoreProgress(state, metrics);
 
     final ReaderChapter? anchorChapter = state.chapter(state.anchorChapter);
-    final MangaDetails? details =
-        ref.watch(mangaDetailsProvider(widget.mangaId)).value;
+    final MangaDetails? details = ref
+        .watch(mangaDetailsProvider(widget.mangaId))
+        .value;
 
-    return Scaffold(
-      backgroundColor: palette.background,
-      body: NotificationListener<ScrollNotification>(
-        onNotification: (ScrollNotification notification) {
-          if (notification is ScrollStartNotification &&
-              notification.dragDetails != null) {
-            _hideChrome();
-          }
-          return false;
-        },
-        child: Stack(
-          children: <Widget>[
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: _toggleChrome,
-                child: _body(
-                  state: state,
-                  settings: settings,
-                  palette: palette,
-                  metrics: metrics,
-                  anchorChapter: anchorChapter,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (didPop) return;
+        // The first back press hides the reader bars, the next one leaves.
+        if (_chrome.value > 0.5) {
+          _hideChrome();
+          return;
+        }
+        _persistProgress();
+        context.pop();
+      },
+      child: Scaffold(
+        backgroundColor: palette.background,
+        body: NotificationListener<ScrollNotification>(
+          onNotification: (ScrollNotification notification) {
+            if (notification is ScrollStartNotification &&
+                notification.dragDetails != null) {
+              _hideChrome();
+            }
+            return false;
+          },
+          child: Stack(
+            children: <Widget>[
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _toggleChrome,
+                  child: _body(
+                    state: state,
+                    settings: settings,
+                    palette: palette,
+                    metrics: metrics,
+                    anchorChapter: anchorChapter,
+                  ),
                 ),
               ),
-            ),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: _chromeSlot(
-                top: true,
-                child: SafeArea(
-                  bottom: false,
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: _chromeSlot(
+                  top: true,
+                  child: SafeArea(
+                    bottom: false,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        AppSizes.md,
+                        AppSizes.sm,
+                        AppSizes.md,
+                        0,
+                      ),
+                      child: ValueListenableBuilder<int>(
+                        valueListenable: _chapter,
+                        builder:
+                            (BuildContext context, int chapter, Widget? _) {
+                              return ReaderTopBar(
+                                mangaId: widget.mangaId,
+                                title: details?.title ?? '',
+                                coverUrl: details?.coverUrl ?? '',
+                                chapter: chapter,
+                                onBack: () {
+                                  _persistProgress();
+                                  context.pop();
+                                },
+                                onSettings: _openSettingsSheet,
+                              );
+                            },
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: _chromeSlot(
+                  top: false,
                   child: Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(
                       AppSizes.md,
-                      AppSizes.sm,
-                      AppSizes.md,
                       0,
+                      AppSizes.md,
+                      AppSizes.md,
                     ),
                     child: ValueListenableBuilder<int>(
                       valueListenable: _chapter,
                       builder: (BuildContext context, int chapter, Widget? _) {
-                        return ReaderTopBar(
-                          mangaId: widget.mangaId,
-                          title: details?.title ?? '',
-                          coverUrl: details?.coverUrl ?? '',
-                          chapter: chapter,
-                          onBack: () {
-                            _persistProgress();
-                            context.pop();
-                          },
-                          onSettings: _openSettingsSheet,
+                        return ReaderBottomBar(
+                          progress: _progress,
+                          page: _page,
+                          pageCount: _pageCount,
+                          onSeek: (double value) => _seek(state, value),
+                          onSeekStart: () => _hideTimer?.cancel(),
+                          onSeekEnd: _bumpActivity,
+                          onPrevious: () => _goChapter(state, -1),
+                          onNext: () => _goChapter(state, 1),
+                          onChapters: () => _openChaptersSheet(state),
+                          onToggleMode: _toggleMode,
+                          previousEnabled:
+                              state.previousChapter(chapter) != null,
+                          nextEnabled: state.nextChapter(chapter) != null,
                         );
                       },
                     ),
                   ),
                 ),
               ),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: _chromeSlot(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    AppSizes.md,
-                    0,
-                    AppSizes.md,
-                    AppSizes.md,
-                  ),
-                  child: ValueListenableBuilder<int>(
-                    valueListenable: _chapter,
-                    builder: (BuildContext context, int chapter, Widget? _) {
-                      return ReaderBottomBar(
-                        progress: _progress,
-                        page: _page,
-                        pageCount: _pageCount,
-                        onSeek: (double value) => _seek(state, value),
-                        onSeekStart: () => _hideTimer?.cancel(),
-                        onSeekEnd: _bumpActivity,
-                        onPrevious: () => _goChapter(state, -1),
-                        onNext: () => _goChapter(state, 1),
-                        onChapters: () => _openChaptersSheet(state),
-                        onToggleMode: _toggleMode,
-                        previousEnabled: state.previousChapter(chapter) != null,
-                        nextEnabled: state.nextChapter(chapter) != null,
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -531,8 +562,12 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
 
   void _toggleMode() {
     final ReaderMode mode = ref.read(settingsProvider).readerMode;
-    ref.read(settingsProvider.notifier).setReaderMode(
-          mode == ReaderMode.continuous ? ReaderMode.paged : ReaderMode.continuous,
+    ref
+        .read(settingsProvider.notifier)
+        .setReaderMode(
+          mode == ReaderMode.continuous
+              ? ReaderMode.paged
+              : ReaderMode.continuous,
         );
     AppHaptics.tap();
     _bumpActivity();

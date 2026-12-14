@@ -1,0 +1,26 @@
+# Keep rules for the release build (R8 / ProGuard).
+
+# The Flutter engine and its embedding talk to the host through reflection.
+-keep class io.flutter.** { *; }
+-keep class io.flutter.plugin.** { *; }
+-keep class io.flutter.embedding.** { *; }
+-dontwarn io.flutter.**
+
+# Plugins register themselves through the generated plugin registrant.
+-keep class * implements io.flutter.embedding.engine.plugins.FlutterPlugin { *; }
+
+# Annotations and signatures used by the plugins at runtime.
+-keepattributes *Annotation*
+-keepattributes Signature
+-keepattributes InnerClasses
+-keepattributes EnclosingMethod
+
+# Keep the platform channel handlers of the bundled plugins.
+-keep class com.fluttercandies.** { *; }
+-keep class dev.fluttercommunity.plus.** { *; }
+-keep class com.llfbandit.** { *; }
+-keep class com.creativemindssolutions.** { *; }
+-keep class net.jonhanson.** { *; }
+
+# Silent warnings from optional AndroidX classes that the app never uses.
+-dontwarn androidx.**

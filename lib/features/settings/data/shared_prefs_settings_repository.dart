@@ -23,6 +23,8 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
   static const String _readerKeepAwakeKey = 'settings.reader.keepAwake';
   static const String _readerVolumeKey = 'settings.reader.volumeKeys';
   static const String _readerDividerKey = 'settings.reader.showDivider';
+  static const String _readerAutoHideKey = 'settings.reader.autoHide';
+  static const String _readerHideDelayKey = 'settings.reader.hideDelay';
 
   @override
   AppSettings read() {
@@ -72,6 +74,13 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
           _prefs.getBool(_readerVolumeKey) ?? defaults.readerVolumeKeys,
       readerShowDivider:
           _prefs.getBool(_readerDividerKey) ?? defaults.readerShowDivider,
+      readerAutoHide:
+          _prefs.getBool(_readerAutoHideKey) ?? defaults.readerAutoHide,
+      readerHideDelay: _enumValue(
+        ReaderHideDelay.values,
+        _prefs.getString(_readerHideDelayKey),
+        defaults.readerHideDelay,
+      ),
     );
   }
 
@@ -93,6 +102,8 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
       _prefs.setBool(_readerKeepAwakeKey, settings.readerKeepAwake),
       _prefs.setBool(_readerVolumeKey, settings.readerVolumeKeys),
       _prefs.setBool(_readerDividerKey, settings.readerShowDivider),
+      _prefs.setBool(_readerAutoHideKey, settings.readerAutoHide),
+      _prefs.setString(_readerHideDelayKey, settings.readerHideDelay.name),
     ]);
   }
 

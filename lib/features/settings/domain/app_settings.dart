@@ -14,6 +14,19 @@ enum ReaderImageFit { fitWidth, fitHeight, original }
 /// Reader canvas color, independent of the app theme.
 enum ReaderBackground { black, darkGray, white }
 
+/// How long the reader keeps its bars on screen after the last touch.
+enum ReaderHideDelay {
+  short,
+  normal,
+  long;
+
+  Duration get duration => switch (this) {
+    ReaderHideDelay.short => const Duration(seconds: 2),
+    ReaderHideDelay.normal => const Duration(seconds: 3),
+    ReaderHideDelay.long => const Duration(seconds: 6),
+  };
+}
+
 /// User preferences kept on disk.
 class AppSettings {
   const AppSettings({
@@ -32,6 +45,8 @@ class AppSettings {
     this.readerKeepAwake = true,
     this.readerVolumeKeys = false,
     this.readerShowDivider = true,
+    this.readerAutoHide = true,
+    this.readerHideDelay = ReaderHideDelay.normal,
   });
 
   static const AppSettings defaults = AppSettings();
@@ -52,13 +67,15 @@ class AppSettings {
   final bool readerKeepAwake;
   final bool readerVolumeKeys;
   final bool readerShowDivider;
+  final bool readerAutoHide;
+  final ReaderHideDelay readerHideDelay;
 
   double get textScale => switch (fontSize) {
-        AppFontSize.small => 0.88,
-        AppFontSize.medium => 1,
-        AppFontSize.large => 1.12,
-        AppFontSize.xLarge => 1.24,
-      };
+    AppFontSize.small => 0.88,
+    AppFontSize.medium => 1,
+    AppFontSize.large => 1.12,
+    AppFontSize.xLarge => 1.24,
+  };
 
   /// True when turning pages must run right to left.
   bool get readerReversed => readerDirection == ReaderPageDirection.rtl;
@@ -79,6 +96,8 @@ class AppSettings {
     bool? readerKeepAwake,
     bool? readerVolumeKeys,
     bool? readerShowDivider,
+    bool? readerAutoHide,
+    ReaderHideDelay? readerHideDelay,
   }) {
     return AppSettings(
       theme: theme ?? this.theme,
@@ -96,6 +115,8 @@ class AppSettings {
       readerKeepAwake: readerKeepAwake ?? this.readerKeepAwake,
       readerVolumeKeys: readerVolumeKeys ?? this.readerVolumeKeys,
       readerShowDivider: readerShowDivider ?? this.readerShowDivider,
+      readerAutoHide: readerAutoHide ?? this.readerAutoHide,
+      readerHideDelay: readerHideDelay ?? this.readerHideDelay,
     );
   }
 }

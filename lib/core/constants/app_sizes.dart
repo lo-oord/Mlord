@@ -39,6 +39,8 @@ abstract final class AppSizes {
   static const double tileRadius = 16;
   static const double popupWidth = 272;
   static const double popupRadius = 20;
+  static const double popupRowHeight = 44;
+  static const double popupIconSize = 18;
 
   // Manga details
   static const double detailsCoverWidth = 132;

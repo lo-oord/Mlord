@@ -28,8 +28,6 @@ class LatestSkeleton extends StatelessWidget {
     status: MangaStatus.ongoing,
   );
 
-  static void _ignore() {}
-
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
@@ -90,7 +88,7 @@ class LatestSkeleton extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSizes.xxxl),
-                const LatestSectionHeader(onViewAll: _ignore),
+                const LatestSectionHeader(),
                 const SizedBox(height: AppSizes.sm),
               ],
             ),
@@ -109,7 +107,7 @@ class LatestSkeleton extends StatelessWidget {
                     key: ValueKey<String>('skeleton-card-$index'),
                     manga: manga,
                     skeleton: true,
-                    onTap: _ignore,
+                    onTap: () {},
                   ),
             ),
           ),

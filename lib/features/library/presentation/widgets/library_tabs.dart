@@ -83,6 +83,12 @@ class _Tab extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
+              Icon(
+                section.icon,
+                size: 14,
+                color: selected ? scheme.primary : scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: AppSizes.xs + 2),
               Text(
                 section.label(context.l10n),
                 style: AppTextStyles.label.copyWith(

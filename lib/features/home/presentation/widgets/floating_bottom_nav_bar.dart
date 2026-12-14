@@ -179,6 +179,7 @@ class _NavItemState extends State<_NavItem> {
                             widget.data.label,
                             maxLines: 1,
                             softWrap: false,
+                            overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.label.copyWith(
                               color: selectedColor,
                               fontWeight: FontWeight.w600,

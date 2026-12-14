@@ -105,7 +105,7 @@ class _LibrarySectionViewState extends ConsumerState<LibrarySectionView>
           'library-${widget.section.name}-$signature',
         ),
         physics: const AlwaysScrollableScrollPhysics(
-          parent: BouncingScrollPhysics(),
+          parent: ClampingScrollPhysics(),
         ),
         padding: const EdgeInsets.fromLTRB(
           AppSizes.pageHorizontalPadding,

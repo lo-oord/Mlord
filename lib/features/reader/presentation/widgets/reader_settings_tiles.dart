@@ -27,9 +27,8 @@ List<Widget> readerSettingsTiles({
       footer: SettingsSegmented(
         labels: <String>[l10n.readerModeContinuous, l10n.readerModePaged],
         selectedIndex: ReaderMode.values.indexOf(settings.readerMode),
-        onChanged: (int index) => notifier.setReaderMode(
-          ReaderMode.values[index],
-        ),
+        onChanged: (int index) =>
+            notifier.setReaderMode(ReaderMode.values[index]),
       ),
     ),
     SettingsTile(
@@ -47,11 +46,11 @@ List<Widget> readerSettingsTiles({
               l10n.readerDirectionLtr,
               l10n.readerDirectionVertical,
             ],
-            selectedIndex:
-                ReaderPageDirection.values.indexOf(settings.readerDirection),
-            onChanged: (int index) => notifier.setReaderDirection(
-              ReaderPageDirection.values[index],
+            selectedIndex: ReaderPageDirection.values.indexOf(
+              settings.readerDirection,
             ),
+            onChanged: (int index) =>
+                notifier.setReaderDirection(ReaderPageDirection.values[index]),
           ),
         ),
       ),
@@ -67,9 +66,8 @@ List<Widget> readerSettingsTiles({
           l10n.readerFitOriginal,
         ],
         selectedIndex: ReaderImageFit.values.indexOf(settings.readerFit),
-        onChanged: (int index) => notifier.setReaderFit(
-          ReaderImageFit.values[index],
-        ),
+        onChanged: (int index) =>
+            notifier.setReaderFit(ReaderImageFit.values[index]),
       ),
     ),
     SettingsTile(
@@ -82,11 +80,11 @@ List<Widget> readerSettingsTiles({
           l10n.readerBackgroundDark,
           l10n.readerBackgroundWhite,
         ],
-        selectedIndex:
-            ReaderBackground.values.indexOf(settings.readerBackground),
-        onChanged: (int index) => notifier.setReaderBackground(
-          ReaderBackground.values[index],
+        selectedIndex: ReaderBackground.values.indexOf(
+          settings.readerBackground,
         ),
+        onChanged: (int index) =>
+            notifier.setReaderBackground(ReaderBackground.values[index]),
       ),
     ),
     SettingsSwitchTile(
@@ -106,6 +104,36 @@ List<Widget> readerSettingsTiles({
       title: l10n.readerShowDivider,
       value: settings.readerShowDivider,
       onChanged: notifier.setReaderShowDivider,
+    ),
+    SettingsSwitchTile(
+      icon: PhosphorIconsRegular.eyeSlash,
+      title: l10n.readerAutoHide,
+      value: settings.readerAutoHide,
+      onChanged: notifier.setReaderAutoHide,
+    ),
+    SettingsTile(
+      icon: PhosphorIconsRegular.timer,
+      title: l10n.readerHideDelay,
+      showChevron: false,
+      footer: AnimatedOpacity(
+        duration: const Duration(milliseconds: 180),
+        opacity: settings.readerAutoHide ? 1 : 0.45,
+        child: IgnorePointer(
+          ignoring: !settings.readerAutoHide,
+          child: SettingsSegmented(
+            labels: <String>[
+              l10n.readerHideDelayShort,
+              l10n.readerHideDelayNormal,
+              l10n.readerHideDelayLong,
+            ],
+            selectedIndex: ReaderHideDelay.values.indexOf(
+              settings.readerHideDelay,
+            ),
+            onChanged: (int index) =>
+                notifier.setReaderHideDelay(ReaderHideDelay.values[index]),
+          ),
+        ),
+      ),
     ),
   ];
 }

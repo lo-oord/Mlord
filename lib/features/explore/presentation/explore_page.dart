@@ -107,7 +107,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
             },
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(
-                parent: BouncingScrollPhysics(),
+                parent: ClampingScrollPhysics(),
               ),
               slivers: <Widget>[
                 SliverToBoxAdapter(
@@ -120,10 +120,14 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                     ),
                     child: Row(
                       children: <Widget>[
-                        Text(
-                          context.l10n.tabExplore,
-                          style: AppTextStyles.display.copyWith(
-                            color: scheme.onSurface,
+                        Flexible(
+                          child: Text(
+                            context.l10n.tabExplore,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.display.copyWith(
+                              color: scheme.onSurface,
+                            ),
                           ),
                         ),
                         const Spacer(),

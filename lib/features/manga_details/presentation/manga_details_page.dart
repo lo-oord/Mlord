@@ -320,7 +320,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
       children: <Widget>[
         CustomScrollView(
           controller: _controller,
-          physics: const BouncingScrollPhysics(),
+          physics: const ClampingScrollPhysics(),
           slivers: <Widget>[
             SliverAppBar(
               pinned: true,

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,19 +49,6 @@ class NotificationsPage extends ConsumerWidget {
     }
   }
 
-  void _addSample(BuildContext context, WidgetRef ref) {
-    final AppLocalizations l10n = context.l10n;
-    ref.read(notificationsProvider.notifier).add(
-          NotificationItem(
-            id: 'debug-${DateTime.now().microsecondsSinceEpoch}',
-            type: NotificationType.system,
-            title: l10n.notificationsSampleTitle,
-            body: l10n.notificationsSampleBody,
-            createdAt: DateTime.now(),
-          ),
-        );
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
@@ -78,8 +64,6 @@ class NotificationsPage extends ConsumerWidget {
           children: <Widget>[
             SubPageHeader(
               title: l10n.notificationsTitle,
-              onTitleLongPress:
-                  kDebugMode ? () => _addSample(context, ref) : null,
               actions: <Widget>[
                 if (items.isNotEmpty) ...<Widget>[
                   IconButton(
@@ -236,7 +220,7 @@ class _NotificationList extends ConsumerWidget {
     }
 
     return ListView(
-      physics: const BouncingScrollPhysics(),
+      physics: const ClampingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(
         AppSizes.pageHorizontalPadding,
         AppSizes.xs,

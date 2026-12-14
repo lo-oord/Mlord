@@ -7,12 +7,14 @@ import '../domain/settings_repository.dart';
 
 final Provider<SettingsRepository> settingsRepositoryProvider =
     Provider<SettingsRepository>(
-  (Ref ref) => SharedPrefsSettingsRepository(ref.watch(sharedPreferencesProvider)),
-);
+      (Ref ref) =>
+          SharedPrefsSettingsRepository(ref.watch(sharedPreferencesProvider)),
+    );
 
 class SettingsNotifier extends Notifier<AppSettings> {
-  late final SettingsRepository _repository =
-      ref.watch(settingsRepositoryProvider);
+  late final SettingsRepository _repository = ref.watch(
+    settingsRepositoryProvider,
+  );
 
   @override
   AppSettings build() => _repository.read();
@@ -58,6 +60,12 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
   void setReaderShowDivider(bool enabled) =>
       _save(state.copyWith(readerShowDivider: enabled));
+
+  void setReaderAutoHide(bool enabled) =>
+      _save(state.copyWith(readerAutoHide: enabled));
+
+  void setReaderHideDelay(ReaderHideDelay delay) =>
+      _save(state.copyWith(readerHideDelay: delay));
 
   void _save(AppSettings next) {
     _repository.write(next);

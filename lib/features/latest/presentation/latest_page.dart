@@ -10,7 +10,6 @@ import '../../../core/l10n/l10n.dart';
 
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/router/app_routes.dart';
-import '../../../core/utils/snackbars.dart';
 import '../../../core/widgets/app_skeleton.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../../library/presentation/library_actions.dart';
@@ -145,7 +144,7 @@ class _LatestContent extends ConsumerWidget {
 
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(
-        parent: BouncingScrollPhysics(),
+        parent: ClampingScrollPhysics(),
       ),
       slivers: <Widget>[
         SliverToBoxAdapter(
@@ -155,11 +154,7 @@ class _LatestContent extends ConsumerWidget {
           ),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: AppSizes.xxxl)),
-        SliverToBoxAdapter(
-          child: LatestSectionHeader(
-            onViewAll: () => showComingSoonSnackBar(context),
-          ),
-        ),
+        const SliverToBoxAdapter(child: LatestSectionHeader()),
         SliverPadding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSizes.pageHorizontalPadding,
@@ -214,7 +209,7 @@ class _ScrollableState extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(
-        parent: BouncingScrollPhysics(),
+        parent: ClampingScrollPhysics(),
       ),
       slivers: <Widget>[
         SliverFillRemaining(
