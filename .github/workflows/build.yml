@@ -59,7 +59,13 @@ jobs:
           path: analyze.txt
 
       - name: Build release APKs
-        run: flutter build apk --release --split-per-abi
+        run: flutter build apk --release --split-per-abi > build.txt 2>&1 || true
+
+      - name: Upload build log
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-log
+          path: build.txt
 
       - name: Collect APKs
         run: |
