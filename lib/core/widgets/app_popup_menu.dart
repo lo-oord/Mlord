@@ -281,7 +281,9 @@ class _PopupLayerState extends State<_PopupLayer>
               safeBottom: safeBottom,
               rtl: rtl,
             ),
-            child: FadeTransition(
+            child: SizedBox(
+              width: width,
+              child: FadeTransition(
               opacity: _curve,
               child: ScaleTransition(
                 scale: Tween<double>(begin: 0.92, end: 1).animate(_curve),
@@ -342,6 +344,7 @@ class _PopupLayerState extends State<_PopupLayer>
                   ),
                 ),
               ),
+            ),
             ),
           ),
         ),
