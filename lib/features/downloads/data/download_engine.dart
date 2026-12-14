@@ -25,7 +25,6 @@ class JobRuntime {
 class DownloadEngine {
   DownloadEngine(this._store);
 
-  static const String _group = 'mlord-downloads';
   static const int _maxPagesAtOnce = 6;
 
   final DownloadStore _store;
@@ -66,8 +65,9 @@ class DownloadEngine {
       ..maxConcurrent = _maxPagesAtOnce
       ..maxConcurrentByHost = _maxPagesAtOnce;
     _downloader.taskQueues.add(_queue);
+    // No group filter: every job has its own group, and all of them must
+    // reach the same callbacks.
     _downloader.registerCallbacks(
-      group: _group,
       taskStatusCallback: _onStatus,
       taskProgressCallback: _onProgress,
       taskNotificationTapCallback: (Task task, NotificationType type) {
