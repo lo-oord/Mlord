@@ -1,6 +1,5 @@
 abstract final class AppStrings {
   static const String appName = 'Mlord';
-  static const String appTagline = 'عالم المانجا بين يديك';
 
   static const String tabLatest = 'الأحدث';
   static const String tabExplore = 'استكشف';

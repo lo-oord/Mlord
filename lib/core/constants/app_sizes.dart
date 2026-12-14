@@ -19,7 +19,7 @@ abstract final class AppSizes {
 
   // Layout
   static const double pageHorizontalPadding = 24;
-  static const double splashLogoWidthFactor = 0.35;
+  static const double splashLogoWidthFactor = 0.28;
   static const double blurSigma = 18;
 
   // Floating navigation bar

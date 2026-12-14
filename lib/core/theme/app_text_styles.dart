@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'app_colors.dart';
-
 /// Typography built on the bundled IBM Plex Sans Arabic family.
 abstract final class AppTextStyles {
   static const String _family = 'IBMPlexSansArabic';
@@ -56,13 +54,4 @@ abstract final class AppTextStyles {
       labelMedium: label.copyWith(color: muted),
     );
   }
-
-  static const TextStyle wordmark = TextStyle(
-    fontFamily: _family,
-    fontSize: 30,
-    height: 1.2,
-    fontWeight: FontWeight.w600,
-    letterSpacing: 6,
-    color: AppColors.brand,
-  );
 }

@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    name: Analyze and build release APK
+    name: Analyze and build release APKs
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -27,21 +27,58 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Write signing config
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::Signing secrets are missing. Building with the debug key."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/mlord-release.jks
+          cat > android/key.properties <<EOF
+          storeFile=mlord-release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+
       - name: Install dependencies
         run: flutter pub get
 
       - name: Analyze
         run: flutter analyze
 
-      - name: Build release APK
-        run: flutter build apk --release
+      - name: Build release APKs
+        run: flutter build apk --release --split-per-abi
 
-      - name: Rename APK
-        run: cp build/app/outputs/flutter-apk/app-release.apk Mlord-release.apk
+      - name: Collect APKs
+        run: |
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk dist/Mlord-arm64-v8a.apk
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk dist/Mlord-armeabi-v7a.apk
+          cp build/app/outputs/flutter-apk/app-x86_64-release.apk dist/Mlord-x86_64.apk
 
-      - name: Upload APK
+      - name: Upload arm64 APK
         uses: actions/upload-artifact@v7
         with:
-          name: Mlord-release.apk
-          path: Mlord-release.apk
+          name: Mlord-arm64-v8a.apk
+          path: dist/Mlord-arm64-v8a.apk
+          if-no-files-found: error
+
+      - name: Upload armeabi-v7a APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: Mlord-armeabi-v7a.apk
+          path: dist/Mlord-armeabi-v7a.apk
+          if-no-files-found: error
+
+      - name: Upload x86_64 APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: Mlord-x86_64.apk
+          path: dist/Mlord-x86_64.apk
           if-no-files-found: error
