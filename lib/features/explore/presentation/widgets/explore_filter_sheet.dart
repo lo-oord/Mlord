@@ -34,18 +34,13 @@ class _ExploreFilterSheet extends ConsumerStatefulWidget {
 }
 
 class _ExploreFilterSheetState extends ConsumerState<_ExploreFilterSheet> {
-  late Set<String> _genres = <String>{...widget.initial.genres};
+  late final Set<String> _genres = <String>{...widget.initial.genres};
   late MangaStatus? _status = widget.initial.status;
   late int? _year = widget.initial.year;
   late MangaSort _sort = widget.initial.sort;
 
   void _reset() {
-    setState(() {
-      _genres = <String>{};
-      _status = null;
-      _year = null;
-      _sort = MangaSort.newest;
-    });
+    Navigator.of(context).pop(const MangaFilter());
   }
 
   @override
