@@ -238,7 +238,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
           ],
         ),
       ), // when
-    ); // Scaffold
+    ), // Scaffold
   ); // PopScope
   } // build
 
