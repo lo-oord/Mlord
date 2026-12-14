@@ -54,11 +54,9 @@ class ExploreController extends AsyncNotifier<ExploreState> {
   Future<ExploreState> _loadFirstPage() async {
     final MangaRepository repository = ref.read(mangaRepositoryProvider);
     if (_query.trim().isEmpty && !_filter.isActive) {
-      final List<Manga> suggestions = await repository
-          .fetchSuggestions(
-            limit: AppSizes.explorePageSize,
-          )
-          .timeout(const Duration(seconds: 15));
+      final List<Manga> suggestions = await repository.fetchSuggestions(
+        limit: AppSizes.explorePageSize,
+      );
       return ExploreState(
         items: suggestions,
         hasMore: false,
@@ -67,14 +65,12 @@ class ExploreController extends AsyncNotifier<ExploreState> {
       );
     }
 
-    final List<Manga> results = await repository
-        .search(
-          query: _query,
-          filter: _filter,
-          offset: 0,
-          limit: AppSizes.explorePageSize,
-        )
-        .timeout(const Duration(seconds: 15));
+    final List<Manga> results = await repository.search(
+      query: _query,
+      filter: _filter,
+      offset: 0,
+      limit: AppSizes.explorePageSize,
+    );
     return ExploreState(
       items: results,
       hasMore: results.length == AppSizes.explorePageSize,
@@ -84,7 +80,9 @@ class ExploreController extends AsyncNotifier<ExploreState> {
   }
 
   Future<void> _reload() async {
-    state = const AsyncLoading<ExploreState>().copyWithPrevious(state);
+    // Keep the current list on screen while the new one loads, so a search or
+    // a pull-to-refresh never drops the page back to a skeleton.
+    if (!state.hasValue) state = const AsyncLoading<ExploreState>();
     try {
       state = AsyncData<ExploreState>(await _loadFirstPage());
     } on Object catch (error, stackTrace) {
@@ -137,5 +135,5 @@ final exploreFacetsProvider = FutureProvider<MangaFacets>((Ref ref) {
 
 final AsyncNotifierProvider<ExploreController, ExploreState> exploreProvider =
     AsyncNotifierProvider<ExploreController, ExploreState>(
-  ExploreController.new,
-);
+      ExploreController.new,
+    );

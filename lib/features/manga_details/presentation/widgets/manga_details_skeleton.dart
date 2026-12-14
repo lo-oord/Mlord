@@ -1,81 +1,151 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/widgets/app_shimmer.dart';
+import '../../../../core/widgets/app_skeleton.dart';
+import '../../domain/manga_chapter.dart';
+import '../../domain/manga_details.dart';
+import 'chapter_tile.dart';
+import 'chapters_header.dart';
+import 'details_about.dart';
+import 'details_actions.dart';
+import 'details_header.dart';
+import 'details_info_card.dart';
 
+/// Details placeholder built from the real page widgets.
+///
+/// It lives inside the same [CustomScrollView] shape as the loaded page, so
+/// the header, cover, buttons, chips, card and chapter list keep their exact
+/// position and size. It never covers the screen and never takes input.
 class MangaDetailsSkeleton extends StatelessWidget {
   const MangaDetailsSkeleton({required this.headerHeight, super.key});
 
   final double headerHeight;
 
+  static MangaDetails get _details {
+    final DateTime now = DateTime.now();
+    final List<MangaChapter> chapters = List<MangaChapter>.generate(
+      4,
+      (int index) => MangaChapter(
+        number: 12 - index,
+        publishedAt: now.subtract(Duration(days: index * 4)),
+      ),
+    );
+    return MangaDetails(
+      id: 'skeleton-details',
+      title: 'Loading manga title',
+      alternativeTitle: 'Loading alternative title',
+      coverUrl: '',
+      backgroundUrl: '',
+      rating: 8,
+      releaseYear: 2024,
+      status: MangaStatus.ongoing,
+      genres: const <String>['Loading genre', 'Another genre'],
+      description: 'Loading the description of this manga for the reader.',
+      author: 'Loading author',
+      artist: 'Loading artist',
+      publisher: 'Loading publisher',
+      chapters: chapters,
+    );
+  }
+
+  static void _ignore() {}
+
   @override
   Widget build(BuildContext context) {
-    final double topInset = MediaQuery.paddingOf(context).top;
+    final MangaDetails details = _details;
 
-    return AppShimmer(
-      child: SingleChildScrollView(
+    return AppSkeleton(
+      child: CustomScrollView(
         physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.only(bottom: topInset),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            SizedBox(
-              height: headerHeight,
-              width: double.infinity,
-              child: const ShimmerBlock(
-                width: double.infinity,
-                height: double.infinity,
-                radius: 0,
+        slivers: <Widget>[
+          SliverAppBar(
+            pinned: false,
+            expandedHeight: headerHeight,
+            automaticallyImplyLeading: false,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
+            flexibleSpace: FlexibleSpaceBar(
+              collapseMode: CollapseMode.parallax,
+              background: DetailsHeader(details: details, skeleton: true),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(top: AppSizes.xxl),
+              child: DetailsActions(details: details, onRead: _ignore),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.pageHorizontalPadding,
+                AppSizes.xl,
+                AppSizes.pageHorizontalPadding,
+                0,
+              ),
+              child: DetailsAbout(
+                genres: details.genres,
+                description: details.description,
               ),
             ),
-            const SizedBox(height: AppSizes.xxl),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSizes.pageHorizontalPadding,
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.pageHorizontalPadding,
+                AppSizes.lg,
+                AppSizes.pageHorizontalPadding,
+                0,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    children: const <Widget>[
-                      ShimmerBlock(width: 48, height: 48, radius: 24),
-                      SizedBox(width: AppSizes.sm),
-                      ShimmerBlock(width: 48, height: 48, radius: 24),
-                      SizedBox(width: AppSizes.sm),
-                      ShimmerBlock(width: 48, height: 48, radius: 24),
-                      Spacer(),
-                      ShimmerBlock(width: 160, height: 48, radius: 24),
-                    ],
-                  ),
-                  const SizedBox(height: AppSizes.xxl),
-                  Row(
-                    children: const <Widget>[
-                      ShimmerBlock(width: 72, height: 32, radius: 16),
-                      SizedBox(width: AppSizes.sm),
-                      ShimmerBlock(width: 64, height: 32, radius: 16),
-                      SizedBox(width: AppSizes.sm),
-                      ShimmerBlock(width: 88, height: 32, radius: 16),
-                    ],
-                  ),
-                  const SizedBox(height: AppSizes.lg),
-                  const ShimmerBlock(width: 320, height: 14, radius: 6),
+              child: DetailsInfoCard(details: details),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(top: AppSizes.xxl),
+              child: ChaptersHeader(
+                count: details.chapters.length,
+                descending: true,
+                onToggleSort: _ignore,
+                onDownloadAll: _ignore,
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.pageHorizontalPadding,
+              AppSizes.sm,
+              AppSizes.pageHorizontalPadding,
+              0,
+            ),
+            sliver: SliverList.separated(
+              itemCount: details.chapters.length,
+              separatorBuilder: (BuildContext context, int index) =>
                   const SizedBox(height: AppSizes.sm),
-                  const ShimmerBlock(width: 280, height: 14, radius: 6),
-                  const SizedBox(height: AppSizes.xl),
-                  const ShimmerBlock(width: double.infinity, height: 200, radius: 22),
-                  const SizedBox(height: AppSizes.xxl),
-                  const ShimmerBlock(width: 150, height: 22, radius: 8),
-                  const SizedBox(height: AppSizes.lg),
-                  for (int index = 0; index < 3; index++)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: AppSizes.sm),
-                      child: ShimmerBlock(width: double.infinity, height: 92, radius: 16),
-                    ),
-                ],
-              ),
+              itemBuilder: (BuildContext context, int index) {
+                return ChapterTile(
+                  key: ValueKey<int>(details.chapters[index].number),
+                  chapter: details.chapters[index],
+                  coverUrl: '',
+                  isRead: index.isOdd,
+                  skeleton: true,
+                  onTap: _ignore,
+                  onDownload: _ignore,
+                );
+              },
             ),
-          ],
-        ),
+          ),
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height:
+                  MediaQuery.paddingOf(context).bottom +
+                  AppSizes.pageBottomInset +
+                  AppSizes.lg,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+
 import '../../../../core/l10n/l10n.dart';
 
 import '../../../../core/constants/app_sizes.dart';
@@ -18,12 +18,16 @@ class LatestChapterCard extends StatefulWidget {
     required this.manga,
     required this.onTap,
     this.onLongPress,
+    this.skeleton = false,
     super.key,
   });
 
   final Manga manga;
   final VoidCallback onTap;
   final Future<void> Function(Rect anchor)? onLongPress;
+
+  /// Draws a plain cover box instead of a network image for skeleton screens.
+  final bool skeleton;
 
   @override
   State<LatestChapterCard> createState() => _LatestChapterCardState();
@@ -52,8 +56,25 @@ class _LatestChapterCardState extends State<LatestChapterCard> {
   Widget build(BuildContext context) {
     final Manga manga = widget.manga;
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final int devicePixelRatio =
-        MediaQuery.devicePixelRatioOf(context).round().clamp(1, 3);
+    final int devicePixelRatio = MediaQuery.devicePixelRatioOf(context)
+        .round()
+        .clamp(1, 3);
+
+    final Widget cover = widget.skeleton
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              color: scheme.onSurface.withValues(alpha: 0.07),
+              borderRadius: BorderRadius.circular(
+                AppSizes.latestCardCoverRadius,
+              ),
+            ),
+          )
+        : AppNetworkImage(
+            url: manga.coverUrl,
+            borderRadius: AppSizes.latestCardCoverRadius,
+            memCacheWidth: (AppSizes.latestCardCoverWidth * devicePixelRatio)
+                .round(),
+          );
 
     return AnimatedScale(
       scale: _highlighted ? 1.015 : 1,
@@ -76,26 +97,19 @@ class _LatestChapterCardState extends State<LatestChapterCard> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Skeleton.leaf(
-                    child: SizedBox(
-                      width: AppSizes.latestCardCoverWidth,
-                      child: AspectRatio(
-                        aspectRatio: 2 / 3,
-                        child: Hero(
-                          tag: mangaCoverHeroTag(manga.id),
-                          child: Material(
-                            type: MaterialType.transparency,
-                            child: AppNetworkImage(
-                              url: manga.coverUrl,
-                              borderRadius: AppSizes.latestCardCoverRadius,
-                              memCacheWidth:
-                                  (AppSizes.latestCardCoverWidth *
-                                          devicePixelRatio)
-                                      .round(),
+                  SizedBox(
+                    width: AppSizes.latestCardCoverWidth,
+                    child: AspectRatio(
+                      aspectRatio: 2 / 3,
+                      child: widget.skeleton
+                          ? cover
+                          : Hero(
+                              tag: mangaCoverHeroTag(manga.id),
+                              child: Material(
+                                type: MaterialType.transparency,
+                                child: cover,
+                              ),
                             ),
-                          ),
-                        ),
-                      ),
                     ),
                   ),
                   const SizedBox(width: AppSizes.md),
@@ -122,13 +136,16 @@ class _LatestChapterCardState extends State<LatestChapterCard> {
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
-                        const SizedBox(height: AppSizes.md),
+                        const SizedBox(height: AppSizes.sm),
                         Wrap(
                           spacing: AppSizes.sm,
                           runSpacing: AppSizes.xs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: <Widget>[
                             _Badge(
-                              label: context.l10n.chapterNumber(manga.latestChapter),
+                              label: context.l10n.chapterNumber(
+                                manga.latestChapter,
+                              ),
                             ),
                             if (manga.isFresh)
                               _Badge(label: context.l10n.newBadge),

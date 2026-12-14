@@ -138,30 +138,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String detailsSelectedCount(int count) => '$count selected';
-
-  @override
-  String get detailsSelectAll => 'Select all';
-
-  @override
-  String get detailsMarkRead => 'Mark as read';
-
-  @override
-  String get detailsMarkUnread => 'Mark as unread';
-
-  @override
-  String get detailsMarkPreviousRead => 'Mark previous as read';
-
-  @override
-  String get detailsDownloadSelected => 'Download';
-
-  @override
-  String detailsMarkedRead(int count) => 'Marked $count chapters as read';
-
-  @override
-  String detailsMarkedUnread(int count) => 'Marked $count chapters as unread';
-
-  @override
   String get statusOngoing => 'Ongoing';
 
   @override
@@ -687,6 +663,51 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sizeMb(String value) {
     return '$value MB';
+  }
+
+  @override
+  String detailsSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get detailsSelectAll => 'Select all';
+
+  @override
+  String get detailsCloseSelection => 'Close selection';
+
+  @override
+  String get detailsMarkRead => 'Mark as read';
+
+  @override
+  String get detailsMarkUnread => 'Mark as unread';
+
+  @override
+  String get detailsMarkUpTo => 'Mark earlier as read';
+
+  @override
+  String get detailsDownloadShort => 'Download';
+
+  @override
+  String detailsMarkedRead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Marked $count chapters as read',
+      one: 'Marked 1 chapter as read',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String detailsMarkedUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Marked $count chapters as unread',
+      one: 'Marked 1 chapter as unread',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -13,8 +13,5 @@ final mangaDetailsProvider = FutureProvider.family<MangaDetails, String>((
   Ref ref,
   String mangaId,
 ) {
-  return ref
-      .watch(mangaDetailsRepositoryProvider)
-      .fetchDetails(mangaId)
-      .timeout(const Duration(seconds: 15));
+  return ref.watch(mangaDetailsRepositoryProvider).fetchDetails(mangaId);
 });

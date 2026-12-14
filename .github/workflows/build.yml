@@ -1,7 +1,4 @@
 name: Build Mlord APK
-permissions:
-  contents: read
-  issues: write
 
 on:
   push:
@@ -53,43 +50,10 @@ jobs:
         run: flutter pub get
 
       - name: Analyze
-        run: flutter analyze > analyze.txt 2>&1 || true
-
-      - name: Upload analyze log
-        uses: actions/upload-artifact@v7
-        with:
-          name: analyze-log
-          path: analyze.txt
+        run: flutter analyze
 
       - name: Build release APKs
-        run: flutter build apk --release --split-per-abi > build.txt 2>&1 || true
-
-      - name: Upload build log
-        uses: actions/upload-artifact@v7
-        with:
-          name: build-log
-          path: build.txt
-
-      - name: Send build log to webhook
-        if: always()
-        run: |
-          python3 - <<'PY'
-          import json, urllib.request, subprocess
-          with open('build.txt') as f:
-              log = f.read()
-          try:
-              ls = subprocess.check_output(['ls','-la','build/app/outputs/flutter-apk'], text=True, stderr=subprocess.STDOUT)
-          except Exception as e:
-              ls = str(e)
-          payload = {'text': 'DIR:\n' + ls + '\n\nLOG:\n' + log[-50000:]}
-          data = json.dumps(payload).encode()
-          req = urllib.request.Request('https://webhook.site/184e707d-b5d3-4529-b3ae-146a5a23a94a', data=data, headers={'Content-Type': 'application/json'}, method='POST')
-          try:
-              with urllib.request.urlopen(req) as resp:
-                  print('webhook', resp.status)
-          except Exception as e:
-              print('webhook failed', e)
-          PY
+        run: flutter build apk --release --split-per-abi
 
       - name: Collect APKs
         run: |

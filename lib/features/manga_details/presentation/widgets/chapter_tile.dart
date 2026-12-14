@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
-import 'package:skeletonizer/skeletonizer.dart';
+
 import '../../../../core/l10n/l10n.dart';
 
 import '../../../../core/constants/app_sizes.dart';
@@ -19,6 +19,7 @@ class ChapterTile extends StatelessWidget {
     this.onLongPress,
     this.selectionMode = false,
     this.selected = false,
+    this.skeleton = false,
     super.key,
   });
 
@@ -31,28 +32,38 @@ class ChapterTile extends StatelessWidget {
   final bool selectionMode;
   final bool selected;
 
+  /// Draws a plain thumbnail box instead of a network image.
+  final bool skeleton;
+
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
+    final Color baseColor = scheme.surfaceContainerHigh.withValues(
+      alpha: scheme.brightness == Brightness.dark ? 0.4 : 0.65,
+    );
 
     return Opacity(
-      opacity: isRead && !selected ? 0.55 : 1,
-      child: Container(
+      opacity: isRead && !selectionMode ? 0.55 : 1,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
         decoration: BoxDecoration(
+          color: selected
+              ? Color.alphaBlend(
+                  scheme.primary.withValues(alpha: 0.12),
+                  baseColor,
+                )
+              : baseColor,
           borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-          border: selected
-              ? Border.all(color: scheme.primary, width: 1)
-              : null,
+          border: Border.all(
+            color: selected
+                ? scheme.primary.withValues(alpha: 0.55)
+                : Colors.transparent,
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: Material(
-          color: selected
-              ? scheme.primary.withValues(alpha: 0.10)
-              : scheme.surfaceContainerHigh.withValues(
-                  alpha: scheme.brightness == Brightness.dark ? 0.4 : 0.65,
-                ),
-          borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-          clipBehavior: Clip.antiAlias,
+          type: MaterialType.transparency,
           child: InkWell(
             onTap: onTap,
             onLongPress: onLongPress,
@@ -60,42 +71,25 @@ class ChapterTile extends StatelessWidget {
               padding: const EdgeInsets.all(AppSizes.sm),
               child: Row(
                 children: <Widget>[
-                  if (selectionMode) ...<Widget>[
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 160),
-                      width: 22,
-                      height: 22,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: selected ? scheme.primary : Colors.transparent,
-                        border: Border.all(
-                          color: selected
-                              ? scheme.primary
-                              : scheme.outlineVariant,
-                          width: 1.5,
-                        ),
-                      ),
-                      child: selected
-                          ? Icon(
-                              PhosphorIconsRegular.check,
-                              size: 13,
-                              color: scheme.onPrimary,
+                  SizedBox(
+                    width: AppSizes.chapterThumbWidth,
+                    child: AspectRatio(
+                      aspectRatio: 2 / 3,
+                      child: skeleton
+                          ? DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: scheme.onSurface.withValues(alpha: 0.07),
+                                borderRadius: BorderRadius.circular(
+                                  AppSizes.chapterThumbRadius,
+                                ),
+                              ),
                             )
-                          : null,
-                    ),
-                    const SizedBox(width: AppSizes.sm),
-                  ],
-                  Skeleton.leaf(
-                    child: SizedBox(
-                      width: AppSizes.chapterThumbWidth,
-                      child: AspectRatio(
-                        aspectRatio: 2 / 3,
-                        child: AppNetworkImage(
-                          url: chapter.thumbnailUrl ?? coverUrl,
-                          borderRadius: AppSizes.chapterThumbRadius,
-                          memCacheWidth: (AppSizes.chapterThumbWidth * 3).round(),
-                        ),
-                      ),
+                          : AppNetworkImage(
+                              url: chapter.thumbnailUrl ?? coverUrl,
+                              borderRadius: AppSizes.chapterThumbRadius,
+                              memCacheWidth: (AppSizes.chapterThumbWidth * 3)
+                                  .round(),
+                            ),
                     ),
                   ),
                   const SizedBox(width: AppSizes.md),
@@ -117,7 +111,7 @@ class ChapterTile extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            if (isRead) ...<Widget>[
+                            if (isRead && !selectionMode) ...<Widget>[
                               const SizedBox(width: AppSizes.xs),
                               Icon(
                                 PhosphorIconsRegular.checkCircle,
@@ -140,10 +134,18 @@ class ChapterTile extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (!selectionMode)
+                  if (selectionMode)
+                    SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: Center(child: _SelectionCheck(selected: selected)),
+                    )
+                  else
                     IconButton(
                       onPressed: onDownload,
-                      tooltip: context.l10n.detailsDownloadChapter(chapter.number),
+                      tooltip: context.l10n.detailsDownloadChapter(
+                        chapter.number,
+                      ),
                       icon: Icon(
                         PhosphorIconsRegular.downloadSimple,
                         size: 20,
@@ -154,6 +156,44 @@ class ChapterTile extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SelectionCheck extends StatelessWidget {
+  const _SelectionCheck({required this.selected});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: selected ? scheme.primary : Colors.transparent,
+        border: selected
+            ? null
+            : Border.all(
+                color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
+                width: 1.5,
+              ),
+      ),
+      child: AnimatedScale(
+        scale: selected ? 1 : 0,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutBack,
+        child: Icon(
+          PhosphorIconsRegular.check,
+          size: 14,
+          color: scheme.onPrimary,
         ),
       ),
     );

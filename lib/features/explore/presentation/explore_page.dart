@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+
 import '../../../core/l10n/l10n.dart';
 
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/domain/manga.dart';
-import '../../../core/domain/manga_status.dart';
 import '../../../core/domain/manga_filter.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/app_skeleton.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../../../core/widgets/manga_list_tile.dart';
 import '../../latest/application/latest_providers.dart';
@@ -31,6 +31,7 @@ class ExplorePage extends ConsumerStatefulWidget {
 class _ExplorePageState extends ConsumerState<ExplorePage> {
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounce;
+  bool _timedOut = false;
 
   @override
   void dispose() {
@@ -44,6 +45,16 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
     _debounce = Timer(const Duration(milliseconds: 400), () {
       ref.read(exploreProvider.notifier).setQuery(value);
     });
+  }
+
+  void _onTimeout() {
+    if (!mounted || _timedOut) return;
+    setState(() => _timedOut = true);
+  }
+
+  void _retry() {
+    setState(() => _timedOut = false);
+    ref.invalidate(exploreProvider);
   }
 
   Future<void> _openFilters() async {
@@ -75,8 +86,12 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final AsyncValue<ExploreState> asyncState = ref.watch(exploreProvider);
     final ExploreState? state = asyncState.value;
-    final List<Manga> items = state?.items ?? _exploreSkeletonItems;
     final bool filtersActive = state?.filters.isActive ?? false;
+    final bool firstLoad = asyncState.isLoading && !asyncState.hasValue;
+
+    ref.listen(exploreProvider, (_, AsyncValue<ExploreState> next) {
+      if (_timedOut && !next.isLoading) setState(() => _timedOut = false);
+    });
 
     return Scaffold(
       body: SafeArea(
@@ -85,15 +100,12 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
           onRefresh: () => ref.read(exploreProvider.notifier).refresh(),
           color: scheme.primary,
           backgroundColor: scheme.surfaceContainerHigh,
-                      child: NotificationListener<ScrollNotification>(
+          child: NotificationListener<ScrollNotification>(
             onNotification: (ScrollNotification notification) {
               _onScroll(notification);
               return false;
             },
-            child: Skeletonizer(
-              enabled: asyncState.isLoading,
-              enableSwitchAnimation: true,
-              child: CustomScrollView(
+            child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(
                 parent: BouncingScrollPhysics(),
               ),
@@ -142,7 +154,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                     ),
                   ),
                 ),
-                if (asyncState.hasError)
+                if (_timedOut)
                   SliverFillRemaining(
                     hasScrollBody: false,
                     child: Center(
@@ -154,30 +166,48 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                           icon: PhosphorIconsRegular.warningCircle,
                           title: context.l10n.exploreErrorTitle,
                           description: context.l10n.latestErrorDescription,
-                          onRetry: () => ref.invalidate(exploreProvider),
+                          onRetry: _retry,
                         ),
                       ),
                     ),
                   )
-                else
-                  ..._buildResults(
-                    ExploreState(
-                      items: items,
-                      hasMore: state?.hasMore ?? false,
-                      filters: state?.filters ?? const MangaFilter(),
-                      query: state?.query ?? '',
+                else if (firstLoad)
+                  SliverToBoxAdapter(
+                    child: LoadingTimeout(
+                      onTimeout: _onTimeout,
+                      child: const ExploreSkeleton(),
                     ),
-                  ),
+                  )
+                else if (asyncState.hasError && !asyncState.hasValue)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: AppSizes.pageBottomInset,
+                        ),
+                        child: AppStateView(
+                          icon: PhosphorIconsRegular.warningCircle,
+                          title: context.l10n.exploreErrorTitle,
+                          description: context.l10n.latestErrorDescription,
+                          onRetry: _retry,
+                        ),
+                      ),
+                    ),
+                  )
+                else if (state != null)
+                  ..._buildResults(state),
                 const SliverToBoxAdapter(
-                  child: SizedBox(height: AppSizes.pageBottomInset + AppSizes.lg),
+                  child: SizedBox(
+                    height: AppSizes.pageBottomInset + AppSizes.lg,
+                  ),
                 ),
               ],
-            ), // CustomScrollView
-          ), // Skeletonizer
-        ), // NotificationListener
-      ), // RefreshIndicator
-    ), // SafeArea
-  ); // Scaffold
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   List<Widget> _buildResults(ExploreState state) {
@@ -235,6 +265,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
           itemBuilder: (BuildContext context, int index) {
             final Manga manga = state.items[index];
             return MangaListTile(
+              key: ValueKey<String>(manga.id),
               manga: manga,
               onTap: () => context.push(AppRoutes.mangaDetail(manga.id)),
             );
@@ -260,20 +291,3 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
     ];
   }
 }
-
-final List<Manga> _exploreSkeletonItems = List<Manga>.generate(
-  6,
-  (int index) => Manga(
-    id: 'skeleton-$index',
-    title: 'Loading manga title',
-    coverUrl: '',
-    genres: const <String>['Action', 'Drama'],
-    latestChapter: 12,
-    updatedAt: DateTime(2024),
-    isNew: false,
-    description: 'Loading description',
-    releaseYear: 2024,
-    rating: 4.5,
-    status: MangaStatus.ongoing,
-  ),
-);

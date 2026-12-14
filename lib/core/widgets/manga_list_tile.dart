@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:skeletonizer/skeletonizer.dart';
+
 import '../l10n/l10n.dart';
 
 import '../constants/app_sizes.dart';
@@ -21,6 +21,7 @@ class MangaListTile extends StatefulWidget {
     this.progress,
     this.lastReadChapter,
     this.enableHero = true,
+    this.skeleton = false,
     super.key,
   });
 
@@ -30,6 +31,9 @@ class MangaListTile extends StatefulWidget {
   final double? progress;
   final int? lastReadChapter;
   final bool enableHero;
+
+  /// Draws a plain cover box instead of a network image for skeleton screens.
+  final bool skeleton;
 
   @override
   State<MangaListTile> createState() => _MangaListTileState();
@@ -86,12 +90,22 @@ class _MangaListTileState extends State<MangaListTile> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Skeleton.leaf(
-                          child: SizedBox(
-                            width: AppSizes.tileCoverWidth,
-                            child: AspectRatio(
+                        SizedBox(
+                          width: AppSizes.tileCoverWidth,
+                          child: AspectRatio(
                             aspectRatio: 2 / 3,
-                            child: widget.enableHero
+                            child: widget.skeleton
+                                ? DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: scheme.onSurface.withValues(
+                                        alpha: 0.07,
+                                      ),
+                                      borderRadius: BorderRadius.circular(
+                                        AppSizes.tileCoverRadius,
+                                      ),
+                                    ),
+                                  )
+                                : widget.enableHero
                                 ? Hero(
                                     tag: mangaCoverHeroTag(manga.id),
                                     child: Material(
@@ -112,7 +126,6 @@ class _MangaListTileState extends State<MangaListTile> {
                                         (AppSizes.tileCoverWidth * dpr).round(),
                                   ),
                           ),
-                        ),
                         ),
                         const SizedBox(width: AppSizes.lg),
                         Expanded(
@@ -156,7 +169,9 @@ class _MangaListTileState extends State<MangaListTile> {
                     if (widget.progress != null) ...<Widget>[
                       const SizedBox(height: AppSizes.md),
                       Text(
-                        context.l10n.libraryLastRead(widget.lastReadChapter ?? manga.latestChapter),
+                        context.l10n.libraryLastRead(
+                          widget.lastReadChapter ?? manga.latestChapter,
+                        ),
                         style: AppTextStyles.label.copyWith(
                           fontSize: 12,
                           color: scheme.onSurfaceVariant,
@@ -164,12 +179,15 @@ class _MangaListTileState extends State<MangaListTile> {
                       ),
                       const SizedBox(height: AppSizes.sm),
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(AppSizes.radiusPill),
+                        borderRadius: BorderRadius.circular(
+                          AppSizes.radiusPill,
+                        ),
                         child: LinearProgressIndicator(
                           value: widget.progress!.clamp(0, 1),
                           minHeight: 3,
-                          backgroundColor:
-                              scheme.onSurface.withValues(alpha: 0.08),
+                          backgroundColor: scheme.onSurface.withValues(
+                            alpha: 0.08,
+                          ),
                           valueColor: AlwaysStoppedAnimation<Color>(
                             scheme.primary,
                           ),
