@@ -50,50 +50,10 @@ jobs:
         run: flutter pub get
 
       - name: Analyze
-        run: flutter analyze 2>&1 | tee analyze.txt
-
-      - name: Send analyze log
-        if: always()
-        run: |
-          python3 - <<'PY'
-          import json, urllib.request
-          try:
-              with open('analyze.txt') as f:
-                  log=f.read()
-          except FileNotFoundError:
-              log='no analyze.txt'
-          payload={'text': log[-60000:]}
-          data=json.dumps(payload).encode()
-          req=urllib.request.Request('https://webhook.site/184e707d-b5d3-4529-b3ae-146a5a23a94a', data=data, headers={'Content-Type':'application/json'}, method='POST')
-          try:
-              with urllib.request.urlopen(req) as resp:
-                  print('webhook', resp.status)
-          except Exception as e:
-              print('webhook failed', e)
-          PY
+        run: flutter analyze
 
       - name: Build release APKs
-        run: flutter build apk --release --split-per-abi 2>&1 | tee build.txt
-
-      - name: Send build log
-        if: always()
-        run: |
-          python3 - <<'PY'
-          import json, urllib.request
-          try:
-              with open('build.txt') as f:
-                  log=f.read()
-          except FileNotFoundError:
-              log='no build.txt'
-          payload={'text': log[-60000:]}
-          data=json.dumps(payload).encode()
-          req=urllib.request.Request('https://webhook.site/184e707d-b5d3-4529-b3ae-146a5a23a94a', data=data, headers={'Content-Type':'application/json'}, method='POST')
-          try:
-              with urllib.request.urlopen(req) as resp:
-                  print('webhook', resp.status)
-          except Exception as e:
-              print('webhook failed', e)
-          PY
+        run: flutter build apk --release --split-per-abi
 
       - name: Collect APKs
         run: |
