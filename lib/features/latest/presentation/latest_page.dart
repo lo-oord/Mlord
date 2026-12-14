@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +15,7 @@ import '../../../core/widgets/app_state_view.dart';
 import '../../library/presentation/library_actions.dart';
 import '../application/latest_providers.dart';
 import '../../../core/domain/manga.dart';
+import '../../../core/domain/manga_status.dart';
 import 'widgets/hero_backdrop.dart';
 import 'widgets/hero_section.dart';
 import 'widgets/latest_chapter_card.dart';
@@ -25,7 +27,8 @@ class LatestPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<List<Manga>> latest = ref.watch(latestMangaProvider);
+    final AsyncValue<List<Manga>> latest =
+        ref.watch(latestMangaProvider, skipLoadingOnRefresh: true);
     final List<Manga> featured = ref.watch(featuredMangaProvider);
     final int heroIndex = ref.watch(heroIndexProvider);
     final Manga? heroManga = featured.isEmpty
@@ -54,28 +57,32 @@ class LatestPage extends ConsumerWidget {
             edgeOffset: MediaQuery.paddingOf(context).top,
             color: Theme.of(context).colorScheme.primary,
             backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-            child: latest.when(
-              loading: () => const LatestSkeleton(),
-              error: (Object error, StackTrace stack) => _ScrollableState(
-                child: AppStateView(
-                  icon: PhosphorIconsRegular.warningCircle,
-                  title: context.l10n.latestErrorTitle,
-                  description: context.l10n.latestErrorDescription,
-                  onRetry: () => ref.invalidate(latestMangaProvider),
+            child: Skeletonizer(
+              enabled: latest.isLoading,
+              enableSwitchAnimation: true,
+              child: latest.when(
+                loading: () => _LatestContent(items: _latestSkeletonItems),
+                error: (Object error, StackTrace stack) => _ScrollableState(
+                  child: AppStateView(
+                    icon: PhosphorIconsRegular.warningCircle,
+                    title: context.l10n.latestErrorTitle,
+                    description: context.l10n.latestErrorDescription,
+                    onRetry: () => ref.invalidate(latestMangaProvider),
+                  ),
                 ),
+                data: (List<Manga> items) {
+                  if (items.isEmpty) {
+                    return _ScrollableState(
+                      child: AppStateView(
+                        icon: PhosphorIconsRegular.books,
+                        title: context.l10n.latestEmptyTitle,
+                        description: context.l10n.latestEmptyDescription,
+                      ),
+                    );
+                  }
+                  return _LatestContent(items: items);
+                },
               ),
-              data: (List<Manga> items) {
-                if (items.isEmpty) {
-                  return _ScrollableState(
-                    child: AppStateView(
-                      icon: PhosphorIconsRegular.books,
-                      title: context.l10n.latestEmptyTitle,
-                      description: context.l10n.latestEmptyDescription,
-                    ),
-                  );
-                }
-                return _LatestContent(items: items);
-              },
             ),
           ),
         ],
@@ -182,3 +189,20 @@ class _ScrollableState extends StatelessWidget {
     );
   }
 }
+
+final List<Manga> _latestSkeletonItems = List<Manga>.generate(
+  6,
+  (int index) => Manga(
+    id: 'latest-skeleton-$index',
+    title: 'Loading manga title',
+    coverUrl: '',
+    genres: const <String>['Action', 'Drama'],
+    latestChapter: 12,
+    updatedAt: DateTime(2024),
+    isNew: false,
+    description: 'Loading description',
+    releaseYear: 2024,
+    rating: 4.5,
+    status: MangaStatus.ongoing,
+  ),
+);

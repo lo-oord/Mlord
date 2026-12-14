@@ -138,6 +138,30 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String detailsSelectedCount(int count) => '$count محدد';
+
+  @override
+  String get detailsSelectAll => 'تحديد الكل';
+
+  @override
+  String get detailsMarkRead => 'تعليم كمقروء';
+
+  @override
+  String get detailsMarkUnread => 'تعليم كغير مقروء';
+
+  @override
+  String get detailsMarkPreviousRead => 'تعليم ما قبله كمقروء';
+
+  @override
+  String get detailsDownloadSelected => 'تحميل';
+
+  @override
+  String detailsMarkedRead(int count) => 'تم تعليم $count فصول كمقروءة';
+
+  @override
+  String detailsMarkedUnread(int count) => 'تم تعليم $count فصول كغير مقروءة';
+
+  @override
   String get statusOngoing => 'مستمرة';
 
   @override

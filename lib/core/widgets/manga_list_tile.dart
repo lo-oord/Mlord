@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import '../l10n/l10n.dart';
 
 import '../constants/app_sizes.dart';
@@ -85,9 +86,10 @@ class _MangaListTileState extends State<MangaListTile> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        SizedBox(
-                          width: AppSizes.tileCoverWidth,
-                          child: AspectRatio(
+                        Skeleton.leaf(
+                          child: SizedBox(
+                            width: AppSizes.tileCoverWidth,
+                            child: AspectRatio(
                             aspectRatio: 2 / 3,
                             child: widget.enableHero
                                 ? Hero(
@@ -110,6 +112,7 @@ class _MangaListTileState extends State<MangaListTile> {
                                         (AppSizes.tileCoverWidth * dpr).round(),
                                   ),
                           ),
+                        ),
                         ),
                         const SizedBox(width: AppSizes.lg),
                         Expanded(

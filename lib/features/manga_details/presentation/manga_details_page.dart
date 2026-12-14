@@ -1,4 +1,5 @@
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,11 +9,13 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/snackbars.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../../library/application/reading_providers.dart';
 import '../application/manga_details_providers.dart';
 import '../domain/manga_chapter.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../domain/manga_details.dart';
 import 'widgets/chapter_tile.dart';
 import 'widgets/chapters_header.dart';
@@ -21,7 +24,6 @@ import 'widgets/details_about.dart';
 import 'widgets/details_actions.dart';
 import 'widgets/details_header.dart';
 import 'widgets/details_info_card.dart';
-import 'widgets/manga_details_skeleton.dart';
 
 class MangaDetailsPage extends ConsumerStatefulWidget {
   const MangaDetailsPage({required this.mangaId, super.key});
@@ -38,6 +40,9 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
   final ScrollController _controller = ScrollController();
   bool _collapsed = false;
   bool _descending = true;
+  bool _selectionMode = false;
+  final Set<int> _selected = <int>{};
+  int? _lastSelected;
 
   @override
   void initState() {
@@ -55,6 +60,108 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
   void _onScroll() {
     final bool collapsed = _controller.offset > _collapseOffset;
     if (collapsed != _collapsed) setState(() => _collapsed = collapsed);
+  }
+
+  void _enterSelection(int chapterNumber) {
+    AppHaptics.medium();
+    if (!mounted) return;
+    setState(() {
+      _selectionMode = true;
+      _selected
+        ..clear()
+        ..add(chapterNumber);
+      _lastSelected = chapterNumber;
+    });
+  }
+
+  void _toggleSelection(int chapterNumber) {
+    setState(() {
+      if (_selected.contains(chapterNumber)) {
+        _selected.remove(chapterNumber);
+        if (_selected.isEmpty) {
+          _selectionMode = false;
+          _lastSelected = null;
+        }
+      } else {
+        _selected.add(chapterNumber);
+        _lastSelected = chapterNumber;
+      }
+    });
+  }
+
+  void _exitSelection() {
+    setState(() {
+      _selectionMode = false;
+      _selected.clear();
+      _lastSelected = null;
+    });
+  }
+
+  void _handleLongPress(MangaDetails details, int chapterNumber) {
+    if (!_selectionMode) {
+      _enterSelection(chapterNumber);
+      return;
+    }
+    if (_lastSelected == null) {
+      _toggleSelection(chapterNumber);
+      return;
+    }
+    AppHaptics.medium();
+    final int a = _lastSelected!;
+    final int b = chapterNumber;
+    final int min = a < b ? a : b;
+    final int max = a < b ? b : a;
+    setState(() {
+      for (final MangaChapter chapter in details.chapters) {
+        if (chapter.number >= min && chapter.number <= max) {
+          _selected.add(chapter.number);
+        }
+      }
+      _lastSelected = chapterNumber;
+    });
+  }
+
+  Future<void> _markSelected(MangaDetails details, bool asRead) async {
+    final Set<int> previous =
+        ref.read(readChaptersForProvider(details.id));
+    final int count = _selected.length;
+    if (asRead) {
+      ref.read(readChaptersProvider.notifier).markReadMany(details.id, _selected);
+    } else {
+      ref.read(readChaptersProvider.notifier).markUnreadMany(details.id, _selected);
+    }
+    final String message = asRead
+        ? context.l10n.detailsMarkedRead(count)
+        : context.l10n.detailsMarkedUnread(count);
+    _exitSelection();
+    AppToast.success(
+      context,
+      message,
+      actionLabel: context.l10n.undo,
+      onAction: () => ref
+          .read(readChaptersProvider.notifier)
+          .setReadSet(details.id, previous),
+    );
+  }
+
+  Future<void> _markPreviousRead(MangaDetails details) async {
+    if (_selected.isEmpty) return;
+    final int target = _selected.reduce((int a, int b) => a > b ? a : b);
+    final List<int> toMark = details.chapters
+        .map((MangaChapter c) => c.number)
+        .where((int n) => n <= target)
+        .toList(growable: false);
+    final Set<int> previous = ref.read(readChaptersForProvider(details.id));
+    ref.read(readChaptersProvider.notifier).markReadMany(details.id, toMark);
+    _exitSelection();
+    AppToast.success(
+      context,
+      context.l10n.detailsMarkedRead(toMark.length),
+      actionLabel: context.l10n.undo,
+      onAction: () => ref
+          .read(readChaptersProvider.notifier)
+          .setReadSet(details.id, previous),
+    );
   }
 
   void _openChapter(MangaDetails details, int chapterNumber) {
@@ -91,38 +198,49 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
         ref.watch(mangaDetailsProvider(widget.mangaId));
     final double headerHeight = _headerHeight(context);
 
-    return Scaffold(
-      body: asyncDetails.when(
+    return PopScope(
+      canPop: !_selectionMode,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (!didPop && _selectionMode) _exitSelection();
+      },
+      child: Scaffold(
+        body: asyncDetails.when(
         loading: () => SafeArea(
           bottom: false,
-          child: Stack(
-            children: <Widget>[
-              MangaDetailsSkeleton(headerHeight: headerHeight),
-              PositionedDirectional(
-                start: AppSizes.lg,
-                top: AppSizes.sm,
-                child: CircleIconButton(
-                  icon: PhosphorIconsRegular.arrowRight,
-                  semanticLabel: context.l10n.detailsBack,
-                  dark: true,
-                  size: 44,
-                  onPressed: () => context.pop(),
-                ),
-              ),
-            ],
+          child: Skeletonizer(
+            enabled: true,
+            enableSwitchAnimation: true,
+            child: _buildContent(
+              context,
+              _detailsSkeletonData,
+              headerHeight,
+            ),
           ),
         ),
         error: (Object error, StackTrace stack) => _DetailsError(
           onRetry: () => ref.invalidate(mangaDetailsProvider(widget.mangaId)),
         ),
-        data: (MangaDetails details) => _buildContent(
-          context,
-          details,
-          headerHeight,
+        data: (MangaDetails details) => Stack(
+          children: <Widget>[
+            _buildContent(context, details, headerHeight),
+            _SelectionActionBar(
+              selectionMode: _selectionMode,
+              selectedCount: _selected.length,
+              allRead: _selected.isNotEmpty &&
+                  _selected.every(
+                    ref.read(readChaptersForProvider(details.id)).contains,
+                  ),
+              onMarkRead: () => _markSelected(details, true),
+              onMarkUnread: () => _markSelected(details, false),
+              onMarkPrevious: () => _markPreviousRead(details),
+              onDownload: () => showComingSoonSnackBar(context),
+            ),
+          ],
         ),
-      ),
-    );
-  }
+      ), // when
+    ); // Scaffold
+  ); // PopScope
+  } // build
 
   Widget _buildContent(
     BuildContext context,
@@ -152,42 +270,80 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
           surfaceTintColor: Colors.transparent,
           leadingWidth: 68,
           leading: Center(
-            child: CircleIconButton(
-              icon: PhosphorIconsRegular.arrowRight,
-              semanticLabel: context.l10n.detailsBack,
-              dark: true,
-              size: 44,
-              onPressed: () => context.pop(),
-            ),
+            child: _selectionMode
+                ? IconButton(
+                    onPressed: _exitSelection,
+                    icon: Icon(
+                      PhosphorIconsRegular.x,
+                      size: 22,
+                      color: scheme.onSurface,
+                    ),
+                  )
+                : CircleIconButton(
+                    icon: PhosphorIconsRegular.arrowRight,
+                    semanticLabel: context.l10n.detailsBack,
+                    dark: true,
+                    size: 44,
+                    onPressed: () => context.pop(),
+                  ),
           ),
           actions: <Widget>[
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: AppSizes.lg),
-              child: Center(
-                child: CircleIconButton(
-                  icon: PhosphorIconsRegular.shareNetwork,
-                  semanticLabel: context.l10n.detailsShare,
-                  dark: true,
-                  size: 44,
-                  onPressed: () => showComingSoonSnackBar(context),
+            if (_selectionMode)
+              IconButton(
+                onPressed: () {
+                  setState(() {
+                    _selected
+                      ..clear()
+                      ..addAll(
+                        details.chapters.map((MangaChapter c) => c.number),
+                      );
+                  });
+                },
+                icon: Icon(
+                  PhosphorIconsRegular.checks,
+                  size: 22,
+                  color: scheme.onSurface,
+                ),
+                tooltip: context.l10n.detailsSelectAll,
+              )
+            else
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: AppSizes.lg),
+                child: Center(
+                  child: CircleIconButton(
+                    icon: PhosphorIconsRegular.shareNetwork,
+                    semanticLabel: context.l10n.detailsShare,
+                    dark: true,
+                    size: 44,
+                    onPressed: () => showComingSoonSnackBar(context),
+                  ),
                 ),
               ),
-            ),
           ],
           titleSpacing: 0,
-          title: AnimatedOpacity(
-            opacity: _collapsed ? 1 : 0,
-            duration: const Duration(milliseconds: 180),
-            child: Text(
-              details.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.title.copyWith(
-                fontSize: 16,
-                color: scheme.onSurface,
-              ),
-            ),
-          ),
+          title: _selectionMode
+              ? Text(
+                  context.l10n.detailsSelectedCount(_selected.length),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.title.copyWith(
+                    fontSize: 16,
+                    color: scheme.onSurface,
+                  ),
+                )
+              : AnimatedOpacity(
+                  opacity: _collapsed ? 1 : 0,
+                  duration: const Duration(milliseconds: 180),
+                  child: Text(
+                    details.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.title.copyWith(
+                      fontSize: 16,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                ),
           flexibleSpace: FlexibleSpaceBar(
             collapseMode: CollapseMode.parallax,
             background: DetailsHeader(details: details),
@@ -256,7 +412,16 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                   chapter: chapter,
                   coverUrl: details.coverUrl,
                   isRead: read.contains(chapter.number),
-                  onTap: () => _openChapter(details, chapter.number),
+                  selectionMode: _selectionMode,
+                  selected: _selected.contains(chapter.number),
+                  onTap: () {
+                    if (_selectionMode) {
+                      _toggleSelection(chapter.number);
+                    } else {
+                      _openChapter(details, chapter.number);
+                    }
+                  },
+                  onLongPress: () => _handleLongPress(details, chapter.number),
                   onDownload: () => showComingSoonSnackBar(context),
                 )
                     .animate(delay: (index.clamp(0, 8) * 45).ms)
@@ -297,6 +462,136 @@ class _DetailsError extends StatelessWidget {
               title: context.l10n.detailsErrorTitle,
               description: context.l10n.detailsErrorDescription,
               onRetry: onRetry,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+final MangaDetails _detailsSkeletonData = MangaDetails(
+  id: 'details-skeleton',
+  title: 'Loading manga title',
+  alternativeTitle: 'Alternative title',
+  coverUrl: '',
+  backgroundUrl: '',
+  rating: 4.5,
+  releaseYear: 2024,
+  status: MangaStatus.ongoing,
+  genres: const <String>['Action', 'Drama', 'Fantasy'],
+  description: 'Loading description text for the manga details page.',
+  author: 'Author name',
+  artist: 'Artist name',
+  publisher: 'Publisher',
+  chapters: List<MangaChapter>.generate(
+    6,
+    (int index) => MangaChapter(
+      number: 12 - index,
+      publishedAt: DateTime(2024),
+      title: 'Chapter title',
+    ),
+  ),
+);
+
+class _SelectionActionBar extends StatelessWidget {
+  const _SelectionActionBar({
+    required this.selectionMode,
+    required this.selectedCount,
+    required this.allRead,
+    required this.onMarkRead,
+    required this.onMarkUnread,
+    required this.onMarkPrevious,
+    required this.onDownload,
+  });
+
+  final bool selectionMode;
+  final int selectedCount;
+  final bool allRead;
+  final VoidCallback onMarkRead;
+  final VoidCallback onMarkUnread;
+  final VoidCallback onMarkPrevious;
+  final VoidCallback onDownload;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final MediaQueryData media = MediaQuery.of(context);
+
+    return Positioned(
+      left: AppSizes.lg,
+      right: AppSizes.lg,
+      bottom: media.padding.bottom +
+          AppSizes.navBarVisualHeight +
+          AppSizes.sm,
+      child: IgnorePointer(
+        ignoring: !selectionMode,
+        child: AnimatedSlide(
+          offset: selectionMode ? Offset.zero : const Offset(0, 1.2),
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          child: AnimatedOpacity(
+            opacity: selectionMode ? 1 : 0,
+            duration: const Duration(milliseconds: 220),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSizes.sm,
+                  vertical: AppSizes.xs,
+                ),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHigh.withValues(alpha: 0.96),
+                  borderRadius: BorderRadius.circular(AppSizes.radiusPill),
+                  border: Border.all(
+                    color: scheme.outlineVariant.withValues(alpha: 0.5),
+                  ),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.2),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    IconButton(
+                      onPressed: selectedCount == 0
+                          ? null
+                          : (allRead ? onMarkUnread : onMarkRead),
+                      tooltip: allRead
+                          ? context.l10n.detailsMarkUnread
+                          : context.l10n.detailsMarkRead,
+                      icon: Icon(
+                        allRead
+                            ? PhosphorIconsRegular.eyeSlash
+                            : PhosphorIconsRegular.checkCircle,
+                        size: 20,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: selectedCount == 0 ? null : onMarkPrevious,
+                      tooltip: context.l10n.detailsMarkPreviousRead,
+                      icon: Icon(
+                        PhosphorIconsRegular.arrowDown,
+                        size: 20,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: selectedCount == 0 ? null : onDownload,
+                      tooltip: context.l10n.detailsDownloadSelected,
+                      icon: Icon(
+                        PhosphorIconsRegular.downloadSimple,
+                        size: 20,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

@@ -329,6 +329,30 @@ abstract class AppLocalizations {
   /// **'تحميل الفصل {chapter}'**
   String detailsDownloadChapter(int chapter);
 
+  /// No description provided for @detailsSelectedCount.
+  String detailsSelectedCount(int count);
+
+  /// No description provided for @detailsSelectAll.
+  String get detailsSelectAll;
+
+  /// No description provided for @detailsMarkRead.
+  String get detailsMarkRead;
+
+  /// No description provided for @detailsMarkUnread.
+  String get detailsMarkUnread;
+
+  /// No description provided for @detailsMarkPreviousRead.
+  String get detailsMarkPreviousRead;
+
+  /// No description provided for @detailsDownloadSelected.
+  String get detailsDownloadSelected;
+
+  /// No description provided for @detailsMarkedRead.
+  String detailsMarkedRead(int count);
+
+  /// No description provided for @detailsMarkedUnread.
+  String detailsMarkedUnread(int count);
+
   /// No description provided for @statusOngoing.
   ///
   /// In ar, this message translates to:

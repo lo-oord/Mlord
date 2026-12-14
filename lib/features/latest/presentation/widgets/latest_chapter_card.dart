@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../../core/l10n/l10n.dart';
 
@@ -10,6 +11,7 @@ import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/utils/hero_tags.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/app_network_image.dart';
+import '../../../../core/widgets/status_badge.dart';
 
 class LatestChapterCard extends StatefulWidget {
   const LatestChapterCard({
@@ -74,20 +76,23 @@ class _LatestChapterCardState extends State<LatestChapterCard> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  SizedBox(
-                    width: AppSizes.latestCardCoverWidth,
-                    child: AspectRatio(
-                      aspectRatio: 2 / 3,
-                      child: Hero(
-                        tag: mangaCoverHeroTag(manga.id),
-                        child: Material(
-                          type: MaterialType.transparency,
-                          child: AppNetworkImage(
-                            url: manga.coverUrl,
-                            borderRadius: AppSizes.latestCardCoverRadius,
-                            memCacheWidth:
-                                (AppSizes.latestCardCoverWidth * devicePixelRatio)
-                                    .round(),
+                  Skeleton.leaf(
+                    child: SizedBox(
+                      width: AppSizes.latestCardCoverWidth,
+                      child: AspectRatio(
+                        aspectRatio: 2 / 3,
+                        child: Hero(
+                          tag: mangaCoverHeroTag(manga.id),
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: AppNetworkImage(
+                              url: manga.coverUrl,
+                              borderRadius: AppSizes.latestCardCoverRadius,
+                              memCacheWidth:
+                                  (AppSizes.latestCardCoverWidth *
+                                          devicePixelRatio)
+                                      .round(),
+                            ),
                           ),
                         ),
                       ),
@@ -118,32 +123,46 @@ class _LatestChapterCardState extends State<LatestChapterCard> {
                           ),
                         ),
                         const SizedBox(height: AppSizes.md),
-                        Row(
+                        Wrap(
+                          spacing: AppSizes.sm,
+                          runSpacing: AppSizes.xs,
                           children: <Widget>[
                             _Badge(
                               label: context.l10n.chapterNumber(manga.latestChapter),
                             ),
-                            if (manga.isFresh) ...<Widget>[
-                              const SizedBox(width: AppSizes.sm),
+                            if (manga.isFresh)
                               _Badge(label: context.l10n.newBadge),
-                            ],
-                            const Spacer(),
-                            Icon(
-                              PhosphorIconsRegular.clock,
-                              size: 12,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                            const SizedBox(width: AppSizes.xs),
-                            Flexible(
-                              child: Text(
-                                formatRelativeTime(context.l10n, manga.updatedAt),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTextStyles.label.copyWith(
-                                  fontSize: 11.5,
+                          ],
+                        ),
+                        const SizedBox(height: AppSizes.sm),
+                        Wrap(
+                          spacing: AppSizes.sm,
+                          runSpacing: AppSizes.xs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: <Widget>[
+                            StatusBadge(status: manga.status),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Icon(
+                                  PhosphorIconsRegular.clock,
+                                  size: 12,
                                   color: scheme.onSurfaceVariant,
                                 ),
-                              ),
+                                const SizedBox(width: AppSizes.xs),
+                                Text(
+                                  formatRelativeTime(
+                                    context.l10n,
+                                    manga.updatedAt,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyles.label.copyWith(
+                                    fontSize: 11.5,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),

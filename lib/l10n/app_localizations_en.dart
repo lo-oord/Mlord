@@ -138,6 +138,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String detailsSelectedCount(int count) => '$count selected';
+
+  @override
+  String get detailsSelectAll => 'Select all';
+
+  @override
+  String get detailsMarkRead => 'Mark as read';
+
+  @override
+  String get detailsMarkUnread => 'Mark as unread';
+
+  @override
+  String get detailsMarkPreviousRead => 'Mark previous as read';
+
+  @override
+  String get detailsDownloadSelected => 'Download';
+
+  @override
+  String detailsMarkedRead(int count) => 'Marked $count chapters as read';
+
+  @override
+  String detailsMarkedUnread(int count) => 'Marked $count chapters as unread';
+
+  @override
   String get statusOngoing => 'Ongoing';
 
   @override

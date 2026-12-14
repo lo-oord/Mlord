@@ -13,14 +13,21 @@ final Provider<MangaRepository> mangaRepositoryProvider =
 class LatestMangaNotifier extends AsyncNotifier<List<Manga>> {
   @override
   Future<List<Manga>> build() {
-    return ref.watch(mangaRepositoryProvider).fetchLatestManga();
+    return ref
+        .watch(mangaRepositoryProvider)
+        .fetchLatestManga()
+        .timeout(const Duration(seconds: 15));
   }
 
   /// Keeps the current list on screen while the pull-to-refresh runs.
   Future<void> refresh() async {
     final MangaRepository repository = ref.read(mangaRepositoryProvider);
     try {
-      state = AsyncData<List<Manga>>(await repository.fetchLatestManga());
+      state = AsyncData<List<Manga>>(
+        await repository.fetchLatestManga().timeout(
+          const Duration(seconds: 15),
+        ),
+      );
     } on Object catch (error, stackTrace) {
       state = AsyncError<List<Manga>>(error, stackTrace);
     }

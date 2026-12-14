@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../core/l10n/l10n.dart';
 
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/domain/manga.dart';
+import '../../../core/domain/manga_status.dart';
 import '../../../core/domain/manga_filter.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -71,8 +73,10 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final AsyncValue<ExploreState> asyncState = ref.watch(exploreProvider);
+    final AsyncValue<ExploreState> asyncState =
+        ref.watch(exploreProvider, skipLoadingOnRefresh: true);
     final ExploreState? state = asyncState.value;
+    final List<Manga> items = state?.items ?? _exploreSkeletonItems;
     final bool filtersActive = state?.filters.isActive ?? false;
 
     return Scaffold(
@@ -82,12 +86,15 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
           onRefresh: () => ref.read(exploreProvider.notifier).refresh(),
           color: scheme.primary,
           backgroundColor: scheme.surfaceContainerHigh,
-          child: NotificationListener<ScrollNotification>(
+                      child: NotificationListener<ScrollNotification>(
             onNotification: (ScrollNotification notification) {
               _onScroll(notification);
               return false;
             },
-            child: CustomScrollView(
+            child: Skeletonizer(
+              enabled: asyncState.isLoading,
+              enableSwitchAnimation: true,
+              child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(
                 parent: BouncingScrollPhysics(),
               ),
@@ -136,9 +143,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                     ),
                   ),
                 ),
-                if (asyncState.isLoading)
-                  const SliverToBoxAdapter(child: ExploreSkeleton())
-                else if (asyncState.hasError)
+                if (asyncState.hasError)
                   SliverFillRemaining(
                     hasScrollBody: false,
                     child: Center(
@@ -155,16 +160,25 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                       ),
                     ),
                   )
-                else if (state != null) ..._buildResults(state),
+                else
+                  ..._buildResults(
+                    ExploreState(
+                      items: items,
+                      hasMore: state?.hasMore ?? false,
+                      filters: state?.filters ?? const MangaFilter(),
+                      query: state?.query ?? '',
+                    ),
+                  ),
                 const SliverToBoxAdapter(
                   child: SizedBox(height: AppSizes.pageBottomInset + AppSizes.lg),
                 ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
+            ), // CustomScrollView
+          ), // Skeletonizer
+        ), // NotificationListener
+      ), // RefreshIndicator
+    ), // SafeArea
+  ); // Scaffold
   }
 
   List<Widget> _buildResults(ExploreState state) {
@@ -247,3 +261,20 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
     ];
   }
 }
+
+final List<Manga> _exploreSkeletonItems = List<Manga>.generate(
+  6,
+  (int index) => Manga(
+    id: 'skeleton-$index',
+    title: 'Loading manga title',
+    coverUrl: '',
+    genres: const <String>['Action', 'Drama'],
+    latestChapter: 12,
+    updatedAt: DateTime(2024),
+    isNew: false,
+    description: 'Loading description',
+    releaseYear: 2024,
+    rating: 4.5,
+    status: MangaStatus.ongoing,
+  ),
+);

@@ -54,9 +54,11 @@ class ExploreController extends AsyncNotifier<ExploreState> {
   Future<ExploreState> _loadFirstPage() async {
     final MangaRepository repository = ref.read(mangaRepositoryProvider);
     if (_query.trim().isEmpty && !_filter.isActive) {
-      final List<Manga> suggestions = await repository.fetchSuggestions(
-        limit: AppSizes.explorePageSize,
-      );
+      final List<Manga> suggestions = await repository
+          .fetchSuggestions(
+            limit: AppSizes.explorePageSize,
+          )
+          .timeout(const Duration(seconds: 15));
       return ExploreState(
         items: suggestions,
         hasMore: false,
@@ -65,12 +67,14 @@ class ExploreController extends AsyncNotifier<ExploreState> {
       );
     }
 
-    final List<Manga> results = await repository.search(
-      query: _query,
-      filter: _filter,
-      offset: 0,
-      limit: AppSizes.explorePageSize,
-    );
+    final List<Manga> results = await repository
+        .search(
+          query: _query,
+          filter: _filter,
+          offset: 0,
+          limit: AppSizes.explorePageSize,
+        )
+        .timeout(const Duration(seconds: 15));
     return ExploreState(
       items: results,
       hasMore: results.length == AppSizes.explorePageSize,
@@ -80,7 +84,7 @@ class ExploreController extends AsyncNotifier<ExploreState> {
   }
 
   Future<void> _reload() async {
-    state = const AsyncLoading<ExploreState>();
+    state = const AsyncLoading<ExploreState>().copyWithPrevious(state);
     try {
       state = AsyncData<ExploreState>(await _loadFirstPage());
     } on Object catch (error, stackTrace) {
