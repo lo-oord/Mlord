@@ -1,0 +1,55 @@
+import 'dart:io';
+
+import '../../reader/domain/reader_page.dart';
+import '../../reader/domain/reader_repository.dart';
+import 'download_store.dart';
+
+/// Reads finished pages from disk first and the network second.
+class OfflineReaderRepository implements ReaderRepository {
+  OfflineReaderRepository({required this.store, required this.source});
+
+  final DownloadStore store;
+  final ReaderRepository source;
+
+  @override
+  Future<List<double>> getChapters(String mangaId) async {
+    final List<double> local = (await store.downloadedChapters(mangaId))
+        .toList();
+    try {
+      final List<double> remote = await source.getChapters(mangaId);
+      final Set<double> merged = <double>{...remote, ...local};
+      final List<double> numbers = merged.toList()..sort();
+      return numbers;
+    } on Object {
+      if (local.isEmpty) rethrow;
+      return local..sort();
+    }
+  }
+
+  @override
+  Future<List<ReaderPage>> getPages(String mangaId, double chapter) async {
+    final List<DownloadPageRow> rows = await store.pagesOfChapter(
+      mangaId,
+      chapter,
+    );
+    if (rows.isNotEmpty) {
+      bool complete = true;
+      for (final DownloadPageRow row in rows) {
+        if (!await File(row.path).exists()) {
+          complete = false;
+          break;
+        }
+      }
+      if (complete) {
+        return <ReaderPage>[
+          for (final DownloadPageRow row in rows) ReaderPage(url: row.path),
+        ];
+      }
+    }
+    try {
+      return await source.getPages(mangaId, chapter);
+    } on Object {
+      throw const ChapterUnavailable();
+    }
+  }
+}

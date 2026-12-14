@@ -1,0 +1,376 @@
+import 'dart:io';
+
+import 'package:disk_space_plus/disk_space_plus.dart';
+import 'package:http/http.dart' as http;
+import 'package:path/path.dart' as p;
+
+import '../../../core/utils/format.dart';
+import '../../manga_details/domain/manga_chapter.dart';
+import '../../manga_details/domain/manga_details.dart';
+import '../../reader/domain/reader_page.dart';
+import '../../reader/domain/reader_repository.dart';
+import '../domain/download_models.dart';
+import 'download_engine.dart';
+import 'download_store.dart';
+
+/// The three notification texts of one job, already localized.
+class DownloadLabels {
+  const DownloadLabels({
+    required this.running,
+    required this.complete,
+    required this.error,
+  });
+
+  final String running;
+  final String complete;
+  final String error;
+}
+
+/// Result of one download request, used by the toast messages.
+class EnqueueOutcome {
+  const EnqueueOutcome({
+    this.added = 0,
+    this.skipped = 0,
+    this.failed = 0,
+    this.busy = false,
+    this.noSpace = false,
+    this.jobId,
+  });
+
+  final int added;
+  final int skipped;
+  final int failed;
+  final bool busy;
+  final bool noSpace;
+  final String? jobId;
+
+  bool get anythingAdded => added > 0;
+}
+
+/// Turns a chapter selection into one job, and keeps the queue in order.
+class DownloadManager {
+  DownloadManager({
+    required this.store,
+    required this.engine,
+    required this.source,
+  });
+
+  final DownloadStore store;
+  final DownloadEngine engine;
+  final ReaderRepository source;
+
+  static const int _minFreeBytes = 200 * 1024 * 1024;
+
+  final Set<String> _locks = <String>{};
+  bool _online = true;
+  bool _metered = false;
+  bool _wifiOnly = false;
+
+  void configure({required bool wifiOnly}) => _wifiOnly = wifiOnly;
+
+  Future<void> setConnectivity({
+    required bool online,
+    required bool metered,
+  }) async {
+    _online = online;
+    _metered = metered;
+    final bool blocked = !online || (wifiOnly && metered);
+    final DownloadSnapshot snapshot = await store.snapshot();
+    for (final DownloadJob job in snapshot.jobs) {
+      if (!job.state.isActive) continue;
+      if (blocked) {
+        if (job.state == DownloadState.running ||
+            job.state == DownloadState.queued) {
+          await engine.pause(job.id);
+          await store.setJobState(job.id, DownloadState.waitingNetwork);
+        }
+      } else if (job.state == DownloadState.waitingNetwork) {
+        await engine.resume(job.id);
+      }
+    }
+  }
+
+  bool get wifiOnly => _wifiOnly;
+
+  bool get canDownloadNow => _online && !(wifiOnly && _metered);
+
+  /// Adds [chapters] of [details] to the queue. Skips finished chapters and
+  /// chapters already in the queue, and merges into the open job.
+  Future<EnqueueOutcome> enqueue({
+    required MangaDetails details,
+    required List<MangaChapter> chapters,
+    required DownloadLabels labels,
+  }) async {
+    if (_locks.contains(details.id)) {
+      return const EnqueueOutcome(busy: true);
+    }
+    _locks.add(details.id);
+    try {
+      final Set<double> downloaded = await store.downloadedChapters(details.id);
+      final Set<double> inWork = await store.chaptersInWork(details.id);
+      final List<MangaChapter> wanted = <MangaChapter>[];
+      int skipped = 0;
+      for (final MangaChapter chapter in chapters) {
+        if (downloaded.contains(chapter.number) ||
+            inWork.contains(chapter.number)) {
+          skipped++;
+          continue;
+        }
+        wanted.add(chapter);
+      }
+      if (wanted.isEmpty) {
+        return EnqueueOutcome(skipped: skipped);
+      }
+
+      final double? freeMb = await DiskSpacePlus().getFreeDiskSpace;
+      if (freeMb != null && freeMb * 1024 * 1024 < _minFreeBytes) {
+        return const EnqueueOutcome(noSpace: true);
+      }
+
+      final List<MangaChapter> ready = <MangaChapter>[];
+      int failed = 0;
+      for (final MangaChapter chapter in wanted) {
+        try {
+          await source.getPages(details.id, chapter.number);
+          ready.add(chapter);
+        } on Object {
+          failed++;
+        }
+      }
+      if (ready.isEmpty) {
+        return EnqueueOutcome(skipped: skipped, failed: failed);
+      }
+
+      final String coverPath = await _saveCover(details);
+      await store.saveManga(
+        _withLocalCover(details, coverPath),
+        coverPath: coverPath,
+      );
+
+      final Map<String, Object?>? open = await store.activeJob(details.id);
+      final String jobId =
+          open?['id'] as String? ??
+          await store.createJob(
+            mangaId: details.id,
+            title: details.title,
+            coverPath: coverPath,
+            notifRunning: '${labels.running} • {progress}',
+            notifComplete: labels.complete,
+            notifError: labels.error,
+          );
+
+      int added = 0;
+      for (final MangaChapter chapter in ready) {
+        final List<ReaderPage> pages = await source.getPages(
+          details.id,
+          chapter.number,
+        );
+        if (pages.isEmpty) {
+          failed++;
+          continue;
+        }
+        final List<DownloadPageRow> rows = <DownloadPageRow>[];
+        for (int index = 0; index < pages.length; index++) {
+          final ReaderPage page = pages[index];
+          rows.add(
+            DownloadPageRow(
+              mangaId: details.id,
+              chapter: chapter.number,
+              index: index,
+              url: page.url,
+              path: _pagePath(details.id, chapter.number, index, page.url),
+              bytes: 0,
+            ),
+          );
+        }
+        await store.addChapter(
+          jobId: jobId,
+          mangaId: details.id,
+          number: chapter.number,
+          title: chapter.title,
+          pageCount: rows.length,
+          pages: rows,
+        );
+        added++;
+      }
+
+      if (added == 0) {
+        await store.deleteJob(jobId);
+        return EnqueueOutcome(skipped: skipped, failed: failed);
+      }
+
+      await store.setJobState(jobId, DownloadState.queued);
+      if (canDownloadNow) {
+        await engine.pump(jobId);
+      } else {
+        await store.setJobState(jobId, DownloadState.waitingNetwork);
+      }
+      return EnqueueOutcome(
+        added: added,
+        skipped: skipped,
+        failed: failed,
+        jobId: jobId,
+      );
+    } finally {
+      _locks.remove(details.id);
+    }
+  }
+
+  Future<void> pause(DownloadJob job) => engine.pause(job.id);
+
+  Future<void> resume(DownloadJob job) async {
+    if (!canDownloadNow) {
+      await store.setJobState(job.id, DownloadState.waitingNetwork);
+      return;
+    }
+    await engine.resume(job.id);
+  }
+
+  Future<void> cancel(DownloadJob job) async {
+    await engine.cancel(job.id);
+    final List<DownloadChapter> chapters = await store.chaptersOfJob(job.id);
+    await store.deleteJob(job.id);
+    for (final DownloadChapter chapter in chapters) {
+      if (chapter.state != ChapterDownloadState.completed) {
+        await _deleteChapterFiles(job.mangaId, chapter.number);
+      }
+    }
+  }
+
+  Future<void> retry(DownloadJob job) async {
+    if (!canDownloadNow) {
+      await store.setJobState(job.id, DownloadState.waitingNetwork);
+      return;
+    }
+    await engine.retry(job.id);
+  }
+
+  Future<void> moveToFront(DownloadJob job) async {
+    await store.setJobState(job.id, DownloadState.queued);
+    if (canDownloadNow) await engine.pump(job.id);
+  }
+
+  Future<void> deleteChapter(String mangaId, double number) async {
+    final DownloadSnapshot snapshot = await store.snapshot();
+    for (final DownloadJob job in snapshot.jobs) {
+      if (job.mangaId == mangaId && job.state.isActive) {
+        await engine.cancel(job.id);
+        await store.deleteJob(job.id);
+      }
+    }
+    await store.deleteChapter(mangaId, number);
+    await _deleteChapterFiles(mangaId, number);
+  }
+
+  Future<void> deleteManga(String mangaId) async {
+    final DownloadSnapshot snapshot = await store.snapshot();
+    for (final DownloadJob job in snapshot.jobs) {
+      if (job.mangaId == mangaId && job.state.isActive) {
+        await engine.cancel(job.id);
+      }
+    }
+    await store.deleteManga(mangaId);
+    await _deleteMangaFiles(mangaId);
+  }
+
+  Future<void> deleteAllFinished() async {
+    await store.deleteAllFinished();
+    final Directory images = Directory(p.join(store.root.path, 'images'));
+    if (await images.exists()) await images.delete(recursive: true);
+    final Directory covers = Directory(p.join(store.root.path, 'covers'));
+    if (await covers.exists()) await covers.delete(recursive: true);
+  }
+
+  // ============================== Files ==============================
+
+  Future<String> _saveCover(MangaDetails details) async {
+    final String existing = await store.coverOf(details.id) ?? '';
+    if (existing.isNotEmpty && await File(existing).exists()) return existing;
+    if (details.coverUrl.isEmpty || _isLocal(details.coverUrl)) return existing;
+    final Directory folder = Directory(p.join(store.root.path, 'covers'));
+    if (!await folder.exists()) await folder.create(recursive: true);
+    String ext = p.extension(Uri.tryParse(details.coverUrl)?.path ?? '');
+    if (ext.isEmpty || ext.length > 5) ext = '.jpg';
+    final File target = File(p.join(folder.path, '${_safe(details.id)}$ext'));
+    final File temp = File('${target.path}.part');
+    try {
+      final http.Response response = await http
+          .get(Uri.parse(details.coverUrl))
+          .timeout(const Duration(seconds: 40));
+      if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
+        return existing;
+      }
+      await temp.writeAsBytes(response.bodyBytes, flush: true);
+      await temp.rename(target.path);
+      return target.path;
+    } on Object {
+      if (await temp.exists()) await temp.delete();
+      return existing;
+    }
+  }
+
+  MangaDetails _withLocalCover(MangaDetails details, String coverPath) {
+    if (coverPath.isEmpty) return details;
+    return MangaDetails(
+      id: details.id,
+      title: details.title,
+      alternativeTitle: details.alternativeTitle,
+      coverUrl: coverPath,
+      backgroundUrl: coverPath,
+      rating: details.rating,
+      releaseYear: details.releaseYear,
+      status: details.status,
+      genres: details.genres,
+      description: details.description,
+      author: details.author,
+      artist: details.artist,
+      publisher: details.publisher,
+      chapters: details.chapters,
+    );
+  }
+
+  Future<void> _deleteChapterFiles(String mangaId, double number) async {
+    final Directory folder = Directory(
+      p.join(
+        store.root.path,
+        'images',
+        _safe(mangaId),
+        formatChapterNumber(number),
+      ),
+    );
+    if (await folder.exists()) await folder.delete(recursive: true);
+  }
+
+  Future<void> _deleteMangaFiles(String mangaId) async {
+    final Directory folder = Directory(
+      p.join(store.root.path, 'images', _safe(mangaId)),
+    );
+    if (await folder.exists()) await folder.delete(recursive: true);
+    final Directory covers = Directory(p.join(store.root.path, 'covers'));
+    if (!await covers.exists()) return;
+    await for (final FileSystemEntity entity in covers.list()) {
+      if (entity is File &&
+          p.basename(entity.path).startsWith(_safe(mangaId))) {
+        await entity.delete();
+      }
+    }
+  }
+
+  String _pagePath(String mangaId, double chapter, int index, String url) {
+    String ext = p.extension(Uri.tryParse(url)?.path ?? '').replaceAll('.', '');
+    if (ext == 'jpeg') ext = 'jpg';
+    if (ext.isEmpty || ext.length > 5) ext = 'jpg';
+    return p.join(
+      store.root.path,
+      'images',
+      _safe(mangaId),
+      formatChapterNumber(chapter),
+      'page_${index.toString().padLeft(3, '0')}.$ext',
+    );
+  }
+
+  bool _isLocal(String value) => value.startsWith('/');
+
+  String _safe(String value) =>
+      value.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+}

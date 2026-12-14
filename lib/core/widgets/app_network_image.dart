@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -22,15 +24,27 @@ class AppNetworkImage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
-      child: CachedNetworkImage(
-        imageUrl: url,
-        fit: BoxFit.cover,
-        memCacheWidth: memCacheWidth,
-        fadeInDuration: const Duration(milliseconds: 250),
-        placeholder: (BuildContext context, String url) => const _Placeholder(),
-        errorWidget: (BuildContext context, String url, Object error) =>
-            const _ImageError(),
-      ),
+      child: url.startsWith('/')
+          ? Image.file(
+              File(url),
+              fit: BoxFit.cover,
+              cacheWidth: memCacheWidth,
+              errorBuilder: (
+                BuildContext context,
+                Object error,
+                StackTrace? stack,
+              ) => const _ImageError(),
+            )
+          : CachedNetworkImage(
+              imageUrl: url,
+              fit: BoxFit.cover,
+              memCacheWidth: memCacheWidth,
+              fadeInDuration: const Duration(milliseconds: 250),
+              placeholder: (BuildContext context, String url) =>
+                  const _Placeholder(),
+              errorWidget: (BuildContext context, String url, Object error) =>
+                  const _ImageError(),
+            ),
     );
   }
 }

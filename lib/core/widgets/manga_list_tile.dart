@@ -23,6 +23,7 @@ class MangaListTile extends StatefulWidget {
     this.lastReadChapter,
     this.enableHero = true,
     this.skeleton = false,
+    this.badge,
     super.key,
   });
 
@@ -35,6 +36,9 @@ class MangaListTile extends StatefulWidget {
 
   /// Draws a plain cover box instead of a network image for skeleton screens.
   final bool skeleton;
+
+  /// Small label under the facts, e.g. the saved chapter count and size.
+  final Widget? badge;
 
   @override
   State<MangaListTile> createState() => _MangaListTileState();
@@ -174,6 +178,10 @@ class _MangaListTileState extends State<MangaListTile> {
                         ),
                       ],
                     ),
+                    if (widget.badge != null) ...<Widget>[
+                      const SizedBox(height: AppSizes.sm),
+                      widget.badge!,
+                    ],
                     if (widget.progress != null) ...<Widget>[
                       const SizedBox(height: AppSizes.md),
                       Text(

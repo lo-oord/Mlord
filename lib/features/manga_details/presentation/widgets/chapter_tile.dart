@@ -21,6 +21,9 @@ class ChapterTile extends StatelessWidget {
     this.selectionMode = false,
     this.selected = false,
     this.skeleton = false,
+    this.isDownloaded = false,
+    this.downloadProgress,
+    this.sizeLabel,
     super.key,
   });
 
@@ -35,6 +38,15 @@ class ChapterTile extends StatelessWidget {
 
   /// Draws a plain thumbnail box instead of a network image.
   final bool skeleton;
+
+  /// Shows the saved mark instead of the download button.
+  final bool isDownloaded;
+
+  /// 0..1 while this chapter is being downloaded, null when idle.
+  final double? downloadProgress;
+
+  /// Size of the saved chapter, shown under its number.
+  final String? sizeLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +136,20 @@ class ChapterTile extends StatelessWidget {
                             ],
                           ],
                         ),
-                        if (chapter.publishedAt != null) ...<Widget>[
+                        if (sizeLabel != null) ...<Widget>[
+                          const SizedBox(height: AppSizes.xs),
+                          Text(
+                            sizeLabel!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.label.copyWith(
+                              fontSize: 12,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                        if (chapter.publishedAt != null &&
+                            sizeLabel == null) ...<Widget>[
                           const SizedBox(height: AppSizes.xs),
                           Text(
                             formatRelativeTime(
@@ -147,6 +172,36 @@ class ChapterTile extends StatelessWidget {
                       width: 48,
                       height: 48,
                       child: Center(child: _SelectionCheck(selected: selected)),
+                    )
+                  else if (downloadProgress != null)
+                    SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: Center(
+                        child: SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            value: downloadProgress == 0
+                                ? null
+                                : downloadProgress!.clamp(0.0, 1.0),
+                            strokeWidth: 2.4,
+                            color: scheme.primary,
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (isDownloaded)
+                    SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: Center(
+                        child: Icon(
+                          PhosphorIconsRegular.checkCircle,
+                          size: 21,
+                          color: scheme.primary,
+                        ),
+                      ),
                     )
                   else
                     IconButton(

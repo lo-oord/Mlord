@@ -1,63 +1,135 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/size_format.dart';
-import '../../domain/download_task.dart';
+import '../../../../core/widgets/app_popup_menu.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../application/downloads_providers.dart';
+import '../../data/download_engine.dart';
+import '../../domain/download_models.dart';
+import 'download_texts.dart';
 
-class DownloadTaskCard extends StatelessWidget {
-  const DownloadTaskCard({
-    required this.task,
-    required this.onPause,
-    required this.onResume,
-    required this.onCancel,
-    super.key,
-  });
+/// One job row: cover, work name, chapter range, progress and actions.
+class DownloadTaskCard extends ConsumerWidget {
+  const DownloadTaskCard({required this.job, super.key});
 
-  final DownloadTask task;
-  final VoidCallback onPause;
-  final VoidCallback onResume;
-  final VoidCallback onCancel;
+  final DownloadJob job;
+
+  Future<void> _confirmCancel(BuildContext context, WidgetRef ref) async {
+    final AppLocalizations l10n = context.l10n;
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text(l10n.downloadsCancel),
+        content: Text(jobChapterLabel(l10n, job)),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await ref.read(downloadManagerProvider).cancel(job);
+    if (context.mounted) AppToast.info(context, l10n.downloadsDeleted);
+  }
+
+  void _showMenu(BuildContext context, WidgetRef ref, Rect anchor) {
+    final AppLocalizations l10n = context.l10n;
+    showAppPopupMenu(
+      context: context,
+      anchor: anchor,
+      actions: <AppPopupAction>[
+        AppPopupAction(
+          label: l10n.downloadsOpenWork,
+          icon: PhosphorIconsRegular.bookOpen,
+          onSelected: () => context.push(
+            AppRoutes.mangaDetail(job.mangaId),
+            extra: job.coverPath,
+          ),
+        ),
+        AppPopupAction(
+          label: l10n.downloadsMoveToFront,
+          icon: PhosphorIconsRegular.arrowLineUp,
+          onSelected: () => ref.read(downloadManagerProvider).moveToFront(job),
+        ),
+        AppPopupAction(
+          label: l10n.downloadsCancel,
+          icon: PhosphorIconsRegular.x,
+          danger: true,
+          onSelected: () {
+            if (context.mounted) _confirmCancel(context, ref);
+          },
+        ),
+      ],
+    );
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final AppLocalizations l10n = context.l10n;
-    final String status = switch (task.status) {
-      DownloadStatus.pending => l10n.downloadsStatusPending,
-      DownloadStatus.downloading => l10n.downloadsStatusDownloading,
-      DownloadStatus.paused => l10n.downloadsStatusPaused,
-      DownloadStatus.completed => l10n.downloadsStatusCompleted,
-      DownloadStatus.failed => l10n.downloadsStatusFailed,
-    };
-    final bool canPause = task.status == DownloadStatus.downloading ||
-        task.status == DownloadStatus.pending;
-    final bool canResume = task.status == DownloadStatus.paused ||
-        task.status == DownloadStatus.failed;
+    final JobRuntime? runtime = ref
+        .watch(downloadRuntimeProvider)
+        .value?[job.id];
+    final int speed = runtime?.speed ?? 0;
+    final Duration? remaining = DownloadJob.estimate(job, speed);
+    final bool paused = job.state == DownloadState.paused;
+    final bool failed =
+        job.state == DownloadState.failed || job.state == DownloadState.partial;
+    final bool active =
+        job.state == DownloadState.running || job.state == DownloadState.queued;
+    final double progress = jobDisplayProgress(job);
+    final GlobalKey moreKey = GlobalKey();
 
     return RepaintBoundary(
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOutCubic,
         margin: const EdgeInsets.only(bottom: AppSizes.sm),
         padding: const EdgeInsets.all(AppSizes.md),
         decoration: BoxDecoration(
           color: scheme.surface,
-          borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-          border: Border.all(color: scheme.outlineVariant),
+          borderRadius: BorderRadius.circular(AppSizes.settingsCardRadius),
+          border: Border.all(
+            color: failed
+                ? scheme.error.withValues(alpha: 0.4)
+                : scheme.outlineVariant,
+          ),
         ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-              ),
-              child: Icon(
-                PhosphorIconsRegular.bookOpen,
-                color: scheme.onSurfaceVariant,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppSizes.tileCoverRadius),
+              child: SizedBox(
+                width: 46,
+                height: 64,
+                child: job.coverPath.startsWith('/')
+                    ? Image.file(
+                        File(job.coverPath),
+                        fit: BoxFit.cover,
+                        cacheWidth: 140,
+                        errorBuilder: (
+                          BuildContext context,
+                          Object error,
+                          StackTrace? stack,
+                        ) => _CoverFallback(scheme: scheme),
+                      )
+                    : _CoverFallback(scheme: scheme),
               ),
             ),
             const SizedBox(width: AppSizes.md),
@@ -66,7 +138,7 @@ class DownloadTaskCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    task.mangaTitle,
+                    job.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.title.copyWith(
@@ -74,68 +146,179 @@ class DownloadTaskCard extends StatelessWidget {
                       color: scheme.onSurface,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 3),
                   Text(
-                    '${l10n.downloadsChapter(task.chapterNumber)} • $status'
-                    '${task.sizeBytes > 0 ? ' • ${formatBytes(context, task.sizeBytes)}' : ''}',
+                    '${jobChapterLabel(l10n, job)} • ${jobStatusLabel(l10n, job.state)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.label.copyWith(
                       fontSize: 11.5,
-                      color: scheme.onSurfaceVariant,
+                      color: jobStateColor(context, job.state),
                     ),
                   ),
-                  if (!task.isCompleted) ...<Widget>[
-                    const SizedBox(height: AppSizes.sm),
-                    ClipRRect(
-                      borderRadius:
-                          BorderRadius.circular(AppSizes.radiusPill),
-                      child: LinearProgressIndicator(
-                        value: task.progress.clamp(0.0, 1.0),
-                        minHeight: 4,
-                        backgroundColor: scheme.surfaceContainerHigh,
-                        valueColor:
-                            AlwaysStoppedAnimation<Color>(scheme.primary),
+                  if (failed) ...<Widget>[
+                    const SizedBox(height: AppSizes.xs),
+                    Text(
+                      '${l10n.downloadsDoneOf(job.completedChapters, job.chapters.length)} • '
+                      '${l10n.downloadsStatusFailed}',
+                      style: AppTextStyles.label.copyWith(
+                        fontSize: 11,
+                        color: scheme.onSurfaceVariant,
                       ),
+                    ),
+                  ] else ...<Widget>[
+                    const SizedBox(height: AppSizes.sm),
+                    TweenAnimationBuilder<double>(
+                      tween: Tween<double>(begin: 0, end: progress),
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOut,
+                      builder:
+                          (BuildContext context, double value, Widget? child) {
+                            return ClipRRect(
+                              borderRadius: BorderRadius.circular(
+                                AppSizes.radiusPill,
+                              ),
+                              child: LinearProgressIndicator(
+                                value: value,
+                                minHeight: 4,
+                                backgroundColor: scheme.surfaceContainerHigh,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  scheme.primary,
+                                ),
+                              ),
+                            );
+                          },
+                    ),
+                    const SizedBox(height: AppSizes.xs),
+                    Row(
+                      children: <Widget>[
+                        Text(
+                          l10n.downloadsProgressPercent(jobPercent(job)),
+                          style: AppTextStyles.label.copyWith(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: scheme.primary,
+                          ),
+                        ),
+                        if (speed > 0) ...<Widget>[
+                          Text(
+                            ' • ${l10n.downloadsSpeed(formatBytes(context, speed))}',
+                            style: AppTextStyles.label.copyWith(
+                              fontSize: 11,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                        if (remaining != null && remaining.inSeconds > 0)
+                          Text(
+                            ' • ${_formatDuration(l10n, remaining)}',
+                            style: AppTextStyles.label.copyWith(
+                              fontSize: 11,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
                     ),
                   ],
                 ],
               ),
             ),
-            if (!task.isCompleted) ...<Widget>[
-              const SizedBox(width: AppSizes.xs),
-              if (canPause)
-                IconButton(
-                  onPressed: onPause,
-                  tooltip: l10n.downloadsPause,
-                  icon: Icon(
-                    PhosphorIconsRegular.pause,
-                    size: 19,
-                    color: scheme.onSurface,
+            const SizedBox(width: AppSizes.xs),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    if (active)
+                      IconButton(
+                        onPressed: () =>
+                            ref.read(downloadManagerProvider).pause(job),
+                        tooltip: l10n.downloadsPause,
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(
+                          PhosphorIconsRegular.pause,
+                          size: 18,
+                          color: scheme.onSurface,
+                        ),
+                      )
+                    else if (paused || failed)
+                      IconButton(
+                        onPressed: () => failed
+                            ? ref.read(downloadManagerProvider).retry(job)
+                            : ref.read(downloadManagerProvider).resume(job),
+                        tooltip: failed
+                            ? l10n.downloadsRetry
+                            : l10n.downloadsResume,
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(
+                          failed
+                              ? PhosphorIconsRegular.arrowsClockwise
+                              : PhosphorIconsRegular.play,
+                          size: 18,
+                          color: scheme.primary,
+                        ),
+                      ),
+                    Builder(
+                      key: moreKey,
+                      builder: (BuildContext buttonContext) => IconButton(
+                        onPressed: () {
+                          final RenderBox box =
+                              buttonContext.findRenderObject()! as RenderBox;
+                          _showMenu(
+                            context,
+                            ref,
+                            box.localToGlobal(Offset.zero) & box.size,
+                          );
+                        },
+                        tooltip: l10n.more,
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(
+                          PhosphorIconsRegular.dotsThreeVertical,
+                          size: 18,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (job.state == DownloadState.waitingNetwork)
+                  Icon(
+                    PhosphorIconsRegular.wifiSlash,
+                    size: 15,
+                    color: scheme.tertiary,
                   ),
-                ),
-              if (canResume)
-                IconButton(
-                  onPressed: onResume,
-                  tooltip: l10n.downloadsResume,
-                  icon: Icon(
-                    PhosphorIconsRegular.play,
-                    size: 19,
-                    color: scheme.onSurface,
-                  ),
-                ),
-              IconButton(
-                onPressed: onCancel,
-                tooltip: l10n.downloadsCancel,
-                icon: Icon(
-                  PhosphorIconsRegular.x,
-                  size: 18,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ],
+              ],
+            ),
           ],
         ),
+      ),
+    );
+  }
+
+  String _formatDuration(AppLocalizations l10n, Duration duration) {
+    final int minutes = duration.inMinutes;
+    final int seconds = duration.inSeconds % 60;
+    final String text =
+        '${minutes.toString().padLeft(2, '0')}:'
+        '${seconds.toString().padLeft(2, '0')}';
+    return l10n.downloadsTimeLeft(text);
+  }
+}
+
+class _CoverFallback extends StatelessWidget {
+  const _CoverFallback({required this.scheme});
+
+  final ColorScheme scheme;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: scheme.surfaceContainerHigh,
+      child: Icon(
+        PhosphorIconsRegular.bookOpen,
+        size: 20,
+        color: scheme.onSurfaceVariant,
       ),
     );
   }

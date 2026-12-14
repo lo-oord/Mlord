@@ -510,7 +510,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsWifiOnly => 'تحميل الصور عبر Wi-Fi فقط';
 
   @override
-  String get settingsWifiOnlyDescription => 'سيُطبَّق مع الميزات القادمة';
+  String get settingsWifiOnlyDescription => 'لن يبدأ التنزيل على بيانات الجوال';
 
   @override
   String get settingsDownloads => 'إدارة التحميلات';
@@ -647,7 +647,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get downloadsCancel => 'إلغاء';
 
   @override
-  String downloadsChapter(int number) {
+  String downloadsChapter(String number) {
     return 'الفصل $number';
   }
 
@@ -842,4 +842,224 @@ class AppLocalizationsAr extends AppLocalizations {
   String readerProgressPercent(int percent) {
     return '$percent%';
   }
+
+  @override
+  String get downloadsStatusQueued => 'في الانتظار';
+
+  @override
+  String get downloadsStatusWaitingNetwork => 'في انتظار الشبكة';
+
+  @override
+  String get downloadsStatusPartial => 'مكتملة جزئيًا';
+
+  @override
+  String get downloadsStatusCanceled => 'ملغاة';
+
+  @override
+  String get downloadsRetry => 'إعادة المحاولة';
+
+  @override
+  String get downloadsOpenWork => 'فتح العمل';
+
+  @override
+  String get downloadsMoveToFront => 'تقديم في الطابور';
+
+  @override
+  String downloadsChaptersTotal(int count) {
+    return '$count فصول';
+  }
+
+  @override
+  String downloadsSpeed(String speed) {
+    return '$speed/ث';
+  }
+
+  @override
+  String downloadsTimeLeft(String time) {
+    return 'يتبقى $time';
+  }
+
+  @override
+  String downloadsDoneOf(int done, int total) {
+    return 'اكتمل $done من $total';
+  }
+
+  @override
+  String get downloadsNotifyRunning => 'جارٍ التنزيل';
+
+  @override
+  String get downloadsNotifyComplete => 'اكتمل التنزيل';
+
+  @override
+  String get downloadsNotifyFailed => 'تعذر إكمال التنزيل';
+
+  @override
+  String get downloadsNoNetwork => 'لا يوجد اتصال بالشبكة';
+
+  @override
+  String get downloadsWaitingWifi => 'ينتظر شبكة Wi-Fi';
+
+  @override
+  String downloadsSkipped(int count) {
+    return 'استُبعدت $count فصول منزّلة أو قيد التنزيل';
+  }
+
+  @override
+  String downloadsAdded(int count) {
+    return 'أُضيفت $count فصول للتنزيل';
+  }
+
+  @override
+  String get downloadsBusy => 'جارٍ تجهيز التنزيل';
+
+  @override
+  String get downloadsNoSpace => 'لا توجد مساحة كافية';
+
+  @override
+  String get downloadsFailedSome => 'تعذر تنزيل بعض الفصول';
+
+  @override
+  String get downloadsDownload => 'تحميل';
+
+  @override
+  String get downloadsDownloaded => 'منزّل';
+
+  @override
+  String get downloadsDeleteChapterTitle => 'حذف الفصل المنزّل؟';
+
+  @override
+  String get downloadsDeleteChapterMessage => 'سيُحذف هذا الفصل من الجهاز.';
+
+  @override
+  String get downloadsDeleteMangaTitle => 'حذف كل فصول هذا العمل؟';
+
+  @override
+  String get downloadsDeleteMangaMessage =>
+      'ستُحذف كل الفصول المنزّلة لهذا العمل.';
+
+  @override
+  String get downloadsDeleted => 'تم حذف التنزيل';
+
+  @override
+  String get downloadsDeleteAllDownloads => 'حذف كل التنزيلات';
+
+  @override
+  String get downloadsDeleteAllTitle => 'حذف كل التنزيلات؟';
+
+  @override
+  String get downloadsDeleteAllMessage =>
+      'ستُحذف كل الفصول المنزّلة من الجهاز.';
+
+  @override
+  String get downloadsTotalSize => 'الحجم الكلي';
+
+  @override
+  String get downloadsConcurrent => 'التنزيلات المتزامنة';
+
+  @override
+  String get downloadsNotifications => 'إشعارات التنزيل';
+
+  @override
+  String get downloadsPermissions => 'الصلاحيات';
+
+  @override
+  String get downloadsPermissionsTitle => 'تنزيل في الخلفية';
+
+  @override
+  String get downloadsPermissionsSubtitle =>
+      'اسمح بالإشعارات والعمل في الخلفية ليكمل التنزيل.';
+
+  @override
+  String get downloadsPermissionNotifications => 'الإشعارات';
+
+  @override
+  String get downloadsPermissionNotificationsBody =>
+      'لعرض تقدم التنزيل في شريط الإشعارات.';
+
+  @override
+  String get downloadsPermissionBattery => 'تعطيل تحسين البطارية';
+
+  @override
+  String get downloadsPermissionBatteryBody =>
+      'لمنع النظام من إيقاف التنزيل عند إغلاق التطبيق.';
+
+  @override
+  String get downloadsPermissionBackground => 'التشغيل التلقائي';
+
+  @override
+  String get downloadsPermissionBackgroundBody =>
+      'فعّل التشغيل التلقائي من إعدادات الشركة المصنّعة إن أمكن.';
+
+  @override
+  String get downloadsPermissionGranted => 'ممنوحة';
+
+  @override
+  String get downloadsPermissionDenied => 'غير ممنوحة';
+
+  @override
+  String get downloadsPermissionAllow => 'السماح';
+
+  @override
+  String get downloadsPermissionLater => 'لاحقًا';
+
+  @override
+  String get downloadsPermissionNote =>
+      'تُخزَّن الصور في مساحة التطبيق الخاصة.';
+
+  @override
+  String get downloadsStorageTitle => 'التخزين';
+
+  @override
+  String get downloadsDeleteAll => 'حذف الكل';
+
+  @override
+  String get downloadsChapterNotDownloaded => 'الفصل غير منزّل';
+
+  @override
+  String get downloadsLibraryTab => 'المنزّلة';
+
+  @override
+  String get downloadsLibraryEmptyTitle => 'لا توجد أعمال منزّلة';
+
+  @override
+  String get downloadsLibraryEmptyDescription =>
+      'نزّل فصولًا من صفحة العمل لتظهر هنا.';
+
+  @override
+  String downloadsBadge(String chapters, String size) {
+    return '$chapters فصل • $size';
+  }
+
+  @override
+  String downloadsProgressPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get downloadsReadyOffline => 'متاح دون إنترنت';
+
+  @override
+  String get settingsDownloadsStorage => 'حجم التنزيلات';
+
+  @override
+  String get downloadsDownloadAll => 'تنزيل الفصول';
+
+  @override
+  String get downloadsDeleteSelected => 'حذف المنزّل';
+
+  @override
+  String get downloadsSelectAll => 'تحديد الكل';
+
+  @override
+  String downloadsChaptersRange(String first, String last) {
+    return 'الفصول $first–$last';
+  }
+
+  @override
+  String downloadsOfTotal(String done, String total) {
+    return '$done من $total';
+  }
+
+  @override
+  String get more => 'المزيد';
 }

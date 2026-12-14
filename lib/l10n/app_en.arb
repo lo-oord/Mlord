@@ -228,7 +228,7 @@
   "settingsClear": "Clear",
   "settingsCacheCleared": "Cache cleared",
   "settingsWifiOnly": "Download images on Wi-Fi only",
-  "settingsWifiOnlyDescription": "Applied with future features",
+  "settingsWifiOnlyDescription": "Downloads wait for Wi-Fi instead of using mobile data",
   "settingsDownloads": "Manage downloads",
   "settingsNotificationsEnable": "Enable notifications",
   "settingsNotificationsChapters": "New chapters in my library",
@@ -358,5 +358,151 @@
   "readerOpenChapters": "Chapter list",
   "readerToggleMode": "Switch reading mode",
   "readerPageProgress": "{page} / {total}",
-  "readerProgressPercent": "{percent}%"
+  "readerProgressPercent": "{percent}%",
+  "downloadsStatusQueued": "Queued",
+  "downloadsStatusWaitingNetwork": "Waiting for network",
+  "downloadsStatusPartial": "Partly complete",
+  "downloadsStatusCanceled": "Canceled",
+  "downloadsRetry": "Retry",
+  "downloadsOpenWork": "Open work",
+  "downloadsMoveToFront": "Move to front",
+  "downloadsChaptersTotal": "{count} chapters",
+  "downloadsSpeed": "{speed}/s",
+  "downloadsTimeLeft": "{time} left",
+  "downloadsDoneOf": "{done} of {total} done",
+  "downloadsNotifyRunning": "Downloading",
+  "downloadsNotifyComplete": "Download complete",
+  "downloadsNotifyFailed": "Download did not finish",
+  "downloadsNoNetwork": "No network connection",
+  "downloadsWaitingWifi": "Waiting for Wi-Fi",
+  "downloadsSkipped": "{count} chapters were skipped: already saved or queued",
+  "downloadsAdded": "{count} chapters added to the queue",
+  "downloadsBusy": "Preparing the download",
+  "downloadsNoSpace": "Not enough space",
+  "downloadsFailedSome": "Some chapters could not be queued",
+  "downloadsDownload": "Download",
+  "downloadsDownloaded": "Downloaded",
+  "downloadsDeleteChapterTitle": "Delete this chapter?",
+  "downloadsDeleteChapterMessage": "This chapter will be removed from this device.",
+  "downloadsDeleteMangaTitle": "Delete every chapter of this work?",
+  "downloadsDeleteMangaMessage": "All saved chapters of this work will be removed.",
+  "downloadsDeleted": "Download deleted",
+  "downloadsDeleteAllDownloads": "Delete all downloads",
+  "downloadsDeleteAllTitle": "Delete all downloads?",
+  "downloadsDeleteAllMessage": "Every saved chapter will be removed from this device.",
+  "downloadsTotalSize": "Total size",
+  "downloadsConcurrent": "Parallel downloads",
+  "downloadsNotifications": "Download notifications",
+  "downloadsPermissions": "Permissions",
+  "downloadsPermissionsTitle": "Background downloads",
+  "downloadsPermissionsSubtitle": "Allow notifications and background work so downloads finish.",
+  "downloadsPermissionNotifications": "Notifications",
+  "downloadsPermissionNotificationsBody": "To show download progress in the notification bar.",
+  "downloadsPermissionBattery": "Turn off battery optimization",
+  "downloadsPermissionBatteryBody": "So the system does not stop downloads when the app closes.",
+  "downloadsPermissionBackground": "Auto start",
+  "downloadsPermissionBackgroundBody": "Turn on auto start in your phone maker settings when possible.",
+  "downloadsPermissionGranted": "Allowed",
+  "downloadsPermissionDenied": "Not allowed",
+  "downloadsPermissionAllow": "Allow",
+  "downloadsPermissionLater": "Later",
+  "downloadsPermissionNote": "Images are saved in the private app space.",
+  "downloadsStorageTitle": "Storage",
+  "downloadsDeleteAll": "Delete all",
+  "downloadsChapterNotDownloaded": "Chapter is not downloaded",
+  "downloadsLibraryTab": "Saved",
+  "downloadsLibraryEmptyTitle": "No saved works",
+  "downloadsLibraryEmptyDescription": "Download chapters from a work page to see them here.",
+  "downloadsBadge": "{chapters} chapters • {size}",
+  "downloadsProgressPercent": "{percent}%",
+  "downloadsReadyOffline": "Ready offline",
+  "settingsDownloadsStorage": "Downloads size",
+  "downloadsDownloadAll": "Download chapters",
+  "downloadsDeleteSelected": "Delete saved",
+  "downloadsSelectAll": "Select all",
+  "@downloadsChaptersTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@downloadsSpeed": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "@downloadsTimeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@downloadsDoneOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@downloadsSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@downloadsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@downloadsBadge": {
+    "placeholders": {
+      "chapters": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "@downloadsProgressPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadsChaptersRange": "Chapters {first}–{last}",
+  "@downloadsChaptersRange": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsOfTotal": "{done} of {total}",
+  "@downloadsOfTotal": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "more": "More"
 }

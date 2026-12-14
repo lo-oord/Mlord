@@ -40,6 +40,12 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setWifiOnlyImages(bool enabled) =>
       _save(state.copyWith(wifiOnlyImages: enabled));
 
+  void setDownloadConcurrentChapters(int value) =>
+      _save(state.copyWith(downloadConcurrentChapters: value.clamp(1, 2)));
+
+  void setDownloadNotifications(bool enabled) =>
+      _save(state.copyWith(downloadNotifications: enabled));
+
   void setReaderMode(ReaderMode mode) =>
       _save(state.copyWith(readerMode: mode));
 

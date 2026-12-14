@@ -228,7 +228,7 @@
   "settingsClear": "مسح",
   "settingsCacheCleared": "تم مسح الذاكرة المؤقتة",
   "settingsWifiOnly": "تحميل الصور عبر Wi-Fi فقط",
-  "settingsWifiOnlyDescription": "سيُطبَّق مع الميزات القادمة",
+  "settingsWifiOnlyDescription": "لن يبدأ التنزيل على بيانات الجوال",
   "settingsDownloads": "إدارة التحميلات",
   "settingsNotificationsEnable": "تفعيل الإشعارات",
   "settingsNotificationsChapters": "فصول جديدة لأعمال مكتبتي",
@@ -298,7 +298,7 @@
   "@downloadsChapter": {
     "placeholders": {
       "number": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -406,5 +406,151 @@
         "type": "int"
       }
     }
-  }
+  },
+  "downloadsStatusQueued": "في الانتظار",
+  "downloadsStatusWaitingNetwork": "في انتظار الشبكة",
+  "downloadsStatusPartial": "مكتملة جزئيًا",
+  "downloadsStatusCanceled": "ملغاة",
+  "downloadsRetry": "إعادة المحاولة",
+  "downloadsOpenWork": "فتح العمل",
+  "downloadsMoveToFront": "تقديم في الطابور",
+  "downloadsChaptersTotal": "{count} فصول",
+  "downloadsSpeed": "{speed}/ث",
+  "downloadsTimeLeft": "يتبقى {time}",
+  "downloadsDoneOf": "اكتمل {done} من {total}",
+  "downloadsNotifyRunning": "جارٍ التنزيل",
+  "downloadsNotifyComplete": "اكتمل التنزيل",
+  "downloadsNotifyFailed": "تعذر إكمال التنزيل",
+  "downloadsNoNetwork": "لا يوجد اتصال بالشبكة",
+  "downloadsWaitingWifi": "ينتظر شبكة Wi-Fi",
+  "downloadsSkipped": "استُبعدت {count} فصول منزّلة أو قيد التنزيل",
+  "downloadsAdded": "أُضيفت {count} فصول للتنزيل",
+  "downloadsBusy": "جارٍ تجهيز التنزيل",
+  "downloadsNoSpace": "لا توجد مساحة كافية",
+  "downloadsFailedSome": "تعذر تنزيل بعض الفصول",
+  "downloadsDownload": "تحميل",
+  "downloadsDownloaded": "منزّل",
+  "downloadsDeleteChapterTitle": "حذف الفصل المنزّل؟",
+  "downloadsDeleteChapterMessage": "سيُحذف هذا الفصل من الجهاز.",
+  "downloadsDeleteMangaTitle": "حذف كل فصول هذا العمل؟",
+  "downloadsDeleteMangaMessage": "ستُحذف كل الفصول المنزّلة لهذا العمل.",
+  "downloadsDeleted": "تم حذف التنزيل",
+  "downloadsDeleteAllDownloads": "حذف كل التنزيلات",
+  "downloadsDeleteAllTitle": "حذف كل التنزيلات؟",
+  "downloadsDeleteAllMessage": "ستُحذف كل الفصول المنزّلة من الجهاز.",
+  "downloadsTotalSize": "الحجم الكلي",
+  "downloadsConcurrent": "التنزيلات المتزامنة",
+  "downloadsNotifications": "إشعارات التنزيل",
+  "downloadsPermissions": "الصلاحيات",
+  "downloadsPermissionsTitle": "تنزيل في الخلفية",
+  "downloadsPermissionsSubtitle": "اسمح بالإشعارات والعمل في الخلفية ليكمل التنزيل.",
+  "downloadsPermissionNotifications": "الإشعارات",
+  "downloadsPermissionNotificationsBody": "لعرض تقدم التنزيل في شريط الإشعارات.",
+  "downloadsPermissionBattery": "تعطيل تحسين البطارية",
+  "downloadsPermissionBatteryBody": "لمنع النظام من إيقاف التنزيل عند إغلاق التطبيق.",
+  "downloadsPermissionBackground": "التشغيل التلقائي",
+  "downloadsPermissionBackgroundBody": "فعّل التشغيل التلقائي من إعدادات الشركة المصنّعة إن أمكن.",
+  "downloadsPermissionGranted": "ممنوحة",
+  "downloadsPermissionDenied": "غير ممنوحة",
+  "downloadsPermissionAllow": "السماح",
+  "downloadsPermissionLater": "لاحقًا",
+  "downloadsPermissionNote": "تُخزَّن الصور في مساحة التطبيق الخاصة.",
+  "downloadsStorageTitle": "التخزين",
+  "downloadsDeleteAll": "حذف الكل",
+  "downloadsChapterNotDownloaded": "الفصل غير منزّل",
+  "downloadsLibraryTab": "المنزّلة",
+  "downloadsLibraryEmptyTitle": "لا توجد أعمال منزّلة",
+  "downloadsLibraryEmptyDescription": "نزّل فصولًا من صفحة العمل لتظهر هنا.",
+  "downloadsBadge": "{chapters} فصل • {size}",
+  "downloadsProgressPercent": "{percent}%",
+  "downloadsReadyOffline": "متاح دون إنترنت",
+  "settingsDownloadsStorage": "حجم التنزيلات",
+  "downloadsDownloadAll": "تنزيل الفصول",
+  "downloadsDeleteSelected": "حذف المنزّل",
+  "downloadsSelectAll": "تحديد الكل",
+  "@downloadsChaptersTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@downloadsSpeed": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "@downloadsTimeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@downloadsDoneOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@downloadsSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@downloadsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@downloadsBadge": {
+    "placeholders": {
+      "chapters": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "@downloadsProgressPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadsChaptersRange": "الفصول {first}–{last}",
+  "@downloadsChaptersRange": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsOfTotal": "{done} من {total}",
+  "@downloadsOfTotal": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "more": "المزيد"
 }

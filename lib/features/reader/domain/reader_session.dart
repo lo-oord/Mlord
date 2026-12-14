@@ -7,6 +7,7 @@ class ReaderChapter {
     this.pages,
     this.loading = false,
     this.failed = false,
+    this.notDownloaded = false,
   });
 
   final double number;
@@ -14,18 +15,23 @@ class ReaderChapter {
   final bool loading;
   final bool failed;
 
+  /// True when the chapter is missing on disk and there is no network.
+  final bool notDownloaded;
+
   bool get isLoaded => pages != null;
 
   ReaderChapter copyWith({
     List<ReaderPage>? pages,
     bool? loading,
     bool? failed,
+    bool? notDownloaded,
   }) {
     return ReaderChapter(
       number: number,
       pages: pages ?? this.pages,
       loading: loading ?? this.loading,
       failed: failed ?? this.failed,
+      notDownloaded: notDownloaded ?? this.notDownloaded,
     );
   }
 }

@@ -4,16 +4,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/storage/preferences_provider.dart';
+import 'features/downloads/application/downloads_providers.dart';
+import 'features/downloads/data/download_store.dart';
 import 'features/settings/data/shared_prefs_user_stats_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final SharedPreferences prefs = await SharedPreferences.getInstance();
   await SharedPrefsUserStatsRepository(prefs).recordOpen(DateTime.now());
+  final DownloadStore downloadStore = DownloadStore();
+  await downloadStore.open();
   runApp(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
+        downloadStoreProvider.overrideWithValue(downloadStore),
       ],
       child: const MlordApp(),
     ),

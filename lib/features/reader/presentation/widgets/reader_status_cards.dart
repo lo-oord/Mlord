@@ -12,11 +12,13 @@ class ReaderChapterError extends StatelessWidget {
   const ReaderChapterError({
     required this.palette,
     required this.onRetry,
+    this.notDownloaded = false,
     super.key,
   });
 
   final ReaderPalette palette;
   final VoidCallback onRetry;
+  final bool notDownloaded;
 
   @override
   Widget build(BuildContext context) {
@@ -33,32 +35,45 @@ class ReaderChapterError extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Icon(
-            PhosphorIconsRegular.warningCircle,
+            notDownloaded
+                ? PhosphorIconsRegular.cloudSlash
+                : PhosphorIconsRegular.warningCircle,
             size: 22,
             color: palette.subtle,
           ),
           const SizedBox(height: AppSizes.sm),
           Text(
-            context.l10n.readerChapterError,
+            notDownloaded
+                ? context.l10n.downloadsChapterNotDownloaded
+                : context.l10n.readerChapterError,
             style: AppTextStyles.label.copyWith(color: palette.subtle),
           ),
           const SizedBox(height: AppSizes.xs),
-          TextButton(
-            onPressed: onRetry,
-            style: TextButton.styleFrom(
-              foregroundColor: palette.foreground,
-              minimumSize: const Size(0, 32),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: Text(
-              context.l10n.retry,
+          if (notDownloaded)
+            Text(
+              context.l10n.downloadsNoNetwork,
               style: AppTextStyles.label.copyWith(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: palette.foreground,
+                fontSize: 11.5,
+                color: palette.subtle.withValues(alpha: 0.7),
+              ),
+            )
+          else
+            TextButton(
+              onPressed: onRetry,
+              style: TextButton.styleFrom(
+                foregroundColor: palette.foreground,
+                minimumSize: const Size(0, 32),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(
+                context.l10n.retry,
+                style: AppTextStyles.label.copyWith(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: palette.foreground,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

@@ -15,7 +15,7 @@ class DownloadStorageCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final AppLocalizations l10n = context.l10n;
-    final int used = ref.watch(downloadsUsedBytesProvider).value ?? 0;
+    final int used = ref.watch(downloadsTotalBytesProvider);
     final int free = ref.watch(freeDiskBytesProvider).value ?? 0;
     final double ratio = used + free == 0 ? 0 : used / (used + free);
 

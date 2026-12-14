@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../library/application/reading_providers.dart';
+import '../../downloads/data/offline_reader_repository.dart';
+import '../../downloads/application/downloads_providers.dart';
 import '../../sources/application/sources_providers.dart';
 import '../../sources/data/empty_source.dart';
 import '../domain/reader_repository.dart';
@@ -8,10 +10,13 @@ import '../domain/reader_session.dart';
 
 final Provider<ReaderRepository> readerRepositoryProvider =
     Provider<ReaderRepository>((Ref ref) {
-      if (ref.watch(activeSourceProvider) == null) {
-        return const EmptyReaderRepository();
-      }
-      return ref.watch(teamXRepositoryProvider);
+      final ReaderRepository source = ref.watch(activeSourceProvider) == null
+          ? const EmptyReaderRepository()
+          : ref.watch(teamXRepositoryProvider);
+      return OfflineReaderRepository(
+        store: ref.watch(downloadStoreProvider),
+        source: source,
+      );
     });
 
 class ReaderArgs {
@@ -131,6 +136,8 @@ class ReaderController extends Notifier<ReaderState> {
           .read(readerRepositoryProvider)
           .getPages(args.mangaId, number);
       _upsert(ReaderChapter(number: number, pages: pages));
+    } on ChapterUnavailable {
+      _upsert(ReaderChapter(number: number, failed: true, notDownloaded: true));
     } catch (_) {
       _upsert(ReaderChapter(number: number, failed: true));
     } finally {

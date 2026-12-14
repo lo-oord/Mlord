@@ -10,10 +10,12 @@ import '../../../core/domain/manga.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_popup_menu.dart';
+import '../../downloads/application/downloads_providers.dart';
 import '../application/library_providers.dart';
 import '../domain/library_section.dart';
 import 'library_sort.dart';
 import 'widgets/library_section_view.dart';
+import 'widgets/downloaded_library_view.dart';
 import 'widgets/library_tabs.dart';
 
 class LibraryPage extends ConsumerStatefulWidget {
@@ -80,6 +82,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     final Map<LibrarySection, List<Manga>> sections = ref.watch(
       librarySectionsProvider,
     );
+    final int savedCount = ref.watch(downloadedMangasProvider).length;
     final Map<LibrarySection, int> counts = <LibrarySection, int>{
       for (final LibrarySection section in LibrarySection.values)
         section: sections[section]?.length ?? 0,
@@ -151,6 +154,9 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
               selectedIndex: _index,
               counts: counts,
               onSelected: _selectTab,
+              savedCount: savedCount,
+              savedSelected: _index == LibrarySection.values.length,
+              onSavedSelected: () => _selectTab(LibrarySection.values.length),
             ),
             Expanded(
               child: PageView(
@@ -163,6 +169,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                       query: _searchController.text,
                       sort: _sort,
                     ),
+                  DownloadedLibraryView(query: _searchController.text),
                 ],
               ),
             ),

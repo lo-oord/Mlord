@@ -496,7 +496,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsWifiOnly => 'Download images on Wi-Fi only';
 
   @override
-  String get settingsWifiOnlyDescription => 'Applied with future features';
+  String get settingsWifiOnlyDescription =>
+      'Downloads wait for Wi-Fi instead of using mobile data';
 
   @override
   String get settingsDownloads => 'Manage downloads';
@@ -634,7 +635,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downloadsCancel => 'Cancel';
 
   @override
-  String downloadsChapter(int number) {
+  String downloadsChapter(String number) {
     return 'Chapter $number';
   }
 
@@ -822,4 +823,225 @@ class AppLocalizationsEn extends AppLocalizations {
   String readerProgressPercent(int percent) {
     return '$percent%';
   }
+
+  @override
+  String get downloadsStatusQueued => 'Queued';
+
+  @override
+  String get downloadsStatusWaitingNetwork => 'Waiting for network';
+
+  @override
+  String get downloadsStatusPartial => 'Partly complete';
+
+  @override
+  String get downloadsStatusCanceled => 'Canceled';
+
+  @override
+  String get downloadsRetry => 'Retry';
+
+  @override
+  String get downloadsOpenWork => 'Open work';
+
+  @override
+  String get downloadsMoveToFront => 'Move to front';
+
+  @override
+  String downloadsChaptersTotal(int count) {
+    return '$count chapters';
+  }
+
+  @override
+  String downloadsSpeed(String speed) {
+    return '$speed/s';
+  }
+
+  @override
+  String downloadsTimeLeft(String time) {
+    return '$time left';
+  }
+
+  @override
+  String downloadsDoneOf(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get downloadsNotifyRunning => 'Downloading';
+
+  @override
+  String get downloadsNotifyComplete => 'Download complete';
+
+  @override
+  String get downloadsNotifyFailed => 'Download did not finish';
+
+  @override
+  String get downloadsNoNetwork => 'No network connection';
+
+  @override
+  String get downloadsWaitingWifi => 'Waiting for Wi-Fi';
+
+  @override
+  String downloadsSkipped(int count) {
+    return '$count chapters were skipped: already saved or queued';
+  }
+
+  @override
+  String downloadsAdded(int count) {
+    return '$count chapters added to the queue';
+  }
+
+  @override
+  String get downloadsBusy => 'Preparing the download';
+
+  @override
+  String get downloadsNoSpace => 'Not enough space';
+
+  @override
+  String get downloadsFailedSome => 'Some chapters could not be queued';
+
+  @override
+  String get downloadsDownload => 'Download';
+
+  @override
+  String get downloadsDownloaded => 'Downloaded';
+
+  @override
+  String get downloadsDeleteChapterTitle => 'Delete this chapter?';
+
+  @override
+  String get downloadsDeleteChapterMessage =>
+      'This chapter will be removed from this device.';
+
+  @override
+  String get downloadsDeleteMangaTitle => 'Delete every chapter of this work?';
+
+  @override
+  String get downloadsDeleteMangaMessage =>
+      'All saved chapters of this work will be removed.';
+
+  @override
+  String get downloadsDeleted => 'Download deleted';
+
+  @override
+  String get downloadsDeleteAllDownloads => 'Delete all downloads';
+
+  @override
+  String get downloadsDeleteAllTitle => 'Delete all downloads?';
+
+  @override
+  String get downloadsDeleteAllMessage =>
+      'Every saved chapter will be removed from this device.';
+
+  @override
+  String get downloadsTotalSize => 'Total size';
+
+  @override
+  String get downloadsConcurrent => 'Parallel downloads';
+
+  @override
+  String get downloadsNotifications => 'Download notifications';
+
+  @override
+  String get downloadsPermissions => 'Permissions';
+
+  @override
+  String get downloadsPermissionsTitle => 'Background downloads';
+
+  @override
+  String get downloadsPermissionsSubtitle =>
+      'Allow notifications and background work so downloads finish.';
+
+  @override
+  String get downloadsPermissionNotifications => 'Notifications';
+
+  @override
+  String get downloadsPermissionNotificationsBody =>
+      'To show download progress in the notification bar.';
+
+  @override
+  String get downloadsPermissionBattery => 'Turn off battery optimization';
+
+  @override
+  String get downloadsPermissionBatteryBody =>
+      'So the system does not stop downloads when the app closes.';
+
+  @override
+  String get downloadsPermissionBackground => 'Auto start';
+
+  @override
+  String get downloadsPermissionBackgroundBody =>
+      'Turn on auto start in your phone maker settings when possible.';
+
+  @override
+  String get downloadsPermissionGranted => 'Allowed';
+
+  @override
+  String get downloadsPermissionDenied => 'Not allowed';
+
+  @override
+  String get downloadsPermissionAllow => 'Allow';
+
+  @override
+  String get downloadsPermissionLater => 'Later';
+
+  @override
+  String get downloadsPermissionNote =>
+      'Images are saved in the private app space.';
+
+  @override
+  String get downloadsStorageTitle => 'Storage';
+
+  @override
+  String get downloadsDeleteAll => 'Delete all';
+
+  @override
+  String get downloadsChapterNotDownloaded => 'Chapter is not downloaded';
+
+  @override
+  String get downloadsLibraryTab => 'Saved';
+
+  @override
+  String get downloadsLibraryEmptyTitle => 'No saved works';
+
+  @override
+  String get downloadsLibraryEmptyDescription =>
+      'Download chapters from a work page to see them here.';
+
+  @override
+  String downloadsBadge(String chapters, String size) {
+    return '$chapters chapters • $size';
+  }
+
+  @override
+  String downloadsProgressPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get downloadsReadyOffline => 'Ready offline';
+
+  @override
+  String get settingsDownloadsStorage => 'Downloads size';
+
+  @override
+  String get downloadsDownloadAll => 'Download chapters';
+
+  @override
+  String get downloadsDeleteSelected => 'Delete saved';
+
+  @override
+  String get downloadsSelectAll => 'Select all';
+
+  @override
+  String downloadsChaptersRange(String first, String last) {
+    return 'Chapters $first–$last';
+  }
+
+  @override
+  String downloadsOfTotal(String done, String total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get more => 'More';
 }

@@ -14,6 +14,7 @@ class ChapterSelectionBar extends StatefulWidget {
     required this.onToggleRead,
     required this.onMarkReadUpTo,
     required this.onDownload,
+    this.onDelete,
     super.key,
   });
 
@@ -25,6 +26,9 @@ class ChapterSelectionBar extends StatefulWidget {
   final VoidCallback onToggleRead;
   final VoidCallback onMarkReadUpTo;
   final VoidCallback onDownload;
+
+  /// Extra action of the saved mode, hidden when null.
+  final VoidCallback? onDelete;
 
   @override
   State<ChapterSelectionBar> createState() => _ChapterSelectionBarState();
@@ -120,11 +124,18 @@ class _ChapterSelectionBarState extends State<ChapterSelectionBar>
                     label: context.l10n.detailsMarkUpTo,
                     onTap: widget.onMarkReadUpTo,
                   ),
-                  _BarAction(
-                    icon: PhosphorIconsRegular.downloadSimple,
-                    label: context.l10n.detailsDownloadShort,
-                    onTap: widget.onDownload,
-                  ),
+                  if (widget.onDelete != null)
+                    _BarAction(
+                      icon: PhosphorIconsRegular.trashSimple,
+                      label: context.l10n.downloadsDeleteSelected,
+                      onTap: widget.onDelete!,
+                    )
+                  else
+                    _BarAction(
+                      icon: PhosphorIconsRegular.downloadSimple,
+                      label: context.l10n.detailsDownloadShort,
+                      onTap: widget.onDownload,
+                    ),
                 ],
               ),
             ),

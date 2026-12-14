@@ -144,6 +144,7 @@ class ReaderPagesView extends StatelessWidget {
       return SliverToBoxAdapter(
         child: ReaderChapterError(
           palette: palette,
+          notDownloaded: chapter.notDownloaded,
           onRetry: () => onRetry(chapter.number),
         ),
       );

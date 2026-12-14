@@ -74,7 +74,11 @@ class MangaDetailsSkeleton extends StatelessWidget {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.only(top: AppSizes.xxl),
-              child: DetailsActions(details: details, onRead: _ignore),
+              child: DetailsActions(
+                details: details,
+                onRead: _ignore,
+                onDownload: _ignore,
+              ),
             ),
           ),
           SliverToBoxAdapter(

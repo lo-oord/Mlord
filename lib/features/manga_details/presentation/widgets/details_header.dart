@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -45,6 +46,16 @@ class DetailsHeader extends StatelessWidget {
             ),
             child: skeleton
                 ? ColoredBox(color: scheme.surfaceContainerHigh)
+                : details.backgroundUrl.startsWith('/')
+                ? Image.file(
+                    File(details.backgroundUrl),
+                    fit: BoxFit.cover,
+                    errorBuilder: (
+                      BuildContext context,
+                      Object error,
+                      StackTrace? stack,
+                    ) => ColoredBox(color: scheme.surfaceContainerHigh),
+                  )
                 : CachedNetworkImage(
                     imageUrl: details.backgroundUrl,
                     fit: BoxFit.cover,

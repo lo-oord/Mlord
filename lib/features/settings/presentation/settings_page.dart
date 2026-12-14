@@ -1,5 +1,4 @@
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -7,7 +6,6 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../reader/presentation/widgets/reader_settings_tiles.dart';
 import '../application/cache_providers.dart';
@@ -15,6 +13,7 @@ import '../application/settings_providers.dart';
 import '../domain/app_settings.dart';
 import 'widgets/cache_tile.dart';
 import 'widgets/coming_soon_tile.dart';
+import 'widgets/download_settings_tiles.dart';
 import 'widgets/font_size_tile.dart';
 import 'widgets/language_tile.dart';
 import 'widgets/profile_header.dart';
@@ -81,11 +80,11 @@ class SettingsPage extends ConsumerWidget {
                               l10n.settingsThemeLight,
                               l10n.settingsThemeSystem,
                             ],
-                            selectedIndex:
-                                AppThemeChoice.values.indexOf(settings.theme),
-                            onChanged: (int index) => notifier.setTheme(
-                              AppThemeChoice.values[index],
+                            selectedIndex: AppThemeChoice.values.indexOf(
+                              settings.theme,
                             ),
+                            onChanged: (int index) =>
+                                notifier.setTheme(AppThemeChoice.values[index]),
                           ),
                         ),
                         SettingsSwitchTile(
@@ -108,10 +107,7 @@ class SettingsPage extends ConsumerWidget {
                   _reveal(
                     SettingsSection(
                       title: l10n.settingsSectionReader,
-                      children: readerSettingsTiles(
-                        context: context,
-                        ref: ref,
-                      ),
+                      children: readerSettingsTiles(context: context, ref: ref),
                     ),
                     1,
                   ),
@@ -127,18 +123,7 @@ class SettingsPage extends ConsumerWidget {
                       title: l10n.settingsSectionStorage,
                       children: <Widget>[
                         const CacheTile(),
-                        SettingsSwitchTile(
-                          icon: PhosphorIconsRegular.wifiHigh,
-                          title: l10n.settingsWifiOnly,
-                          subtitle: l10n.settingsWifiOnlyDescription,
-                          value: settings.wifiOnlyImages,
-                          onChanged: notifier.setWifiOnlyImages,
-                        ),
-                        SettingsTile(
-                          icon: PhosphorIconsRegular.downloadSimple,
-                          title: l10n.settingsDownloads,
-                          onTap: () => context.push(AppRoutes.downloads),
-                        ),
+                        ...downloadSettingsTiles(context: context, ref: ref),
                       ],
                     ),
                     3,
@@ -184,12 +169,7 @@ class SettingsPage extends ConsumerWidget {
                   const SizedBox(height: AppSizes.xxl),
 
                   // 6. About.
-                  _reveal(
-                    _AboutSection(
-                      version: _versionLabel(ref),
-                    ),
-                    5,
-                  ),
+                  _reveal(_AboutSection(version: _versionLabel(ref)), 5),
                 ]),
               ),
             ),

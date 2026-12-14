@@ -1,15 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/app_popup_menu.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/sub_page_header.dart';
 import '../application/downloads_providers.dart';
-import '../domain/download_task.dart';
+import '../domain/download_models.dart';
+import 'widgets/download_completed_card.dart';
 import 'widgets/download_storage_card.dart';
 import 'widgets/download_task_card.dart';
 
@@ -59,78 +63,156 @@ class _DownloadsPageState extends ConsumerState<DownloadsPage> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    ref.read(downloadsProvider.notifier).clearCompleted();
-    AppToast.success(context, context.l10n.downloadsCleared);
+    await ref.read(downloadManagerProvider).deleteAllFinished();
+    if (!mounted) return;
+    AppToast.success(context, l10n.downloadsCleared);
   }
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final AppLocalizations l10n = context.l10n;
-    final List<DownloadTask> active = ref.watch(activeDownloadsProvider);
-    final List<DownloadTask> completed =
-        ref.watch(completedDownloadsProvider);
+    final List<DownloadJob> active = ref.watch(activeDownloadJobsProvider);
+    final List<DownloadedManga> completed = ref.watch(downloadedMangasProvider);
 
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: <Widget>[
-            SubPageHeader(
-              title: l10n.downloadsTitle,
-              actions: <Widget>[
-                if (completed.isNotEmpty)
-                  IconButton(
-                    onPressed: _confirmDeleteCompleted,
-                    tooltip: l10n.downloadsDeleteCompleted,
-                    icon: Icon(
-                      PhosphorIconsRegular.trashSimple,
-                      color: scheme.onSurface,
+    return PopScope(
+      onPopInvokedWithResult: (bool didPop, Object? result) =>
+          PopupOverlayController.instance.dismissNow(),
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: <Widget>[
+              SubPageHeader(
+                title: l10n.downloadsTitle,
+                actions: <Widget>[
+                  if (completed.isNotEmpty)
+                    IconButton(
+                      onPressed: _confirmDeleteCompleted,
+                      tooltip: l10n.downloadsDeleteCompleted,
+                      icon: Icon(
+                        PhosphorIconsRegular.trashSimple,
+                        color: scheme.onSurface,
+                      ),
                     ),
-                  ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSizes.pageHorizontalPadding,
-              ),
-              child: const DownloadStorageCard(),
-            ),
-            const SizedBox(height: AppSizes.lg),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSizes.pageHorizontalPadding,
-              ),
-              child: _DownloadsTabs(
-                index: _index,
-                labels: <String>[
-                  l10n.downloadsTabActive,
-                  l10n.downloadsTabCompleted,
-                ],
-                onSelected: _selectTab,
-              ),
-            ),
-            const SizedBox(height: AppSizes.md),
-            Expanded(
-              child: PageView(
-                controller: _controller,
-                onPageChanged: (int index) => setState(() => _index = index),
-                children: <Widget>[
-                  _TaskList(
-                    tasks: active,
-                    emptyTitle: l10n.downloadsEmptyActiveTitle,
-                    emptyDescription: l10n.downloadsEmptyActiveDescription,
-                  ),
-                  _TaskList(
-                    tasks: completed,
-                    emptyTitle: l10n.downloadsEmptyCompletedTitle,
-                    emptyDescription: l10n.downloadsEmptyCompletedDescription,
-                  ),
                 ],
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSizes.pageHorizontalPadding,
+                ),
+                child: const DownloadStorageCard(),
+              ),
+              const SizedBox(height: AppSizes.lg),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSizes.pageHorizontalPadding,
+                ),
+                child: _DownloadsTabs(
+                  index: _index,
+                  labels: <String>[
+                    l10n.downloadsTabActive,
+                    l10n.downloadsTabCompleted,
+                  ],
+                  onSelected: _selectTab,
+                ),
+              ),
+              const SizedBox(height: AppSizes.md),
+              Expanded(
+                child: PageView(
+                  controller: _controller,
+                  onPageChanged: (int index) => setState(() => _index = index),
+                  children: <Widget>[
+                    _ActiveList(jobs: active),
+                    _CompletedList(items: completed),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _ActiveList extends StatelessWidget {
+  const _ActiveList({required this.jobs});
+
+  final List<DownloadJob> jobs;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    if (jobs.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSizes.xxl),
+          child: AppStateView(
+            icon: PhosphorIconsRegular.downloadSimple,
+            title: l10n.downloadsEmptyActiveTitle,
+            description: l10n.downloadsEmptyActiveDescription,
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      physics: const ClampingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(
+        AppSizes.pageHorizontalPadding,
+        AppSizes.xs,
+        AppSizes.pageHorizontalPadding,
+        AppSizes.pageBottomInset,
+      ),
+      itemCount: jobs.length,
+      itemBuilder: (BuildContext context, int index) {
+        final DownloadJob job = jobs[index];
+        return DownloadTaskCard(key: ValueKey<String>(job.id), job: job);
+      },
+    );
+  }
+}
+
+class _CompletedList extends StatelessWidget {
+  const _CompletedList({required this.items});
+
+  final List<DownloadedManga> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    if (items.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSizes.xxl),
+          child: AppStateView(
+            icon: PhosphorIconsRegular.checkCircle,
+            title: l10n.downloadsEmptyCompletedTitle,
+            description: l10n.downloadsEmptyCompletedDescription,
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      physics: const ClampingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(
+        AppSizes.pageHorizontalPadding,
+        AppSizes.xs,
+        AppSizes.pageHorizontalPadding,
+        AppSizes.pageBottomInset,
+      ),
+      itemCount: items.length,
+      itemBuilder: (BuildContext context, int index) {
+        final DownloadedManga manga = items[index];
+        return DownloadCompletedCard(
+          key: ValueKey<String>(manga.mangaId),
+          manga: manga,
+          onTap: () => context.push(
+            '${AppRoutes.mangaDetail(manga.mangaId)}?downloaded=1',
+          ),
+        );
+      },
     );
   }
 }
@@ -159,105 +241,55 @@ class _DownloadsTabs extends StatelessWidget {
       child: SizedBox(
         height: 42,
         child: Stack(
-        children: <Widget>[
-          AnimatedAlign(
-            duration: const Duration(milliseconds: 240),
-            curve: Curves.easeOutCubic,
-            alignment:
-                index == 0 ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
-            child: FractionallySizedBox(
-              widthFactor: 1 / labels.length,
-              heightFactor: 1,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: scheme.surface,
-                  borderRadius: BorderRadius.circular(AppSizes.radiusPill),
-                  border: Border.all(color: scheme.outlineVariant),
+          children: <Widget>[
+            AnimatedAlign(
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutCubic,
+              alignment: index == 0
+                  ? AlignmentDirectional.centerStart
+                  : AlignmentDirectional.centerEnd,
+              child: FractionallySizedBox(
+                widthFactor: 1 / labels.length,
+                heightFactor: 1,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: scheme.surface,
+                    borderRadius: BorderRadius.circular(AppSizes.radiusPill),
+                    border: Border.all(color: scheme.outlineVariant),
+                  ),
                 ),
               ),
             ),
-          ),
-          Row(
-            children: <Widget>[
-              for (int i = 0; i < labels.length; i++)
-                Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => onSelected(i),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 9),
-                      child: Text(
-                        labels[i],
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.label.copyWith(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: i == index
-                              ? scheme.primary
-                              : scheme.onSurfaceVariant,
+            Row(
+              children: <Widget>[
+                for (int i = 0; i < labels.length; i++)
+                  Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => onSelected(i),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 9),
+                        child: Text(
+                          labels[i],
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.label.copyWith(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: i == index
+                                ? scheme.primary
+                                : scheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
         ),
       ),
-    );
-  }
-}
-
-class _TaskList extends ConsumerWidget {
-  const _TaskList({
-    required this.tasks,
-    required this.emptyTitle,
-    required this.emptyDescription,
-  });
-
-  final List<DownloadTask> tasks;
-  final String emptyTitle;
-  final String emptyDescription;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (tasks.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSizes.xxl),
-          child: AppStateView(
-            icon: PhosphorIconsRegular.downloadSimple,
-            title: emptyTitle,
-            description: emptyDescription,
-          ),
-        ),
-      );
-    }
-
-    final DownloadsNotifier notifier = ref.read(downloadsProvider.notifier);
-
-    return ListView.builder(
-      physics: const ClampingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(
-        AppSizes.pageHorizontalPadding,
-        AppSizes.xs,
-        AppSizes.pageHorizontalPadding,
-        AppSizes.xxl,
-      ),
-      itemCount: tasks.length,
-      itemBuilder: (BuildContext context, int index) {
-        final DownloadTask task = tasks[index];
-        return DownloadTaskCard(
-          key: ValueKey<String>(task.id),
-          task: task,
-          onPause: () => notifier.pause(task.id),
-          onResume: () => notifier.resume(task.id),
-          onCancel: () => notifier.cancel(task.id),
-        );
-      },
     );
   }
 }

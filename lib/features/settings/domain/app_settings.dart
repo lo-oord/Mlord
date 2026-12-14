@@ -38,6 +38,8 @@ class AppSettings {
     this.notifyNewChapters = true,
     this.notifyUpdates = true,
     this.wifiOnlyImages = false,
+    this.downloadConcurrentChapters = 1,
+    this.downloadNotifications = true,
     this.readerMode = ReaderMode.continuous,
     this.readerDirection = ReaderPageDirection.rtl,
     this.readerFit = ReaderImageFit.fitWidth,
@@ -60,6 +62,8 @@ class AppSettings {
   final bool notifyNewChapters;
   final bool notifyUpdates;
   final bool wifiOnlyImages;
+  final int downloadConcurrentChapters;
+  final bool downloadNotifications;
 
   final ReaderMode readerMode;
   final ReaderPageDirection readerDirection;
@@ -93,6 +97,8 @@ class AppSettings {
     bool? notifyNewChapters,
     bool? notifyUpdates,
     bool? wifiOnlyImages,
+    int? downloadConcurrentChapters,
+    bool? downloadNotifications,
     ReaderMode? readerMode,
     ReaderPageDirection? readerDirection,
     ReaderImageFit? readerFit,
@@ -113,6 +119,10 @@ class AppSettings {
       notifyNewChapters: notifyNewChapters ?? this.notifyNewChapters,
       notifyUpdates: notifyUpdates ?? this.notifyUpdates,
       wifiOnlyImages: wifiOnlyImages ?? this.wifiOnlyImages,
+      downloadConcurrentChapters:
+          downloadConcurrentChapters ?? this.downloadConcurrentChapters,
+      downloadNotifications:
+          downloadNotifications ?? this.downloadNotifications,
       readerMode: readerMode ?? this.readerMode,
       readerDirection: readerDirection ?? this.readerDirection,
       readerFit: readerFit ?? this.readerFit,

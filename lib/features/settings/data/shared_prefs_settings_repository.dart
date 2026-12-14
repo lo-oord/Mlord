@@ -28,6 +28,8 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
   static const String _readerAutoHideKey = 'settings.reader.autoHide';
   static const String _readerHideDelayKey = 'settings.reader.hideDelay';
   static const String _sourcesKey = 'settings.sources.enabled';
+  static const String _downloadParallelKey = 'settings.download.parallel';
+  static const String _downloadNotifyKey = 'settings.download.notifications';
 
   @override
   AppSettings read() {
@@ -51,6 +53,11 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
           _prefs.getBool(_newChaptersKey) ?? defaults.notifyNewChapters,
       notifyUpdates: _prefs.getBool(_updatesKey) ?? defaults.notifyUpdates,
       wifiOnlyImages: _prefs.getBool(_wifiKey) ?? defaults.wifiOnlyImages,
+      downloadConcurrentChapters:
+          _prefs.getInt(_downloadParallelKey) ??
+          defaults.downloadConcurrentChapters,
+      downloadNotifications:
+          _prefs.getBool(_downloadNotifyKey) ?? defaults.downloadNotifications,
       readerMode: _enumValue(
         ReaderMode.values,
         _prefs.getString(_readerModeKey),
@@ -108,6 +115,8 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
       _prefs.setBool(_readerDividerKey, settings.readerShowDivider),
       _prefs.setBool(_readerAutoHideKey, settings.readerAutoHide),
       _prefs.setString(_readerHideDelayKey, settings.readerHideDelay.name),
+      _prefs.setInt(_downloadParallelKey, settings.downloadConcurrentChapters),
+      _prefs.setBool(_downloadNotifyKey, settings.downloadNotifications),
       _prefs.setString(
         _sourcesKey,
         jsonEncode(settings.enabledSources.toList()),

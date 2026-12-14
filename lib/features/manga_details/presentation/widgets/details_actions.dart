@@ -19,11 +19,13 @@ class DetailsActions extends ConsumerWidget {
   const DetailsActions({
     required this.details,
     required this.onRead,
+    required this.onDownload,
     super.key,
   });
 
   final MangaDetails details;
   final VoidCallback onRead;
+  final VoidCallback onDownload;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -89,7 +91,7 @@ class DetailsActions extends ConsumerWidget {
             icon: PhosphorIconsRegular.downloadSimple,
             semanticLabel: context.l10n.detailsDownloadAll,
             size: 48,
-            onPressed: () => showComingSoonSnackBar(context),
+            onPressed: onDownload,
           ),
           const SizedBox(width: AppSizes.sm),
           CircleIconButton(

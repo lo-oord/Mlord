@@ -11,10 +11,16 @@ import '../../../core/constants/app_sizes.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/app_haptics.dart';
+import '../../../core/utils/size_format.dart';
 import '../../../core/utils/snackbars.dart';
 import '../../../core/widgets/app_skeleton.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../downloads/application/downloads_providers.dart';
+import '../../downloads/data/download_manager.dart';
+import '../../downloads/domain/download_models.dart';
+import '../../downloads/presentation/widgets/download_permissions_sheet.dart';
+import '../../downloads/presentation/widgets/downloaded_storage_card.dart';
 import '../../library/application/reading_providers.dart';
 import '../application/manga_details_providers.dart';
 import '../domain/manga_chapter.dart';
@@ -50,12 +56,26 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
   final Set<double> _selected = <double>{};
   double? _rangeAnchor;
 
+  /// True when the page shows only the chapters saved on this device.
+  bool _downloadedMode = false;
+  bool _modeResolved = false;
+  bool _downloading = false;
+
   bool get _selecting => _selected.isNotEmpty;
 
   @override
   void initState() {
     super.initState();
     _controller.addListener(_onScroll);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_modeResolved) return;
+    _modeResolved = true;
+    _downloadedMode =
+        GoRouterState.of(context).uri.queryParameters['downloaded'] == '1';
   }
 
   @override
@@ -77,7 +97,11 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
 
   void _retry() {
     setState(() => _timedOut = false);
-    ref.invalidate(mangaDetailsProvider(widget.mangaId));
+    if (_downloadedMode) {
+      ref.invalidate(downloadedDetailsProvider(widget.mangaId));
+    } else {
+      ref.invalidate(mangaDetailsProvider(widget.mangaId));
+    }
   }
 
   void _openChapter(MangaDetails details, double chapterNumber) {
@@ -223,6 +247,96 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
     );
   }
 
+  Future<void> _downloadChapters(
+    MangaDetails details,
+    List<MangaChapter> chapters,
+  ) async {
+    if (chapters.isEmpty || _downloading) return;
+    _downloading = true;
+    try {
+      final AppLocalizations l10n = context.l10n;
+      await DownloadPermissionsSheet.show(context);
+      if (!mounted) return;
+      final EnqueueOutcome outcome = await ref
+          .read(downloadManagerProvider)
+          .enqueue(
+            details: details,
+            chapters: chapters,
+            labels: downloadLabelsOf(l10n),
+          );
+      if (!mounted) return;
+      if (outcome.noSpace) {
+        AppToast.warning(context, l10n.downloadsNoSpace);
+      } else if (outcome.busy) {
+        AppToast.info(context, l10n.downloadsBusy);
+      } else if (outcome.added > 0) {
+        AppToast.success(context, l10n.downloadsAdded(outcome.added));
+      } else if (outcome.skipped > 0) {
+        AppToast.info(context, l10n.downloadsSkipped(outcome.skipped));
+      }
+      if (outcome.failed > 0 && mounted) {
+        AppToast.warning(context, l10n.downloadsFailedSome);
+      }
+    } finally {
+      _downloading = false;
+    }
+  }
+
+  Future<void> _deleteSelected(MangaDetails details) async {
+    final AppLocalizations l10n = context.l10n;
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text(l10n.downloadsDeleteChapterTitle),
+        content: Text(l10n.downloadsDeleteChapterMessage),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final Set<double> targets = <double>{..._selected};
+    for (final double number in targets) {
+      await ref.read(downloadManagerProvider).deleteChapter(details.id, number);
+    }
+    if (!mounted) return;
+    _clearSelection();
+    AppToast.success(context, l10n.downloadsDeleted);
+  }
+
+  Future<void> _deleteAll(MangaDetails details) async {
+    final AppLocalizations l10n = context.l10n;
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text(l10n.downloadsDeleteMangaTitle),
+        content: Text(l10n.downloadsDeleteMangaMessage),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await ref.read(downloadManagerProvider).deleteManga(details.id);
+    if (!mounted) return;
+    AppToast.success(context, l10n.downloadsDeleted);
+    context.pop();
+  }
+
   double _headerHeight(BuildContext context) {
     final double height = MediaQuery.sizeOf(context).height * 0.56;
     return height.clamp(430, 560).toDouble();
@@ -230,17 +344,16 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final AsyncValue<MangaDetails> asyncDetails = ref.watch(
-      mangaDetailsProvider(widget.mangaId),
-    );
+    final AsyncValue<MangaDetails?> asyncDetails = _downloadedMode
+        ? ref.watch(downloadedDetailsProvider(widget.mangaId))
+        : ref.watch(mangaDetailsProvider(widget.mangaId));
     final double headerHeight = _headerHeight(context);
 
-    ref.listen(mangaDetailsProvider(widget.mangaId), (
-      _,
-      AsyncValue<MangaDetails> next,
-    ) {
-      if (next.hasValue && _timedOut) setState(() => _timedOut = false);
-    });
+    if (asyncDetails.hasValue && _timedOut) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _timedOut = false);
+      });
+    }
 
     final Widget body;
     if (_timedOut) {
@@ -258,10 +371,15 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
           key: const ValueKey<String>('details-error'),
           onRetry: _retry,
         ),
-        data: (MangaDetails details) => KeyedSubtree(
-          key: const ValueKey<String>('details-data'),
-          child: _buildContent(context, details, headerHeight),
-        ),
+        data: (MangaDetails? details) => details == null
+            ? _DetailsError(
+                key: const ValueKey<String>('details-error'),
+                onRetry: _retry,
+              )
+            : KeyedSubtree(
+                key: const ValueKey<String>('details-data'),
+                child: _buildContent(context, details, headerHeight),
+              ),
       );
     }
 
@@ -312,6 +430,10 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
             : a.number.compareTo(b.number),
       );
     final Set<double> read = ref.watch(readChaptersForProvider(details.id));
+    final Set<double> saved =
+        ref.watch(downloadedChaptersProvider(details.id)).value ??
+        const <double>{};
+    final DownloadJob? job = ref.watch(jobForMangaProvider(details.id));
     final int chapterCount = details.chapters.length;
     final bool allSelected = _selecting && _selected.length >= chapterCount;
     final bool allRead = _selecting && _selected.every(read.contains);
@@ -407,6 +529,8 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                 child: DetailsActions(
                   details: details,
                   onRead: () => _startReading(details),
+                  onDownload: () =>
+                      _downloadChapters(details, details.chapters),
                 ),
               ),
             ),
@@ -435,6 +559,21 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                 child: DetailsInfoCard(details: details),
               ),
             ),
+            if (_downloadedMode)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSizes.pageHorizontalPadding,
+                    AppSizes.lg,
+                    AppSizes.pageHorizontalPadding,
+                    0,
+                  ),
+                  child: DownloadedStorageCard(
+                    mangaId: details.id,
+                    onDeleteAll: () => _deleteAll(details),
+                  ),
+                ),
+              ),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.only(top: AppSizes.xxl),
@@ -443,7 +582,8 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                   descending: _descending,
                   onToggleSort: () =>
                       setState(() => _descending = !_descending),
-                  onDownloadAll: () => showComingSoonSnackBar(context),
+                  onDownloadAll: () =>
+                      _downloadChapters(details, details.chapters),
                 ),
               ),
             ),
@@ -460,6 +600,32 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                     const SizedBox(height: AppSizes.sm),
                 itemBuilder: (BuildContext context, int index) {
                   final MangaChapter chapter = chapters[index];
+                  DownloadChapter? active;
+                  if (job != null) {
+                    for (final DownloadChapter item in job.chapters) {
+                      if (item.number == chapter.number) {
+                        active = item;
+                        break;
+                      }
+                    }
+                  }
+                  final bool running =
+                      active != null &&
+                      !active.isDone &&
+                      (active.state == ChapterDownloadState.running ||
+                          active.state == ChapterDownloadState.queued);
+                  final int size = _downloadedMode
+                      ? ref
+                                .watch(
+                                  chapterBytesProvider((
+                                    details.id,
+                                    chapter.number,
+                                  )),
+                                )
+                                .value
+                                ?.$2 ??
+                            0
+                      : 0;
                   return RepaintBoundary(
                     child: ChapterTile(
                       key: ValueKey<double>(chapter.number),
@@ -468,9 +634,13 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                       isRead: read.contains(chapter.number),
                       selectionMode: _selecting,
                       selected: _selected.contains(chapter.number),
+                      isDownloaded: saved.contains(chapter.number),
+                      downloadProgress: running ? active.progress : null,
+                      sizeLabel: size > 0 ? formatBytes(context, size) : null,
                       onTap: () => _onChapterTap(details, chapter),
                       onLongPress: () => _onChapterLongPress(details, chapter),
-                      onDownload: () => showComingSoonSnackBar(context),
+                      onDownload: () =>
+                          _downloadChapters(details, <MangaChapter>[chapter]),
                     ),
                   );
                 },
@@ -491,7 +661,17 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
               allRead: allRead,
               onToggleRead: () => _toggleRead(details),
               onMarkReadUpTo: () => _markReadUpTo(details),
-              onDownload: () => showComingSoonSnackBar(context),
+              onDownload: () => _downloadChapters(
+                details,
+                chapters
+                    .where(
+                      (MangaChapter chapter) =>
+                          _selected.contains(chapter.number) &&
+                          !saved.contains(chapter.number),
+                    )
+                    .toList(growable: false),
+              ),
+              onDelete: _downloadedMode ? () => _deleteSelected(details) : null,
             ),
           ),
         ),

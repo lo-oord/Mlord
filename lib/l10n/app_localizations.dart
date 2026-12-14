@@ -920,7 +920,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsWifiOnlyDescription.
   ///
   /// In ar, this message translates to:
-  /// **'سيُطبَّق مع الميزات القادمة'**
+  /// **'لن يبدأ التنزيل على بيانات الجوال'**
   String get settingsWifiOnlyDescription;
 
   /// No description provided for @settingsDownloads.
@@ -1173,7 +1173,7 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'الفصل {number}'**
-  String downloadsChapter(int number);
+  String downloadsChapter(String number);
 
   /// No description provided for @downloadsStatusPending.
   ///
@@ -1492,6 +1492,390 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{percent}%'**
   String readerProgressPercent(int percent);
+
+  /// No description provided for @downloadsStatusQueued.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الانتظار'**
+  String get downloadsStatusQueued;
+
+  /// No description provided for @downloadsStatusWaitingNetwork.
+  ///
+  /// In ar, this message translates to:
+  /// **'في انتظار الشبكة'**
+  String get downloadsStatusWaitingNetwork;
+
+  /// No description provided for @downloadsStatusPartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتملة جزئيًا'**
+  String get downloadsStatusPartial;
+
+  /// No description provided for @downloadsStatusCanceled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get downloadsStatusCanceled;
+
+  /// No description provided for @downloadsRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get downloadsRetry;
+
+  /// No description provided for @downloadsOpenWork.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح العمل'**
+  String get downloadsOpenWork;
+
+  /// No description provided for @downloadsMoveToFront.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقديم في الطابور'**
+  String get downloadsMoveToFront;
+
+  /// No description provided for @downloadsChaptersTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} فصول'**
+  String downloadsChaptersTotal(int count);
+
+  /// No description provided for @downloadsSpeed.
+  ///
+  /// In ar, this message translates to:
+  /// **'{speed}/ث'**
+  String downloadsSpeed(String speed);
+
+  /// No description provided for @downloadsTimeLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتبقى {time}'**
+  String downloadsTimeLeft(String time);
+
+  /// No description provided for @downloadsDoneOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتمل {done} من {total}'**
+  String downloadsDoneOf(int done, int total);
+
+  /// No description provided for @downloadsNotifyRunning.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التنزيل'**
+  String get downloadsNotifyRunning;
+
+  /// No description provided for @downloadsNotifyComplete.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتمل التنزيل'**
+  String get downloadsNotifyComplete;
+
+  /// No description provided for @downloadsNotifyFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إكمال التنزيل'**
+  String get downloadsNotifyFailed;
+
+  /// No description provided for @downloadsNoNetwork.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالشبكة'**
+  String get downloadsNoNetwork;
+
+  /// No description provided for @downloadsWaitingWifi.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتظر شبكة Wi-Fi'**
+  String get downloadsWaitingWifi;
+
+  /// No description provided for @downloadsSkipped.
+  ///
+  /// In ar, this message translates to:
+  /// **'استُبعدت {count} فصول منزّلة أو قيد التنزيل'**
+  String downloadsSkipped(int count);
+
+  /// No description provided for @downloadsAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيفت {count} فصول للتنزيل'**
+  String downloadsAdded(int count);
+
+  /// No description provided for @downloadsBusy.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تجهيز التنزيل'**
+  String get downloadsBusy;
+
+  /// No description provided for @downloadsNoSpace.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مساحة كافية'**
+  String get downloadsNoSpace;
+
+  /// No description provided for @downloadsFailedSome.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تنزيل بعض الفصول'**
+  String get downloadsFailedSome;
+
+  /// No description provided for @downloadsDownload.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل'**
+  String get downloadsDownload;
+
+  /// No description provided for @downloadsDownloaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'منزّل'**
+  String get downloadsDownloaded;
+
+  /// No description provided for @downloadsDeleteChapterTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الفصل المنزّل؟'**
+  String get downloadsDeleteChapterTitle;
+
+  /// No description provided for @downloadsDeleteChapterMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف هذا الفصل من الجهاز.'**
+  String get downloadsDeleteChapterMessage;
+
+  /// No description provided for @downloadsDeleteMangaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف كل فصول هذا العمل؟'**
+  String get downloadsDeleteMangaTitle;
+
+  /// No description provided for @downloadsDeleteMangaMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف كل الفصول المنزّلة لهذا العمل.'**
+  String get downloadsDeleteMangaMessage;
+
+  /// No description provided for @downloadsDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف التنزيل'**
+  String get downloadsDeleted;
+
+  /// No description provided for @downloadsDeleteAllDownloads.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف كل التنزيلات'**
+  String get downloadsDeleteAllDownloads;
+
+  /// No description provided for @downloadsDeleteAllTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف كل التنزيلات؟'**
+  String get downloadsDeleteAllTitle;
+
+  /// No description provided for @downloadsDeleteAllMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف كل الفصول المنزّلة من الجهاز.'**
+  String get downloadsDeleteAllMessage;
+
+  /// No description provided for @downloadsTotalSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم الكلي'**
+  String get downloadsTotalSize;
+
+  /// No description provided for @downloadsConcurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنزيلات المتزامنة'**
+  String get downloadsConcurrent;
+
+  /// No description provided for @downloadsNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات التنزيل'**
+  String get downloadsNotifications;
+
+  /// No description provided for @downloadsPermissions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاحيات'**
+  String get downloadsPermissions;
+
+  /// No description provided for @downloadsPermissionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل في الخلفية'**
+  String get downloadsPermissionsTitle;
+
+  /// No description provided for @downloadsPermissionsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح بالإشعارات والعمل في الخلفية ليكمل التنزيل.'**
+  String get downloadsPermissionsSubtitle;
+
+  /// No description provided for @downloadsPermissionNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get downloadsPermissionNotifications;
+
+  /// No description provided for @downloadsPermissionNotificationsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لعرض تقدم التنزيل في شريط الإشعارات.'**
+  String get downloadsPermissionNotificationsBody;
+
+  /// No description provided for @downloadsPermissionBattery.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعطيل تحسين البطارية'**
+  String get downloadsPermissionBattery;
+
+  /// No description provided for @downloadsPermissionBatteryBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لمنع النظام من إيقاف التنزيل عند إغلاق التطبيق.'**
+  String get downloadsPermissionBatteryBody;
+
+  /// No description provided for @downloadsPermissionBackground.
+  ///
+  /// In ar, this message translates to:
+  /// **'التشغيل التلقائي'**
+  String get downloadsPermissionBackground;
+
+  /// No description provided for @downloadsPermissionBackgroundBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل التشغيل التلقائي من إعدادات الشركة المصنّعة إن أمكن.'**
+  String get downloadsPermissionBackgroundBody;
+
+  /// No description provided for @downloadsPermissionGranted.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممنوحة'**
+  String get downloadsPermissionGranted;
+
+  /// No description provided for @downloadsPermissionDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير ممنوحة'**
+  String get downloadsPermissionDenied;
+
+  /// No description provided for @downloadsPermissionAllow.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح'**
+  String get downloadsPermissionAllow;
+
+  /// No description provided for @downloadsPermissionLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاحقًا'**
+  String get downloadsPermissionLater;
+
+  /// No description provided for @downloadsPermissionNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُخزَّن الصور في مساحة التطبيق الخاصة.'**
+  String get downloadsPermissionNote;
+
+  /// No description provided for @downloadsStorageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخزين'**
+  String get downloadsStorageTitle;
+
+  /// No description provided for @downloadsDeleteAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الكل'**
+  String get downloadsDeleteAll;
+
+  /// No description provided for @downloadsChapterNotDownloaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفصل غير منزّل'**
+  String get downloadsChapterNotDownloaded;
+
+  /// No description provided for @downloadsLibraryTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنزّلة'**
+  String get downloadsLibraryTab;
+
+  /// No description provided for @downloadsLibraryEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أعمال منزّلة'**
+  String get downloadsLibraryEmptyTitle;
+
+  /// No description provided for @downloadsLibraryEmptyDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'نزّل فصولًا من صفحة العمل لتظهر هنا.'**
+  String get downloadsLibraryEmptyDescription;
+
+  /// No description provided for @downloadsBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'{chapters} فصل • {size}'**
+  String downloadsBadge(String chapters, String size);
+
+  /// No description provided for @downloadsProgressPercent.
+  ///
+  /// In ar, this message translates to:
+  /// **'{percent}%'**
+  String downloadsProgressPercent(int percent);
+
+  /// No description provided for @downloadsReadyOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'متاح دون إنترنت'**
+  String get downloadsReadyOffline;
+
+  /// No description provided for @settingsDownloadsStorage.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم التنزيلات'**
+  String get settingsDownloadsStorage;
+
+  /// No description provided for @downloadsDownloadAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل الفصول'**
+  String get downloadsDownloadAll;
+
+  /// No description provided for @downloadsDeleteSelected.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المنزّل'**
+  String get downloadsDeleteSelected;
+
+  /// No description provided for @downloadsSelectAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل'**
+  String get downloadsSelectAll;
+
+  /// No description provided for @downloadsChaptersRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفصول {first}–{last}'**
+  String downloadsChaptersRange(String first, String last);
+
+  /// No description provided for @downloadsOfTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total}'**
+  String downloadsOfTotal(String done, String total);
+
+  /// No description provided for @more.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get more;
 }
 
 class _AppLocalizationsDelegate

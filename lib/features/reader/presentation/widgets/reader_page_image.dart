@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -47,7 +49,10 @@ class _ReaderPageImageState extends State<ReaderPageImage> {
     });
   }
 
+  bool get _local => widget.page.url.startsWith('/');
+
   Future<void> _precache() async {
+    if (_local) return;
     for (final String url in widget.precacheUrls) {
       try {
         await precacheImage(
@@ -71,21 +76,34 @@ class _ReaderPageImageState extends State<ReaderPageImage> {
       child: SizedBox(
         height: widget.height,
         width: double.infinity,
-        child: CachedNetworkImage(
-          key: ValueKey<String>('${widget.page.url}#$_attempt'),
-          imageUrl: widget.page.url,
-          fit: widget.boxFit ?? widget.metrics.boxFit,
-          memCacheWidth: memWidth,
-          fadeInDuration: const Duration(milliseconds: 180),
-          placeholder: (BuildContext context, String url) => _PagePlaceholder(
-            palette: widget.palette,
-          ),
-          errorWidget: (BuildContext context, String url, Object error) =>
-              _PageError(
-                palette: widget.palette,
-                onRetry: () => setState(() => _attempt++),
+        child: _local
+            ? Image.file(
+                File(widget.page.url),
+                key: ValueKey<String>('${widget.page.url}#$_attempt'),
+                fit: widget.boxFit ?? widget.metrics.boxFit,
+                cacheWidth: memWidth,
+                gaplessPlayback: true,
+                errorBuilder:
+                    (BuildContext context, Object error, StackTrace? stack) =>
+                        _PageError(
+                          palette: widget.palette,
+                          onRetry: () => setState(() => _attempt++),
+                        ),
+              )
+            : CachedNetworkImage(
+                key: ValueKey<String>('${widget.page.url}#$_attempt'),
+                imageUrl: widget.page.url,
+                fit: widget.boxFit ?? widget.metrics.boxFit,
+                memCacheWidth: memWidth,
+                fadeInDuration: const Duration(milliseconds: 180),
+                placeholder: (BuildContext context, String url) =>
+                    _PagePlaceholder(palette: widget.palette),
+                errorWidget: (BuildContext context, String url, Object error) =>
+                    _PageError(
+                      palette: widget.palette,
+                      onRetry: () => setState(() => _attempt++),
+                    ),
               ),
-        ),
       ),
     );
   }

@@ -8,6 +8,7 @@ import 'core/router/app_router.dart';
 import 'core/widgets/overlay_activity_dismisser.dart';
 import 'core/theme/app_scroll_behavior.dart';
 import 'core/theme/app_theme.dart';
+import 'features/downloads/application/downloads_providers.dart';
 import 'features/settings/application/settings_providers.dart';
 import 'features/settings/domain/app_settings.dart';
 
@@ -18,6 +19,7 @@ class MlordApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final GoRouter router = ref.watch(appRouterProvider);
     final AppSettings settings = ref.watch(settingsProvider);
+    ref.watch(downloadBootstrapProvider);
 
     return MaterialApp.router(
       onGenerateTitle: (BuildContext context) => context.l10n.appName,
