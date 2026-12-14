@@ -5,10 +5,9 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/utils/snackbars.dart';
-import '../../../library/application/library_providers.dart';
-import '../../application/manga_details_providers.dart';
+import '../../../library/application/reading_providers.dart';
+import '../../../library/presentation/widgets/library_action_button.dart';
 import '../../domain/manga_details.dart';
 import 'circle_icon_button.dart';
 
@@ -71,7 +70,11 @@ class DetailsActions extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: AppSizes.sm),
-          _LibraryAction(mangaId: details.id),
+          LibraryActionButton(
+            mangaId: details.id,
+            idleIcon: PhosphorIconsRegular.bookmarkSimple,
+            savedIcon: PhosphorIconsFill.bookmarkSimple,
+          ),
           const SizedBox(width: AppSizes.sm),
           CircleIconButton(
             icon: PhosphorIconsRegular.downloadSimple,
@@ -87,55 +90,6 @@ class DetailsActions extends ConsumerWidget {
             onPressed: () => showComingSoonSnackBar(context),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _LibraryAction extends ConsumerWidget {
-  const _LibraryAction({required this.mangaId});
-
-  final String mangaId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final bool saved = ref.watch(
-      libraryProvider.select((Set<String> ids) => ids.contains(mangaId)),
-    );
-
-    return Semantics(
-      button: true,
-      toggled: saved,
-      label: saved ? AppStrings.inLibrary : AppStrings.addToLibrary,
-      child: Material(
-        color: scheme.onSurface.withValues(alpha: 0.08),
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () {
-            AppHaptics.tap();
-            ref.read(libraryProvider.notifier).toggle(mangaId);
-          },
-          child: SizedBox(
-            width: 48,
-            height: 48,
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 220),
-              transitionBuilder: (Widget child, Animation<double> animation) {
-                return ScaleTransition(scale: animation, child: child);
-              },
-              child: Icon(
-                saved
-                    ? PhosphorIconsFill.bookmarkSimple
-                    : PhosphorIconsRegular.bookmarkSimple,
-                key: ValueKey<bool>(saved),
-                size: 20,
-                color: saved ? scheme.primary : scheme.onSurface,
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

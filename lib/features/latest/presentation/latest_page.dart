@@ -11,8 +11,9 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/utils/snackbars.dart';
 import '../../../core/widgets/app_state_view.dart';
+import '../../library/presentation/library_actions.dart';
 import '../application/latest_providers.dart';
-import '../domain/manga.dart';
+import '../../../core/domain/manga.dart';
 import 'widgets/hero_backdrop.dart';
 import 'widgets/hero_section.dart';
 import 'widgets/latest_chapter_card.dart';
@@ -83,13 +84,13 @@ class LatestPage extends ConsumerWidget {
   }
 }
 
-class _LatestContent extends StatelessWidget {
+class _LatestContent extends ConsumerWidget {
   const _LatestContent({required this.items});
 
   final List<Manga> items;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final double topInset = MediaQuery.paddingOf(context).top;
 
     return CustomScrollView(
@@ -124,6 +125,12 @@ class _LatestContent extends StatelessWidget {
                 child: LatestChapterCard(
                   manga: manga,
                   onTap: () => context.push(AppRoutes.mangaDetail(manga.id)),
+                  onLongPress: (Rect anchor) => showLatestMangaActions(
+                    context: context,
+                    ref: ref,
+                    manga: manga,
+                    anchor: anchor,
+                  ),
                 )
                     .animate(delay: (index.clamp(0, 8) * 55).ms)
                     .fadeIn(duration: 320.ms, curve: Curves.easeOut)

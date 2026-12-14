@@ -1,18 +1,249 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+import '../../../core/constants/app_sizes.dart';
 import '../../../core/constants/app_strings.dart';
-import '../../../core/widgets/app_empty_state.dart';
+import '../../../core/domain/manga.dart';
+import '../../../core/domain/manga_filter.dart';
+import '../../../core/router/app_routes.dart';
+import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/app_state_view.dart';
+import '../../../core/widgets/manga_list_tile.dart';
+import '../../latest/application/latest_providers.dart';
+import '../application/explore_providers.dart';
+import 'widgets/explore_filter_sheet.dart';
+import 'widgets/explore_search_bar.dart';
+import 'widgets/explore_skeleton.dart';
 
-class ExplorePage extends StatelessWidget {
+class ExplorePage extends ConsumerStatefulWidget {
   const ExplorePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return AppPageScaffold(
-      title: AppStrings.tabExplore,
-      emptyStateIcon: PhosphorIconsRegular.compass,
-      emptyStateDescription: AppStrings.exploreDescription,
+  ConsumerState<ExplorePage> createState() => _ExplorePageState();
+}
+
+class _ExplorePageState extends ConsumerState<ExplorePage> {
+  final TextEditingController _searchController = TextEditingController();
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), () {
+      ref.read(exploreProvider.notifier).setQuery(value);
+    });
+  }
+
+  Future<void> _openFilters() async {
+    final ExploreState? state = ref.read(exploreProvider).value;
+    final MangaFilter filter = state?.filters ?? const MangaFilter();
+    final MangaFilter? result = await showExploreFilterSheet(
+      context: context,
+      current: filter,
     );
+    if (result != null) {
+      await ref.read(exploreProvider.notifier).setFilter(result);
+    }
+  }
+
+  Future<void> _openRandom() async {
+    final Manga? manga = await ref.read(mangaRepositoryProvider).fetchRandom();
+    if (!mounted || manga == null) return;
+    context.push(AppRoutes.mangaDetail(manga.id));
+  }
+
+  void _onScroll(ScrollNotification notification) {
+    if (notification.metrics.extentAfter < 320) {
+      ref.read(exploreProvider.notifier).loadMore();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final AsyncValue<ExploreState> asyncState = ref.watch(exploreProvider);
+    final ExploreState? state = asyncState.value;
+    final bool filtersActive = state?.filters.isActive ?? false;
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: RefreshIndicator(
+          onRefresh: () => ref.read(exploreProvider.notifier).refresh(),
+          color: scheme.primary,
+          backgroundColor: scheme.surfaceContainerHigh,
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (ScrollNotification notification) {
+              _onScroll(notification);
+              return false;
+            },
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              slivers: <Widget>[
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      AppSizes.pageHorizontalPadding,
+                      AppSizes.lg,
+                      AppSizes.sm,
+                      0,
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        Text(
+                          AppStrings.tabExplore,
+                          style: AppTextStyles.display.copyWith(
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: _openRandom,
+                          tooltip: AppStrings.exploreRandom,
+                          icon: Icon(
+                            PhosphorIconsRegular.shuffle,
+                            size: 22,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSizes.pageHorizontalPadding,
+                      vertical: AppSizes.lg,
+                    ),
+                    child: ExploreSearchBar(
+                      controller: _searchController,
+                      onChanged: _onSearchChanged,
+                      onFilter: _openFilters,
+                      filtersActive: filtersActive,
+                    ),
+                  ),
+                ),
+                if (asyncState.isLoading)
+                  const SliverToBoxAdapter(child: ExploreSkeleton())
+                else if (asyncState.hasError)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: AppSizes.pageBottomInset,
+                        ),
+                        child: AppStateView(
+                          icon: PhosphorIconsRegular.warningCircle,
+                          title: AppStrings.exploreErrorTitle,
+                          description: AppStrings.latestErrorDescription,
+                          onRetry: () => ref.invalidate(exploreProvider),
+                        ),
+                      ),
+                    ),
+                  )
+                else if (state != null) ..._buildResults(state),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: AppSizes.pageBottomInset + AppSizes.lg),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildResults(ExploreState state) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+
+    if (state.items.isEmpty) {
+      return <Widget>[
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: AppSizes.pageBottomInset),
+              child: const AppStateView(
+                icon: PhosphorIconsRegular.magnifyingGlass,
+                title: AppStrings.exploreNoResultsTitle,
+                description: AppStrings.exploreNoResultsDescription,
+              ),
+            ),
+          ),
+        ),
+      ];
+    }
+
+    return <Widget>[
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSizes.pageHorizontalPadding,
+            AppSizes.sm,
+            AppSizes.pageHorizontalPadding,
+            AppSizes.xs,
+          ),
+          child: Text(
+            state.isDefault
+                ? AppStrings.exploreSuggestions
+                : AppStrings.exploreResults,
+            style: AppTextStyles.label.copyWith(
+              fontSize: 13,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSizes.pageHorizontalPadding,
+        ),
+        sliver: SliverList.separated(
+          itemCount: state.items.length,
+          separatorBuilder: (BuildContext context, int index) => Divider(
+            height: 1,
+            thickness: 1,
+            color: scheme.outlineVariant.withValues(alpha: 0.22),
+          ),
+          itemBuilder: (BuildContext context, int index) {
+            final Manga manga = state.items[index];
+            return MangaListTile(
+              manga: manga,
+              onTap: () => context.push(AppRoutes.mangaDetail(manga.id)),
+            );
+          },
+        ),
+      ),
+      if (state.loadingMore)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSizes.lg),
+            child: Center(
+              child: SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: scheme.primary,
+                ),
+              ),
+            ),
+          ),
+        ),
+    ];
   }
 }

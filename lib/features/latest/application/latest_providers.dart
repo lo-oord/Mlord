@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:palette_generator/palette_generator.dart';
 
 import '../data/mock_manga_repository.dart';
-import '../domain/manga.dart';
+import '../../../core/domain/manga.dart';
 import '../domain/manga_repository.dart';
 
 final Provider<MangaRepository> mangaRepositoryProvider =

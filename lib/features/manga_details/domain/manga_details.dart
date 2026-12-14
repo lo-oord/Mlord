@@ -1,6 +1,7 @@
+import '../../../core/domain/manga_status.dart';
 import 'manga_chapter.dart';
 
-enum MangaStatus { ongoing, completed, hiatus }
+export '../../../core/domain/manga_status.dart';
 
 class MangaDetails {
   const MangaDetails({

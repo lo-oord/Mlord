@@ -1,0 +1,120 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/constants/app_sizes.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../domain/library_section.dart';
+import '../library_section_labels.dart';
+
+class LibraryTabs extends StatelessWidget {
+  const LibraryTabs({
+    required this.selectedIndex,
+    required this.counts,
+    required this.onSelected,
+    super.key,
+  });
+
+  final int selectedIndex;
+  final Map<LibrarySection, int> counts;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSizes.pageHorizontalPadding,
+        vertical: AppSizes.sm,
+      ),
+      child: Row(
+        children: <Widget>[
+          for (int index = 0; index < LibrarySection.values.length; index++)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: AppSizes.sm),
+              child: _Tab(
+                section: LibrarySection.values[index],
+                count: counts[LibrarySection.values[index]] ?? 0,
+                selected: index == selectedIndex,
+                onTap: () => onSelected(index),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Tab extends StatelessWidget {
+  const _Tab({
+    required this.section,
+    required this.count,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final LibrarySection section;
+  final int count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSizes.radiusPill),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSizes.md,
+            vertical: AppSizes.sm,
+          ),
+          decoration: BoxDecoration(
+            color: selected
+                ? scheme.primary.withValues(alpha: 0.15)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppSizes.radiusPill),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                section.label,
+                style: AppTextStyles.label.copyWith(
+                  fontSize: 12.5,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  color: selected ? scheme.primary : scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(width: AppSizes.sm),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 260),
+                width: 20,
+                height: 20,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: selected
+                      ? scheme.primary.withValues(alpha: 0.2)
+                      : scheme.onSurface.withValues(alpha: 0.07),
+                ),
+                child: Text(
+                  '$count',
+                  style: AppTextStyles.label.copyWith(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    color: selected ? scheme.primary : scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

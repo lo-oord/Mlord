@@ -1,5 +1,5 @@
 import '../../latest/data/mock_manga_repository.dart';
-import '../../latest/domain/manga.dart';
+import '../../../core/domain/manga.dart';
 import '../../latest/domain/manga_repository.dart';
 import '../domain/manga_chapter.dart';
 import '../domain/manga_details.dart';
@@ -29,9 +29,9 @@ class MockMangaDetailsRepository implements MangaDetailsRepository {
       alternativeTitle: extra.alternativeTitle,
       coverUrl: base.coverUrl,
       backgroundUrl: _backgroundUrl(base.id),
-      rating: extra.rating,
-      releaseYear: extra.releaseYear,
-      status: extra.status,
+      rating: base.rating,
+      releaseYear: base.releaseYear,
+      status: base.status,
       genres: base.genres,
       description: base.description,
       author: extra.author,

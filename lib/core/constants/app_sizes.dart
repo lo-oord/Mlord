@@ -33,6 +33,13 @@ abstract final class AppSizes {
   static const double sectionAccentWidth = 4;
   static const double sectionAccentHeight = 22;
 
+  // Shared manga tile and popups
+  static const double tileCoverWidth = 92;
+  static const double tileCoverRadius = 14;
+  static const double tileRadius = 16;
+  static const double popupWidth = 272;
+  static const double popupRadius = 20;
+
   // Manga details
   static const double detailsCoverWidth = 132;
   static const double detailsCoverRadius = 16;
@@ -47,4 +54,8 @@ abstract final class AppSizes {
   static const double navBarPadding = 8;
   static const double navBarItemPadding = 12;
   static const double pageBottomInset = 128;
+
+  // Explore and library
+  static const int explorePageSize = 10;
+  static const double searchBarHeight = 54;
 }

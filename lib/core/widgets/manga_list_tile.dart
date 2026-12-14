@@ -1,0 +1,184 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../constants/app_sizes.dart';
+import '../constants/app_strings.dart';
+import '../domain/manga.dart';
+import '../theme/app_text_styles.dart';
+import '../utils/app_haptics.dart';
+import '../utils/hero_tags.dart';
+import 'app_network_image.dart';
+import 'rating_badge.dart';
+import 'status_badge.dart';
+
+/// Horizontal manga card shared by explore and library.
+class MangaListTile extends StatefulWidget {
+  const MangaListTile({
+    required this.manga,
+    required this.onTap,
+    this.onLongPress,
+    this.progress,
+    this.lastReadChapter,
+    this.enableHero = true,
+    super.key,
+  });
+
+  final Manga manga;
+  final VoidCallback onTap;
+  final Future<void> Function(Rect anchor)? onLongPress;
+  final double? progress;
+  final int? lastReadChapter;
+  final bool enableHero;
+
+  @override
+  State<MangaListTile> createState() => _MangaListTileState();
+}
+
+class _MangaListTileState extends State<MangaListTile> {
+  bool _highlighted = false;
+
+  Future<void> _handleLongPress() async {
+    final Future<void> Function(Rect anchor)? handler = widget.onLongPress;
+    if (handler == null) return;
+    final RenderBox? box = context.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    final Rect rect = box.localToGlobal(Offset.zero) & box.size;
+    await AppHaptics.medium();
+    if (!mounted) return;
+    setState(() => _highlighted = true);
+    try {
+      await handler(rect);
+    } finally {
+      if (mounted) setState(() => _highlighted = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final Manga manga = widget.manga;
+    final int dpr = MediaQuery.devicePixelRatioOf(context).round().clamp(1, 3);
+
+    return RepaintBoundary(
+      child: AnimatedScale(
+        scale: _highlighted ? 1.015 : 1,
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOut,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppSizes.tileRadius),
+            color: _highlighted
+                ? scheme.onSurface.withValues(alpha: 0.05)
+                : Colors.transparent,
+          ),
+          child: GestureDetector(
+            onLongPress: _handleLongPress,
+            child: InkWell(
+              onTap: widget.onTap,
+              borderRadius: BorderRadius.circular(AppSizes.tileRadius),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSizes.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        SizedBox(
+                          width: AppSizes.tileCoverWidth,
+                          child: AspectRatio(
+                            aspectRatio: 2 / 3,
+                            child: widget.enableHero
+                                ? Hero(
+                                    tag: mangaCoverHeroTag(manga.id),
+                                    child: Material(
+                                      type: MaterialType.transparency,
+                                      child: AppNetworkImage(
+                                        url: manga.coverUrl,
+                                        borderRadius: AppSizes.tileCoverRadius,
+                                        memCacheWidth:
+                                            (AppSizes.tileCoverWidth * dpr)
+                                                .round(),
+                                      ),
+                                    ),
+                                  )
+                                : AppNetworkImage(
+                                    url: manga.coverUrl,
+                                    borderRadius: AppSizes.tileCoverRadius,
+                                    memCacheWidth:
+                                        (AppSizes.tileCoverWidth * dpr).round(),
+                                  ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSizes.lg),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                manga.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.title.copyWith(
+                                  fontSize: 15.5,
+                                  color: scheme.onSurface,
+                                ),
+                              ),
+                              const SizedBox(height: AppSizes.xs + 2),
+                              Text(
+                                '${AppStrings.mangaWord}${AppStrings.genresSeparator}${manga.releaseYear}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.label.copyWith(
+                                  fontSize: 12,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: AppSizes.md),
+                              Row(
+                                children: <Widget>[
+                                  Flexible(
+                                    child: StatusBadge(status: manga.status),
+                                  ),
+                                  const SizedBox(width: AppSizes.md),
+                                  RatingBadge(rating: manga.rating),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (widget.progress != null) ...<Widget>[
+                      const SizedBox(height: AppSizes.md),
+                      Text(
+                        AppStrings.libraryLastRead(widget.lastReadChapter ?? manga.latestChapter),
+                        style: AppTextStyles.label.copyWith(
+                          fontSize: 12,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: AppSizes.sm),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(AppSizes.radiusPill),
+                        child: LinearProgressIndicator(
+                          value: widget.progress!.clamp(0, 1),
+                          minHeight: 3,
+                          backgroundColor:
+                              scheme.onSurface.withValues(alpha: 0.08),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            scheme.primary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

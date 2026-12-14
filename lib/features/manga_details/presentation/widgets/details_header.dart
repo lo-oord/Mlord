@@ -11,8 +11,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/hero_tags.dart';
 import '../../../../core/widgets/app_network_image.dart';
+import '../../../../core/widgets/status_badge.dart';
 import '../../domain/manga_details.dart';
-import 'details_status_badge.dart';
 
 /// Blurred backdrop, cover and the main facts about the manga.
 class DetailsHeader extends StatelessWidget {
@@ -154,7 +154,7 @@ class DetailsHeader extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: AppSizes.md),
-                    DetailsStatusBadge(status: details.status),
+                    StatusBadge(status: details.status),
                   ],
                 ),
               ),

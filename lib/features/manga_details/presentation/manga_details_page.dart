@@ -10,6 +10,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/snackbars.dart';
 import '../../../core/widgets/app_state_view.dart';
+import '../../library/application/reading_providers.dart';
 import '../application/manga_details_providers.dart';
 import '../domain/manga_chapter.dart';
 import '../domain/manga_details.dart';

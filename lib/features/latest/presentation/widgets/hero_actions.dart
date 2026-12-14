@@ -7,9 +7,8 @@ import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/utils/app_haptics.dart';
-import '../../../library/application/library_providers.dart';
-import '../../domain/manga.dart';
+import '../../../library/presentation/widgets/library_action_button.dart';
+import '../../../../core/domain/manga.dart';
 
 /// Read-now button plus the library toggle.
 class HeroActions extends ConsumerWidget {
@@ -43,54 +42,13 @@ class HeroActions extends ConsumerWidget {
           ),
         ),
         const SizedBox(width: AppSizes.md),
-        _LibraryButton(mangaId: manga.id),
-      ],
-    );
-  }
-}
-
-class _LibraryButton extends ConsumerWidget {
-  const _LibraryButton({required this.mangaId});
-
-  final String mangaId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final bool saved =
-        ref.watch(libraryProvider.select((Set<String> ids) => ids.contains(mangaId)));
-
-    return Semantics(
-      button: true,
-      toggled: saved,
-      label: saved ? AppStrings.inLibrary : AppStrings.addToLibrary,
-      child: Material(
-        color: scheme.onSurface.withValues(alpha: 0.08),
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () {
-            AppHaptics.tap();
-            ref.read(libraryProvider.notifier).toggle(mangaId);
-          },
-          child: SizedBox(
-            width: 52,
-            height: 52,
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 220),
-              transitionBuilder: (Widget child, Animation<double> animation) {
-                return ScaleTransition(scale: animation, child: child);
-              },
-              child: Icon(
-                saved ? PhosphorIconsRegular.check : PhosphorIconsRegular.plus,
-                key: ValueKey<bool>(saved),
-                size: 22,
-                color: saved ? scheme.primary : scheme.onSurface,
-              ),
-            ),
-          ),
+        LibraryActionButton(
+          mangaId: manga.id,
+          idleIcon: PhosphorIconsRegular.plus,
+          savedIcon: PhosphorIconsRegular.check,
+          size: 52,
         ),
-      ),
+      ],
     );
   }
 }
