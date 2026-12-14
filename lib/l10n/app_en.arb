@@ -293,5 +293,13 @@
   "downloadsStatusCompleted": "Completed",
   "downloadsStatusFailed": "Failed",
   "sizeMb": "{value} MB",
-  "sizeGb": "{value} GB"
+  "sizeGb": "{value} GB",
+  "detailsSelectedCount": "{count} selected",
+  "detailsSelectAll": "Select all",
+  "detailsMarkRead": "Mark as read",
+  "detailsMarkUnread": "Mark as unread",
+  "detailsMarkPreviousRead": "Mark previous as read",
+  "detailsDownloadSelected": "Download",
+  "detailsMarkedRead": "Marked {count} chapters as read",
+  "detailsMarkedUnread": "Marked {count} chapters as unread"
 }

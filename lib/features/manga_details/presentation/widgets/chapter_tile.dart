@@ -159,5 +159,3 @@ class ChapterTile extends StatelessWidget {
     );
   }
 }
-EOF
-echo done

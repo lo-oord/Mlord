@@ -324,5 +324,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "detailsSelectedCount": "{count} محدد",
+  "detailsSelectAll": "تحديد الكل",
+  "detailsMarkRead": "تعليم كمقروء",
+  "detailsMarkUnread": "تعليم كغير مقروء",
+  "detailsMarkPreviousRead": "تعليم ما قبله كمقروء",
+  "detailsDownloadSelected": "تحميل",
+  "detailsMarkedRead": "تم تعليم {count} فصول كمقروءة",
+  "detailsMarkedUnread": "تم تعليم {count} فصول كغير مقروءة"
 }
