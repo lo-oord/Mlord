@@ -15,7 +15,7 @@ plugins {
 
 android {
     namespace = "com.mlord.app"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
