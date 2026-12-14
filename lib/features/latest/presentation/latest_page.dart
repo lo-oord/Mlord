@@ -27,8 +27,7 @@ class LatestPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<List<Manga>> latest =
-        ref.watch(latestMangaProvider, skipLoadingOnRefresh: true);
+    final AsyncValue<List<Manga>> latest = ref.watch(latestMangaProvider);
     final List<Manga> featured = ref.watch(featuredMangaProvider);
     final int heroIndex = ref.watch(heroIndexProvider);
     final Manga? heroManga = featured.isEmpty

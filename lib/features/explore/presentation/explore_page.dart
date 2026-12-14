@@ -73,8 +73,7 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final AsyncValue<ExploreState> asyncState =
-        ref.watch(exploreProvider, skipLoadingOnRefresh: true);
+    final AsyncValue<ExploreState> asyncState = ref.watch(exploreProvider);
     final ExploreState? state = asyncState.value;
     final List<Manga> items = state?.items ?? _exploreSkeletonItems;
     final bool filtersActive = state?.filters.isActive ?? false;
