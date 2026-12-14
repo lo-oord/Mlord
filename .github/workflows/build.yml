@@ -72,11 +72,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git checkout -B build-logs
+          git checkout -B main
+          git pull origin main
           cp build.txt build-log.txt
           git add build-log.txt
-          git commit -m "build log" || true
-          git push origin build-logs --force || true
+          git commit -m "build log [skip ci]" || true
+          git push origin main || true
 
       - name: Collect APKs
         run: |
