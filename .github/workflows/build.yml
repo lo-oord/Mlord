@@ -1,4 +1,7 @@
 name: Build Mlord APK
+permissions:
+  contents: read
+  issues: write
 
 on:
   push:
@@ -67,39 +70,42 @@ jobs:
           name: build-log
           path: build.txt
 
-      - name: Publish build log via API
+      - name: Create issue with build log
         if: always()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 - <<'PY'
-          import base64, json, os, urllib.request, urllib.error
+          import json, os, urllib.request, urllib.error
           token = os.environ['GITHUB_TOKEN']
           repo = os.environ['GITHUB_REPOSITORY']
-          with open('build.txt','rb') as f:
-              data = f.read()
-          content = base64.b64encode(data).decode()
-          # get existing sha
-          sha = None
+          with open('build.txt') as f:
+              log = f.read()
+          # truncate to fit issue body
+          if len(log) > 60000:
+              log = log[-60000:]
+          body = '```
+' + log + '
+```
+'
+          # list directory
+          import subprocess
           try:
-              req = urllib.request.Request(f'https://api.github.com/repos/{repo}/contents/build-log.txt?ref=main')
-              req.add_header('Authorization', f'Bearer {token}')
-              req.add_header('Accept', 'application/vnd.github+json')
-              with urllib.request.urlopen(req) as resp:
-                  sha = json.load(resp)['sha']
-          except urllib.error.HTTPError:
-              pass
-          payload = {'message': 'build log [skip ci]', 'content': content, 'branch': 'main'}
-          if sha:
-              payload['sha'] = sha
-          req = urllib.request.Request(f'https://api.github.com/repos/{repo}/contents/build-log.txt', data=json.dumps(payload).encode(), method='PUT')
+              ls = subprocess.check_output(['ls','-la','build/app/outputs/flutter-apk'], text=True)
+          except Exception as e:
+              ls = str(e)
+          body = '## flutter-apk dir\n```
+' + ls + '
+```\n\n' + body
+          payload = {'title': 'Build log', 'body': body}
+          req = urllib.request.Request(f'https://api.github.com/repos/{repo}/issues', data=json.dumps(payload).encode(), method='POST')
           req.add_header('Authorization', f'Bearer {token}')
           req.add_header('Accept', 'application/vnd.github+json')
           try:
               with urllib.request.urlopen(req) as resp:
-                  print('published', resp.status)
+                  print('issue created', resp.status)
           except urllib.error.HTTPError as e:
-              print('publish failed', e.code, e.read().decode()[:500])
+              print('issue failed', e.code, e.read().decode()[:500])
           PY
 
       - name: Collect APKs
