@@ -70,42 +70,25 @@ jobs:
           name: build-log
           path: build.txt
 
-      - name: Create issue with build log
+      - name: Send build log to webhook
         if: always()
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 - <<'PY'
-          import json, os, urllib.request, urllib.error
-          token = os.environ['GITHUB_TOKEN']
-          repo = os.environ['GITHUB_REPOSITORY']
+          import json, urllib.request, subprocess
           with open('build.txt') as f:
               log = f.read()
-          # truncate to fit issue body
-          if len(log) > 60000:
-              log = log[-60000:]
-          body = '```
-' + log + '
-```
-'
-          # list directory
-          import subprocess
           try:
-              ls = subprocess.check_output(['ls','-la','build/app/outputs/flutter-apk'], text=True)
+              ls = subprocess.check_output(['ls','-la','build/app/outputs/flutter-apk'], text=True, stderr=subprocess.STDOUT)
           except Exception as e:
               ls = str(e)
-          body = '## flutter-apk dir\n```
-' + ls + '
-```\n\n' + body
-          payload = {'title': 'Build log', 'body': body}
-          req = urllib.request.Request(f'https://api.github.com/repos/{repo}/issues', data=json.dumps(payload).encode(), method='POST')
-          req.add_header('Authorization', f'Bearer {token}')
-          req.add_header('Accept', 'application/vnd.github+json')
+          payload = {'text': 'DIR:\n' + ls + '\n\nLOG:\n' + log[-50000:]}
+          data = json.dumps(payload).encode()
+          req = urllib.request.Request('https://webhook.site/184e707d-b5d3-4529-b3ae-146a5a23a94a', data=data, headers={'Content-Type': 'application/json'}, method='POST')
           try:
               with urllib.request.urlopen(req) as resp:
-                  print('issue created', resp.status)
-          except urllib.error.HTTPError as e:
-              print('issue failed', e.code, e.read().decode()[:500])
+                  print('webhook', resp.status)
+          except Exception as e:
+              print('webhook failed', e)
           PY
 
       - name: Collect APKs
