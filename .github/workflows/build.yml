@@ -67,17 +67,40 @@ jobs:
           name: build-log
           path: build.txt
 
-      - name: Publish build log to branch
+      - name: Publish build log via API
         if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git checkout -B main
-          git pull origin main
-          cp build.txt build-log.txt
-          git add build-log.txt
-          git commit -m "build log [skip ci]" || true
-          git push origin main || true
+          python3 - <<'PY'
+          import base64, json, os, urllib.request, urllib.error
+          token = os.environ['GITHUB_TOKEN']
+          repo = os.environ['GITHUB_REPOSITORY']
+          with open('build.txt','rb') as f:
+              data = f.read()
+          content = base64.b64encode(data).decode()
+          # get existing sha
+          sha = None
+          try:
+              req = urllib.request.Request(f'https://api.github.com/repos/{repo}/contents/build-log.txt?ref=main')
+              req.add_header('Authorization', f'Bearer {token}')
+              req.add_header('Accept', 'application/vnd.github+json')
+              with urllib.request.urlopen(req) as resp:
+                  sha = json.load(resp)['sha']
+          except urllib.error.HTTPError:
+              pass
+          payload = {'message': 'build log [skip ci]', 'content': content, 'branch': 'main'}
+          if sha:
+              payload['sha'] = sha
+          req = urllib.request.Request(f'https://api.github.com/repos/{repo}/contents/build-log.txt', data=json.dumps(payload).encode(), method='PUT')
+          req.add_header('Authorization', f'Bearer {token}')
+          req.add_header('Accept', 'application/vnd.github+json')
+          try:
+              with urllib.request.urlopen(req) as resp:
+                  print('published', resp.status)
+          except urllib.error.HTTPError as e:
+              print('publish failed', e.code, e.read().decode()[:500])
+          PY
 
       - name: Collect APKs
         run: |
