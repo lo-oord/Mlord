@@ -4,7 +4,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+import '../../features/library/presentation/widgets/library_badge.dart';
 import '../constants/app_sizes.dart';
+import '../storage/app_image_cache.dart';
 import 'app_shimmer.dart';
 
 /// Cover image with a shimmer placeholder, fade-in and a quiet error state.
@@ -13,6 +15,8 @@ class AppNetworkImage extends StatelessWidget {
     required this.url,
     this.borderRadius = AppSizes.radiusMd,
     this.memCacheWidth,
+    this.showLibraryBadge = true,
+    this.workKey,
     super.key,
   });
 
@@ -20,31 +24,57 @@ class AppNetworkImage extends StatelessWidget {
   final double borderRadius;
   final int? memCacheWidth;
 
+  /// Draws the library bookmark over the cover when the work is saved.
+  final bool showLibraryBadge;
+
+  /// `sourceId|mangaId` of the work shown in this cover, used for the badge.
+  final String? workKey;
+
   @override
   Widget build(BuildContext context) {
+    final Widget image = url.startsWith('/')
+        ? Image.file(
+            File(url),
+            fit: BoxFit.cover,
+            cacheWidth: memCacheWidth,
+            errorBuilder: (
+              BuildContext context,
+              Object error,
+              StackTrace? stack,
+            ) => const _ImageError(),
+          )
+        : CachedNetworkImage(
+            imageUrl: url,
+            cacheKey: AppImageCache.keyFor(url),
+            cacheManager: AppImageCache.manager,
+            fit: BoxFit.cover,
+            memCacheWidth: memCacheWidth,
+            fadeInDuration: const Duration(milliseconds: 250),
+            placeholder: (BuildContext context, String url) =>
+                const _Placeholder(),
+            errorWidget: (BuildContext context, String url, Object error) =>
+                const _ImageError(),
+          );
+    final Widget key = workKey == null
+        ? const SizedBox.shrink()
+        : Align(
+            alignment: AlignmentDirectional.topEnd,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSizes.xs),
+              child: LibraryBadge(
+                workKey: workKey!,
+                visible: showLibraryBadge,
+              ),
+            ),
+          );
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
-      child: url.startsWith('/')
-          ? Image.file(
-              File(url),
-              fit: BoxFit.cover,
-              cacheWidth: memCacheWidth,
-              errorBuilder: (
-                BuildContext context,
-                Object error,
-                StackTrace? stack,
-              ) => const _ImageError(),
+      child: showLibraryBadge && workKey != null
+          ? Stack(
+              fit: StackFit.expand,
+              children: <Widget>[image, key],
             )
-          : CachedNetworkImage(
-              imageUrl: url,
-              fit: BoxFit.cover,
-              memCacheWidth: memCacheWidth,
-              fadeInDuration: const Duration(milliseconds: 250),
-              placeholder: (BuildContext context, String url) =>
-                  const _Placeholder(),
-              errorWidget: (BuildContext context, String url, Object error) =>
-                  const _ImageError(),
-            ),
+          : image,
     );
   }
 }

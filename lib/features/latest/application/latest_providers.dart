@@ -5,6 +5,7 @@ import 'package:palette_generator_plus/palette_generator_plus.dart';
 
 import '../../../core/domain/manga.dart';
 import '../../../core/domain/source_ref.dart';
+import '../../../core/storage/app_image_cache.dart';
 import '../../sources/application/source_health_providers.dart';
 import '../../sources/application/sources_providers.dart';
 import '../../sources/data/empty_source.dart';
@@ -18,6 +19,17 @@ final Provider<MangaRepository> mangaRepositoryProvider =
 
 /// One page of the latest list holds this many rows.
 const int kLatestPageSize = 40;
+
+/// Bumped when the user long-presses the Latest tab.
+class LatestRefreshSignal extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void trigger() => state = state + 1;
+}
+
+final NotifierProvider<LatestRefreshSignal, int> latestRefreshSignalProvider =
+    NotifierProvider<LatestRefreshSignal, int>(LatestRefreshSignal.new);
 
 class LatestState {
   const LatestState({
@@ -193,7 +205,11 @@ final coverPaletteProvider = FutureProvider.family<Color?, String>((
 ) async {
   try {
     final PaletteGenerator palette = await PaletteGenerator.fromImageProvider(
-      CachedNetworkImageProvider(coverUrl),
+      CachedNetworkImageProvider(
+        coverUrl,
+        cacheKey: AppImageCache.keyFor(coverUrl),
+        cacheManager: AppImageCache.manager,
+      ),
       size: const Size(96, 144),
       maximumColorCount: 8,
     );

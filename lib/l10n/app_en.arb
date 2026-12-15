@@ -227,6 +227,16 @@
   "settingsClearCacheMessage": "Cached images are deleted and downloaded again when needed.",
   "settingsClear": "Clear",
   "settingsCacheCleared": "Cache cleared",
+  "settingsCacheLimit": "Cache size limit",
+  "settingsCacheLimitOption": "{size}",
+  "@settingsCacheLimitOption": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "detailsTitleCopied": "Title copied",
   "settingsWifiOnly": "Download images on Wi-Fi only",
   "settingsWifiOnlyDescription": "Downloads wait for Wi-Fi instead of using mobile data",
   "settingsDownloads": "Manage downloads",

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,17 +11,69 @@ import 'core/widgets/overlay_activity_dismisser.dart';
 import 'core/theme/app_scroll_behavior.dart';
 import 'core/theme/app_theme.dart';
 import 'features/downloads/application/downloads_providers.dart';
+import 'features/settings/application/cache_providers.dart';
 import 'features/settings/application/settings_providers.dart';
 import 'features/settings/domain/app_settings.dart';
 
-class MlordApp extends ConsumerWidget {
+class MlordApp extends ConsumerStatefulWidget {
   const MlordApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MlordApp> createState() => _MlordAppState();
+}
+
+class _MlordAppState extends ConsumerState<MlordApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Defer the light cleanup until after the first frame, never during splash.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        ref
+            .read(cacheMaintenanceProvider)
+            .runIfDue(limitMb: ref.read(settingsProvider).cacheLimitMb),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didHaveMemoryPressure() {
+    final ImageCache cache = PaintingBinding.instance.imageCache;
+    cache.clear();
+    cache.clearLiveImages();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final GoRouter router = ref.watch(appRouterProvider);
     final AppSettings settings = ref.watch(settingsProvider);
     ref.watch(downloadBootstrapProvider);
+
+    // Old source cache beyond the limits is trimmed when the source changes,
+    // and the new limit is applied as soon as it is chosen.
+    ref.listen<AppSettings>(settingsProvider, (
+      AppSettings? previous,
+      AppSettings next,
+    ) {
+      if (previous == null) return;
+      if (previous.activeSourceId != next.activeSourceId ||
+          previous.cacheLimitMb != next.cacheLimitMb) {
+        unawaited(
+          ref
+              .read(cacheMaintenanceProvider)
+              .maintain(limitMb: next.cacheLimitMb),
+        );
+      }
+    });
 
     return MaterialApp.router(
       onGenerateTitle: (BuildContext context) => context.l10n.appName,

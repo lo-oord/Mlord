@@ -31,6 +31,7 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
   static const String _activeSourceKey = 'settings.sources.active';
   static const String _downloadParallelKey = 'settings.download.parallel';
   static const String _downloadNotifyKey = 'settings.download.notifications';
+  static const String _cacheLimitKey = 'settings.cache.limitMb';
 
   @override
   AppSettings read() {
@@ -59,6 +60,8 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
           defaults.downloadConcurrentChapters,
       downloadNotifications:
           _prefs.getBool(_downloadNotifyKey) ?? defaults.downloadNotifications,
+      cacheLimitMb:
+          _prefs.getInt(_cacheLimitKey) ?? defaults.cacheLimitMb,
       readerMode: _enumValue(
         ReaderMode.values,
         _prefs.getString(_readerModeKey),
@@ -119,6 +122,7 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
       _prefs.setString(_readerHideDelayKey, settings.readerHideDelay.name),
       _prefs.setInt(_downloadParallelKey, settings.downloadConcurrentChapters),
       _prefs.setBool(_downloadNotifyKey, settings.downloadNotifications),
+      _prefs.setInt(_cacheLimitKey, settings.cacheLimitMb),
       _prefs.setString(
         _sourcesKey,
         jsonEncode(settings.enabledSources.toList()),

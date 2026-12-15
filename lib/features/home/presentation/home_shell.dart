@@ -1,21 +1,24 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../core/l10n/l10n.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../latest/application/latest_providers.dart';
 import 'widgets/floating_bottom_nav_bar.dart';
 
-class HomeShell extends StatefulWidget {
+class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
 
   @override
-  State<HomeShell> createState() => _HomeShellState();
+  ConsumerState<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell>
+class _HomeShellState extends ConsumerState<HomeShell>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -77,6 +80,20 @@ class _HomeShellState extends State<HomeShell>
     );
   }
 
+  /// Long press on Latest scrolls it to the top and refreshes it.
+  void _onDestinationLongPress(int index) {
+    if (index != 0) return;
+    HapticFeedback.selectionClick();
+    final bool wasLatest = widget.navigationShell.currentIndex == 0;
+    if (!wasLatest) {
+      widget.navigationShell.goBranch(0);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(latestRefreshSignalProvider.notifier).trigger();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -95,6 +112,7 @@ class _HomeShellState extends State<HomeShell>
         destinations: _destinations(context),
         selectedIndex: widget.navigationShell.currentIndex,
         onDestinationSelected: _onDestinationSelected,
+        onDestinationLongPress: _onDestinationLongPress,
       ),
     );
   }

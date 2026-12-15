@@ -27,12 +27,14 @@ class FloatingBottomNavBar extends StatelessWidget {
     required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
+    this.onDestinationLongPress,
     super.key,
   });
 
   final List<NavDestinationData> destinations;
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
+  final ValueChanged<int>? onDestinationLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +89,9 @@ class FloatingBottomNavBar extends StatelessWidget {
                         AppHaptics.tap();
                         onDestinationSelected(index);
                       },
+                      onLongPress: onDestinationLongPress == null
+                          ? null
+                          : () => onDestinationLongPress!(index),
                     ),
                 ],
               ),
@@ -103,11 +108,13 @@ class _NavItem extends StatefulWidget {
     required this.data,
     required this.isSelected,
     required this.onTap,
+    this.onLongPress,
   });
 
   final NavDestinationData data;
   final bool isSelected;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   State<_NavItem> createState() => _NavItemState();
@@ -134,6 +141,7 @@ class _NavItemState extends State<_NavItem> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
+        onLongPress: widget.onLongPress,
         onTapDown: (_) => _setPressed(true),
         onTapUp: (_) => _setPressed(false),
         onTapCancel: () => _setPressed(false),

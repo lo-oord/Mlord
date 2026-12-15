@@ -101,6 +101,7 @@ class ChapterTile extends StatelessWidget {
                           : AppNetworkImage(
                               url: coverUrl,
                               borderRadius: AppSizes.chapterThumbRadius,
+                              showLibraryBadge: false,
                               memCacheWidth: (AppSizes.chapterThumbWidth * 3)
                                   .round(),
                             ),

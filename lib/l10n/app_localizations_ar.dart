@@ -507,6 +507,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsCacheCleared => 'تم مسح الذاكرة المؤقتة';
 
   @override
+  String get settingsCacheLimit => 'الحد الأقصى للكاش';
+
+  @override
+  String settingsCacheLimitOption(String size) {
+    return '$size';
+  }
+
+  @override
+  String get detailsTitleCopied => 'تم نسخ الاسم';
+
+  @override
   String get settingsWifiOnly => 'تحميل الصور عبر Wi-Fi فقط';
 
   @override

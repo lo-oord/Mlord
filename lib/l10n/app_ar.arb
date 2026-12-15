@@ -227,6 +227,16 @@
   "settingsClearCacheMessage": "ستُحذف الصور المحفوظة مؤقتًا، وستُحمَّل مرة أخرى عند الحاجة.",
   "settingsClear": "مسح",
   "settingsCacheCleared": "تم مسح الذاكرة المؤقتة",
+  "settingsCacheLimit": "الحد الأقصى للكاش",
+  "settingsCacheLimitOption": "{size}",
+  "@settingsCacheLimitOption": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "detailsTitleCopied": "تم نسخ الاسم",
   "settingsWifiOnly": "تحميل الصور عبر Wi-Fi فقط",
   "settingsWifiOnlyDescription": "لن يبدأ التنزيل على بيانات الجوال",
   "settingsDownloads": "إدارة التحميلات",

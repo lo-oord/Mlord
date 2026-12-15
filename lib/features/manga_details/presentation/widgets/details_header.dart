@@ -2,13 +2,16 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
-
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../../core/utils/format.dart';
 
 import '../../../../core/constants/app_sizes.dart';
+import '../../../../core/l10n/l10n.dart';
+import '../../../../core/storage/app_image_cache.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -31,6 +34,14 @@ class DetailsHeader extends StatelessWidget {
 
   /// Draws plain boxes instead of network images for skeleton screens.
   final bool skeleton;
+
+  Future<void> _copyTitle(BuildContext context, String text) async {
+    if (text.isEmpty) return;
+    await HapticFeedback.selectionClick();
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!context.mounted) return;
+    AppToast.success(context, context.l10n.detailsTitleCopied);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +71,8 @@ class DetailsHeader extends StatelessWidget {
                   )
                 : CachedNetworkImage(
                     imageUrl: details.backgroundUrl,
+                    cacheKey: AppImageCache.keyFor(details.backgroundUrl),
+                    cacheManager: AppImageCache.manager,
                     fit: BoxFit.cover,
                     memCacheWidth: (MediaQuery.sizeOf(context).width * 2)
                         .round(),
@@ -127,6 +140,7 @@ class DetailsHeader extends StatelessWidget {
                           : AppNetworkImage(
                               url: details.coverUrl,
                               borderRadius: AppSizes.detailsCoverRadius,
+                              showLibraryBadge: false,
                               memCacheWidth: (AppSizes.detailsCoverWidth * 3)
                                   .round(),
                             ),
@@ -140,23 +154,32 @@ class DetailsHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Text(
-                      details.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.headline.copyWith(
-                        fontSize: 23,
-                        color: scheme.onSurface,
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onLongPress: () => _copyTitle(context, details.title),
+                      child: Text(
+                        details.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.headline.copyWith(
+                          fontSize: 23,
+                          color: scheme.onSurface,
+                        ),
                       ),
                     ),
                     if (details.alternativeTitle.isNotEmpty) ...<Widget>[
                       const SizedBox(height: AppSizes.xs),
-                      Text(
-                        details.alternativeTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.label.copyWith(
-                          color: scheme.onSurfaceVariant,
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onLongPress: () =>
+                            _copyTitle(context, details.alternativeTitle),
+                        child: Text(
+                          details.alternativeTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.label.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ],

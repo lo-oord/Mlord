@@ -5,6 +5,8 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/snackbars.dart';
+import '../../../latest/application/manga_meta_providers.dart';
+import '../../../reader/application/reader_aspect_cache.dart';
 import '../../application/cache_providers.dart';
 import 'settings_tile.dart';
 
@@ -56,7 +58,9 @@ class _CacheTileState extends ConsumerState<CacheTile> {
     if (confirmed != true || !mounted) return;
 
     setState(() => _clearing = true);
-    await ref.read(imageCacheServiceProvider).clear();
+    await ref.read(cacheMaintenanceProvider).clearAll();
+    await ref.read(mangaMetaStoreProvider).clear();
+    await ref.read(readerAspectCacheProvider).clear();
     PaintingBinding.instance.imageCache
       ..clear()
       ..clearLiveImages();

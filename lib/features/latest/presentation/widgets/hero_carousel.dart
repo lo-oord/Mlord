@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/widgets/app_network_image.dart';
 import '../../../../core/domain/manga.dart';
+import '../../../../core/domain/source_ref.dart';
 
 /// Coverflow style carousel with autoplay that pauses while the user touches.
 class HeroCarousel extends StatefulWidget {
@@ -142,6 +143,7 @@ class _HeroCarouselState extends State<HeroCarousel> {
                     url: manga.coverUrl,
                     borderRadius: AppSizes.heroCardRadius,
                     memCacheWidth: memCacheWidth,
+                    workKey: mangaKey(manga.sourceId, manga.id),
                   ),
                 ),
               ),

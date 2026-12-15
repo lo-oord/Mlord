@@ -32,7 +32,34 @@ class LatestPage extends ConsumerStatefulWidget {
 }
 
 class _LatestPageState extends ConsumerState<LatestPage> {
+  final ScrollController _scroll = ScrollController();
   bool _timedOut = false;
+  bool _externalRefreshRunning = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Long press on the Latest tab: smooth scroll to top, then refresh.
+  Future<void> _handleExternalRefresh() async {
+    if (_externalRefreshRunning) return;
+    _externalRefreshRunning = true;
+    try {
+      if (_scroll.hasClients) {
+        await _scroll.animateTo(
+          0,
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+        );
+      }
+      if (!mounted) return;
+      await ref.read(latestMangaProvider.notifier).refresh();
+    } finally {
+      _externalRefreshRunning = false;
+    }
+  }
 
   void _onTimeout() {
     if (!mounted || _timedOut) return;
@@ -58,6 +85,10 @@ class _LatestPageState extends ConsumerState<LatestPage> {
 
     ref.listen(latestMangaProvider, (_, AsyncValue<LatestState> next) {
       if (next.hasValue && _timedOut) setState(() => _timedOut = false);
+    });
+
+    ref.listen<int>(latestRefreshSignalProvider, (int? previous, int next) {
+      _handleExternalRefresh();
     });
 
     ref.listen<int>(sourceFailuresProvider, (int? previous, int next) {
@@ -127,7 +158,7 @@ class _LatestPageState extends ConsumerState<LatestPage> {
         }
         return KeyedSubtree(
           key: const ValueKey<String>('latest-data'),
-          child: _LatestContent(state: data),
+          child: _LatestContent(state: data, controller: _scroll),
         );
       },
     );
@@ -155,9 +186,10 @@ class _LatestPageState extends ConsumerState<LatestPage> {
 }
 
 class _LatestContent extends ConsumerWidget {
-  const _LatestContent({required this.state});
+  const _LatestContent({required this.state, required this.controller});
 
   final LatestState state;
+  final ScrollController controller;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -172,6 +204,7 @@ class _LatestContent extends ConsumerWidget {
         return false;
       },
       child: CustomScrollView(
+        controller: controller,
         physics: const AlwaysScrollableScrollPhysics(
           parent: ClampingScrollPhysics(),
         ),

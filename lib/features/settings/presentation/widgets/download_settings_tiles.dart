@@ -27,7 +27,23 @@ List<Widget> downloadSettingsTiles({
   final SettingsNotifier notifier = ref.read(settingsProvider.notifier);
   final int used = ref.watch(downloadsTotalBytesProvider);
 
+  const List<int> cacheLimits = <int>[250, 500, 1024];
+  final int cacheIndex = cacheLimits.indexOf(settings.cacheLimitMb);
+
   return <Widget>[
+    SettingsTile(
+      icon: PhosphorIconsRegular.database,
+      title: l10n.settingsCacheLimit,
+      showChevron: false,
+      footer: SettingsSegmented(
+        labels: <String>[
+          for (final int mb in cacheLimits)
+            l10n.settingsCacheLimitOption(mb == 1024 ? '1GB' : '$mb MB'),
+        ],
+        selectedIndex: cacheIndex < 0 ? 1 : cacheIndex,
+        onChanged: (int index) => notifier.setCacheLimitMb(cacheLimits[index]),
+      ),
+    ),
     SettingsTile(
       icon: PhosphorIconsRegular.hardDrives,
       title: l10n.downloadsTotalSize,

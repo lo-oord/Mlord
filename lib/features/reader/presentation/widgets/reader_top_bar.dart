@@ -77,6 +77,7 @@ class ReaderTopBar extends StatelessWidget {
                   child: AppNetworkImage(
                     url: coverUrl,
                     borderRadius: AppSizes.xs + 2,
+                    showLibraryBadge: false,
                     memCacheWidth: 120,
                   ),
                 ),

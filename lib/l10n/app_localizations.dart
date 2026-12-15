@@ -911,6 +911,24 @@ abstract class AppLocalizations {
   /// **'تم مسح الذاكرة المؤقتة'**
   String get settingsCacheCleared;
 
+  /// No description provided for @settingsCacheLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد الأقصى للكاش'**
+  String get settingsCacheLimit;
+
+  /// No description provided for @settingsCacheLimitOption.
+  ///
+  /// In ar, this message translates to:
+  /// **'{size}'**
+  String settingsCacheLimitOption(String size);
+
+  /// No description provided for @detailsTitleCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ الاسم'**
+  String get detailsTitleCopied;
+
   /// No description provided for @settingsWifiOnly.
   ///
   /// In ar, this message translates to:

@@ -13,6 +13,15 @@ import '../domain/library_entry.dart';
 import '../domain/library_repository.dart';
 import '../domain/library_section.dart';
 
+/// Keys of every work saved in the library. Cards watch only their own key.
+final Provider<Set<String>> libraryKeysProvider = Provider<Set<String>>(
+  (Ref ref) => ref.watch(
+    libraryProvider.select(
+      (Map<String, LibraryEntry> entries) => entries.keys.toSet(),
+    ),
+  ),
+);
+
 final Provider<LibraryRepository> libraryRepositoryProvider =
     Provider<LibraryRepository>((Ref ref) => SharedPrefsLibraryRepository(
           ref.watch(sharedPreferencesProvider),

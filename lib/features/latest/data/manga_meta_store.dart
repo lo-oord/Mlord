@@ -40,6 +40,13 @@ class MangaMetaStore {
     }
   }
 
+  Future<void> clear() async {
+    _memory.clear();
+    _times.clear();
+    _loaded = true;
+    await _prefs.remove(_key);
+  }
+
   MangaMeta? read(String id) {
     _ensureLoaded();
     final DateTime? at = _times[id];

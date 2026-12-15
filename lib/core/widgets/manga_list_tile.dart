@@ -9,6 +9,8 @@ import '../theme/app_text_styles.dart';
 import '../utils/format.dart';
 import '../utils/app_haptics.dart';
 import '../utils/hero_tags.dart';
+import '../../features/library/presentation/widgets/library_badge.dart';
+import '../domain/source_ref.dart';
 import 'app_network_image.dart';
 import 'rating_badge.dart';
 import 'status_badge.dart';
@@ -24,6 +26,7 @@ class MangaListTile extends StatefulWidget {
     this.enableHero = true,
     this.skeleton = false,
     this.badge,
+    this.showLibraryBadge = true,
     super.key,
   });
 
@@ -39,6 +42,9 @@ class MangaListTile extends StatefulWidget {
 
   /// Small label under the facts, e.g. the saved chapter count and size.
   final Widget? badge;
+
+  /// Draws the library bookmark over the cover when the work is saved.
+  final bool showLibraryBadge;
 
   @override
   State<MangaListTile> createState() => _MangaListTileState();
@@ -110,25 +116,55 @@ class _MangaListTileState extends State<MangaListTile> {
                                       ),
                                     ),
                                   )
-                                : widget.enableHero
-                                ? Hero(
-                                    tag: mangaCoverHeroTag(manga.sourceId, manga.id),
-                                    child: Material(
-                                      type: MaterialType.transparency,
-                                      child: AppNetworkImage(
-                                        url: manga.coverUrl,
-                                        borderRadius: AppSizes.tileCoverRadius,
-                                        memCacheWidth:
-                                            (AppSizes.tileCoverWidth * dpr)
-                                                .round(),
-                                      ),
-                                    ),
-                                  )
-                                : AppNetworkImage(
-                                    url: manga.coverUrl,
-                                    borderRadius: AppSizes.tileCoverRadius,
-                                    memCacheWidth:
-                                        (AppSizes.tileCoverWidth * dpr).round(),
+                                : Stack(
+                                    fit: StackFit.expand,
+                                    children: <Widget>[
+                                      widget.enableHero
+                                          ? Hero(
+                                              tag: mangaCoverHeroTag(
+                                                manga.sourceId,
+                                                manga.id,
+                                              ),
+                                              child: Material(
+                                                type: MaterialType.transparency,
+                                                child: AppNetworkImage(
+                                                  url: manga.coverUrl,
+                                                  borderRadius:
+                                                      AppSizes.tileCoverRadius,
+                                                  memCacheWidth:
+                                                      (AppSizes.tileCoverWidth *
+                                                              dpr)
+                                                          .round(),
+                                                  showLibraryBadge: false,
+                                                ),
+                                              ),
+                                            )
+                                          : AppNetworkImage(
+                                              url: manga.coverUrl,
+                                              borderRadius:
+                                                  AppSizes.tileCoverRadius,
+                                              memCacheWidth:
+                                                  (AppSizes.tileCoverWidth * dpr)
+                                                      .round(),
+                                              showLibraryBadge: false,
+                                            ),
+                                      if (widget.showLibraryBadge)
+                                        Align(
+                                          alignment:
+                                              AlignmentDirectional.topEnd,
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(
+                                              AppSizes.xs,
+                                            ),
+                                            child: LibraryBadge(
+                                              workKey: mangaKey(
+                                                manga.sourceId,
+                                                manga.id,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
                                   ),
                           ),
                         ),

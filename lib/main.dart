@@ -12,6 +12,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final SharedPreferences prefs = await SharedPreferences.getInstance();
   await SharedPrefsUserStatsRepository(prefs).recordOpen(DateTime.now());
+  final ImageCache imageCache = PaintingBinding.instance.imageCache;
+  imageCache.maximumSize = 100;
+  imageCache.maximumSizeBytes = 150 * 1024 * 1024;
   final DownloadStore downloadStore = DownloadStore();
   await downloadStore.open();
   runApp(

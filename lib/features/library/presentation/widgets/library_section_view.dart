@@ -133,6 +133,7 @@ class _LibrarySectionViewState extends ConsumerState<LibrarySectionView>
           return MangaListTile(
                 manga: manga,
                 enableHero: false,
+                showLibraryBadge: false,
                 lastReadChapter: lastRead,
                 progress: showProgress
                     ? (lastRead / manga.latestChapter).clamp(0, 1).toDouble()

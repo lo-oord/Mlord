@@ -493,6 +493,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCacheCleared => 'Cache cleared';
 
   @override
+  String get settingsCacheLimit => 'Cache size limit';
+
+  @override
+  String settingsCacheLimitOption(String size) {
+    return '$size';
+  }
+
+  @override
+  String get detailsTitleCopied => 'Title copied';
+
+  @override
   String get settingsWifiOnly => 'Download images on Wi-Fi only';
 
   @override

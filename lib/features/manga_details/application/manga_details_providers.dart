@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/source_ref.dart';
@@ -28,11 +30,22 @@ final mangaDetailsProvider = FutureProvider.family<MangaDetails, String>((
   String key,
 ) async {
   final MangaDetailsCache cache = ref.watch(mangaDetailsCacheProvider);
+  final MangaDetailsRepository repository = ref.watch(
+    detailsRepositoryProvider(key),
+  );
+  final String mangaId = MangaRef.fromKey(key).mangaId;
   final MangaDetails? cached = cache.read(key);
-  if (cached != null) return cached;
-  final MangaDetails details = await ref
-      .watch(detailsRepositoryProvider(key))
-      .fetchDetails(MangaRef.fromKey(key).mangaId);
+  if (cached != null) {
+    // Show the saved copy at once, then refresh it quietly in the background.
+    unawaited(
+      repository
+          .fetchDetails(mangaId)
+          .then((MangaDetails fresh) => cache.write(key, fresh))
+          .catchError((Object _) {}),
+    );
+    return cached;
+  }
+  final MangaDetails details = await repository.fetchDetails(mangaId);
   await cache.write(key, details);
   return details;
 });

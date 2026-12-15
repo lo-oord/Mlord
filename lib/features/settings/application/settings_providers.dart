@@ -46,6 +46,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setDownloadNotifications(bool enabled) =>
       _save(state.copyWith(downloadNotifications: enabled));
 
+  void setCacheLimitMb(int value) =>
+      _save(state.copyWith(cacheLimitMb: value.clamp(250, 1024)));
+
   void setReaderMode(ReaderMode mode) =>
       _save(state.copyWith(readerMode: mode));
 

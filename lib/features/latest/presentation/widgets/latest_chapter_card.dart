@@ -94,6 +94,7 @@ class _LatestChapterCardState extends ConsumerState<LatestChapterCard> {
           )
         : AppNetworkImage(
             url: manga.coverUrl,
+            workKey: mangaKey(manga.sourceId, manga.id),
             borderRadius: AppSizes.latestCardCoverRadius,
             memCacheWidth: (AppSizes.latestCardCoverWidth * devicePixelRatio)
                 .round(),

@@ -40,6 +40,7 @@ class AppSettings {
     this.wifiOnlyImages = false,
     this.downloadConcurrentChapters = 1,
     this.downloadNotifications = true,
+    this.cacheLimitMb = 500,
     this.readerMode = ReaderMode.continuous,
     this.readerDirection = ReaderPageDirection.rtl,
     this.readerFit = ReaderImageFit.fitWidth,
@@ -65,6 +66,9 @@ class AppSettings {
   final bool wifiOnlyImages;
   final int downloadConcurrentChapters;
   final bool downloadNotifications;
+
+  /// Upper bound of the disk image cache in megabytes (250, 500 or 1024).
+  final int cacheLimitMb;
 
   final ReaderMode readerMode;
   final ReaderPageDirection readerDirection;
@@ -104,6 +108,7 @@ class AppSettings {
     bool? wifiOnlyImages,
     int? downloadConcurrentChapters,
     bool? downloadNotifications,
+    int? cacheLimitMb,
     ReaderMode? readerMode,
     ReaderPageDirection? readerDirection,
     ReaderImageFit? readerFit,
@@ -129,6 +134,7 @@ class AppSettings {
           downloadConcurrentChapters ?? this.downloadConcurrentChapters,
       downloadNotifications:
           downloadNotifications ?? this.downloadNotifications,
+      cacheLimitMb: cacheLimitMb ?? this.cacheLimitMb,
       readerMode: readerMode ?? this.readerMode,
       readerDirection: readerDirection ?? this.readerDirection,
       readerFit: readerFit ?? this.readerFit,

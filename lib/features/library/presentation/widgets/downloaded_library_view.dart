@@ -110,6 +110,7 @@ class _SavedTile extends ConsumerWidget {
     return MangaListTile(
       manga: model,
       enableHero: false,
+      showLibraryBadge: false,
       onTap: onTap,
       badge: Container(
         padding: const EdgeInsets.symmetric(

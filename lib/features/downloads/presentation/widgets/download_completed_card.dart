@@ -49,6 +49,7 @@ class DownloadCompletedCard extends StatelessWidget {
                     child: AppNetworkImage(
                       url: manga.coverPath,
                       borderRadius: AppSizes.tileCoverRadius,
+                      showLibraryBadge: false,
                       memCacheWidth: 140,
                     ),
                   ),

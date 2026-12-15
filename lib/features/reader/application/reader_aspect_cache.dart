@@ -25,6 +25,13 @@ class ReaderAspectCache extends ChangeNotifier {
 
   double? aspectOf(String url) => _aspects[url];
 
+  Future<void> clear() async {
+    _aspects.clear();
+    _dirty = false;
+    await _prefs.remove(_key);
+    notifyListeners();
+  }
+
   void remember(String url, double aspect) {
     if (aspect <= 0 || aspect.isNaN || aspect.isInfinite) return;
     final double? current = _aspects[url];
