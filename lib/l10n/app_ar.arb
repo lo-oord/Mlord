@@ -675,5 +675,14 @@
   "downloadsRetryHint": "إعادة المحاولة تحفظ الصور المكتملة",
   "downloadsPermissionNever": "لا تذكرني",
   "downloadsPermissionAlertHint": "لن تظهر إشعارات التقدم بدون إذن الإشعارات.",
-  "downloadsStatusRunning": "قيد التنزيل"
+  "downloadsStatusRunning": "قيد التنزيل",
+  "downloadsFailedReason": "تعذر بدء التنزيل: {reason}",
+  "@downloadsFailedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsFailedNoProgress": "فشل: لا يوجد تقدم منذ 30 ثانية"
 }

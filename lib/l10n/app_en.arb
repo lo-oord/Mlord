@@ -627,5 +627,14 @@
   "downloadsRetryHint": "Retry keeps the pages already saved",
   "downloadsPermissionNever": "Do not ask again",
   "downloadsPermissionAlertHint": "Progress notifications need notification permission.",
-  "downloadsStatusRunning": "Downloading"
+  "downloadsStatusRunning": "Downloading",
+  "downloadsFailedReason": "Download could not start: {reason}",
+  "@downloadsFailedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsFailedNoProgress": "Failed: no progress for 30 seconds"
 }

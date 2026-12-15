@@ -48,6 +48,7 @@ class DownloadStore {
       StreamController<DownloadSnapshot>.broadcast();
   Timer? _emitTimer;
   bool _emitting = false;
+  bool _emittingAgain = false;
 
   Stream<DownloadSnapshot> get stream => _controller.stream;
 
@@ -333,6 +334,18 @@ class DownloadStore {
       }, conflictAlgorithm: ConflictAlgorithm.replace);
     }
     await batch.commit(noResult: true);
+    await _database.rawDelete(
+      'DELETE FROM jobs WHERE source_id = ? AND manga_id = ? AND id != ? '
+      'AND state IN (?, ?) AND NOT EXISTS '
+      '(SELECT 1 FROM chapters c WHERE c.job_id = jobs.id)',
+      <Object?>[
+        sourceId,
+        localId,
+        jobId,
+        DownloadState.failed.name,
+        DownloadState.partial.name,
+      ],
+    );
     await emit();
   }
 
@@ -864,17 +877,28 @@ class DownloadStore {
   }
 
   Future<void> emit() async {
-    if (_emitting) return;
+    if (_emitting) {
+      _emittingAgain = true;
+      return;
+    }
     _emitTimer?.cancel();
-    _emitTimer = Timer(const Duration(milliseconds: 60), () async {
-      if (_controller.isClosed) return;
-      _emitting = true;
-      try {
-        _controller.add(await snapshot());
-      } finally {
-        _emitting = false;
-      }
+    _emitTimer = Timer(const Duration(milliseconds: 60), () {
+      unawaited(_emitNow());
     });
+  }
+
+  Future<void> _emitNow() async {
+    if (_controller.isClosed) return;
+    _emitting = true;
+    try {
+      _controller.add(await snapshot());
+    } finally {
+      _emitting = false;
+      if (_emittingAgain) {
+        _emittingAgain = false;
+        unawaited(_emitNow());
+      }
+    }
   }
 
   Future<void> close() async {

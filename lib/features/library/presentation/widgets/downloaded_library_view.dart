@@ -104,7 +104,7 @@ class _SavedTile extends ConsumerWidget {
       releaseYear: details?.releaseYear ?? stored?.releaseYear,
       rating: details?.rating ?? stored?.rating ?? 0,
       status: details?.status ?? stored?.status,
-      chapterCount: stored?.chapters.length ?? 0,
+      chapterCount: manga.chapterCount,
     );
 
     return MangaListTile(

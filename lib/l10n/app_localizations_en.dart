@@ -1215,4 +1215,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get downloadsStatusRunning => 'Downloading';
+
+  @override
+  String downloadsFailedReason(String reason) {
+    return 'Download could not start: $reason';
+  }
+
+  @override
+  String get downloadsFailedNoProgress => 'Failed: no progress for 30 seconds';
 }

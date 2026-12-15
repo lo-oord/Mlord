@@ -47,6 +47,8 @@ class EnqueueOutcome {
     this.busy = false,
     this.noSpace = false,
     this.jobId,
+    this.error,
+    this.failedChapters = const <double>{},
   });
 
   final int added;
@@ -55,6 +57,8 @@ class EnqueueOutcome {
   final bool busy;
   final bool noSpace;
   final String? jobId;
+  final String? error;
+  final Set<double> failedChapters;
 
   bool get anythingAdded => added > 0;
 }
@@ -143,6 +147,17 @@ class DownloadManager {
         return EnqueueOutcome(skipped: skipped);
       }
 
+      final String? storageError = await _storageError();
+      if (storageError != null) {
+        return EnqueueOutcome(
+          failed: wanted.length,
+          error: storageError,
+          failedChapters: <double>{
+            for (final MangaChapter chapter in wanted) chapter.number,
+          },
+        );
+      }
+
       final double? freeMb = await DiskSpacePlus().getFreeDiskSpace;
       if (freeMb != null && freeMb * 1024 * 1024 < _minFreeBytes) {
         return const EnqueueOutcome(noSpace: true);
@@ -152,7 +167,8 @@ class DownloadManager {
           a.number.compareTo(b.number));
       final Map<MangaChapter, List<ReaderPage>> fetched =
           <MangaChapter, List<ReaderPage>>{};
-      int failed = 0;
+      final Set<double> failedChapters = <double>{};
+      String? firstError;
       for (final MangaChapter chapter in wanted) {
         try {
           // The page list is fetched exactly once and reused below.
@@ -161,16 +177,24 @@ class DownloadManager {
             chapter.number,
           );
           if (pages.isEmpty) {
-            failed++;
+            firstError ??= 'empty page list';
+            failedChapters.add(chapter.number);
             continue;
           }
           fetched[chapter] = pages;
-        } on Object {
-          failed++;
+        } on Object catch (error) {
+          firstError ??= '$error';
+          failedChapters.add(chapter.number);
         }
       }
+      final int failed = failedChapters.length;
       if (fetched.isEmpty) {
-        return EnqueueOutcome(skipped: skipped, failed: failed);
+        return EnqueueOutcome(
+          skipped: skipped,
+          failed: failed,
+          error: firstError,
+          failedChapters: failedChapters,
+        );
       }
 
       final String coverPath = await _saveCover(details, sourceId);
@@ -234,7 +258,12 @@ class DownloadManager {
 
       if (added == 0) {
         await store.deleteJob(jobId);
-        return EnqueueOutcome(skipped: skipped, failed: failed);
+        return EnqueueOutcome(
+          skipped: skipped,
+          failed: failed,
+          error: firstError,
+          failedChapters: failedChapters,
+        );
       }
 
       await store.setJobState(jobId, DownloadState.queued);
@@ -248,9 +277,25 @@ class DownloadManager {
         skipped: skipped,
         failed: failed,
         jobId: jobId,
+        error: firstError,
+        failedChapters: failedChapters,
       );
     } finally {
       _locks.remove(workKey);
+    }
+  }
+
+  /// Checks that the save folder exists and can be written to.
+  Future<String?> _storageError() async {
+    try {
+      final Directory root = store.root;
+      if (!await root.exists()) await root.create(recursive: true);
+      final File probe = File(p.join(root.path, '.mlord_write_probe'));
+      await probe.writeAsString('ok', flush: true);
+      await probe.delete();
+      return null;
+    } on Object catch (error) {
+      return 'storage not writable: $error';
     }
   }
 

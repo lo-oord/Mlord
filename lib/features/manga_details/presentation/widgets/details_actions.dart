@@ -10,30 +10,54 @@ import '../../../../core/utils/format.dart';
 import '../../../../core/domain/manga.dart';
 import '../../../../core/domain/source_ref.dart';
 import '../../../../core/utils/snackbars.dart';
+import '../../../downloads/domain/download_models.dart';
 import '../../../library/application/reading_providers.dart';
 import '../../../library/presentation/widgets/library_action_button.dart';
 import '../../domain/manga_chapter.dart';
 import '../../domain/manga_details.dart';
+import 'chapters_header.dart';
 import 'circle_icon_button.dart';
 
 /// Main reading button plus library, download and share actions.
-class DetailsActions extends ConsumerWidget {
+class DetailsActions extends ConsumerStatefulWidget {
   const DetailsActions({
     required this.details,
     required this.sourceId,
     required this.onRead,
     required this.onDownload,
+    this.job,
     super.key,
   });
 
   final MangaDetails details;
   final String sourceId;
   final VoidCallback onRead;
-  final VoidCallback onDownload;
+
+  /// Opens the download options anchored to the download button.
+  final ValueChanged<Rect> onDownload;
+
+  /// Open job of this work, shown as a progress ring on the button.
+  final DownloadJob? job;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DetailsActions> createState() => _DetailsActionsState();
+}
+
+class _DetailsActionsState extends ConsumerState<DetailsActions> {
+  final GlobalKey _downloadKey = GlobalKey();
+
+  void _openDownloadOptions() {
+    final RenderBox? box =
+        _downloadKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    widget.onDownload(box.localToGlobal(Offset.zero) & box.size);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
+    final MangaDetails details = widget.details;
+    final String sourceId = widget.sourceId;
     final Set<double> read = ref.watch(
       readChaptersForProvider(mangaKey(sourceId, details.id)),
     );
@@ -71,7 +95,7 @@ class DetailsActions extends ConsumerWidget {
         children: <Widget>[
           Expanded(
             child: FilledButton.icon(
-              onPressed: numbers.isEmpty ? null : onRead,
+              onPressed: numbers.isEmpty ? null : widget.onRead,
               icon: const Icon(PhosphorIconsRegular.bookOpen, size: 19),
               label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
               style: FilledButton.styleFrom(
@@ -88,33 +112,51 @@ class DetailsActions extends ConsumerWidget {
           ),
           const SizedBox(width: AppSizes.sm),
           LibraryActionButton(
-        snapshot: Manga(
-          id: details.id,
-          sourceId: sourceId,
-          title: details.title,
-          coverUrl: details.coverUrl,
-          genres: details.genres,
-          latestChapter: details.chapters.isEmpty
-              ? 0
-              : details.chapters.last.number,
-          updatedAt: null,
-          isNew: false,
-          description: details.description,
-          releaseYear: details.releaseYear > 0 ? details.releaseYear : null,
-          rating: details.rating,
-          status: details.status,
-        ),
-        sourceId: sourceId,
+            snapshot: Manga(
+              id: details.id,
+              sourceId: sourceId,
+              title: details.title,
+              coverUrl: details.coverUrl,
+              genres: details.genres,
+              latestChapter: details.chapters.isEmpty
+                  ? 0
+                  : details.chapters.last.number,
+              updatedAt: null,
+              isNew: false,
+              description: details.description,
+              releaseYear: details.releaseYear > 0 ? details.releaseYear : null,
+              rating: details.rating,
+              status: details.status,
+            ),
+            sourceId: sourceId,
             mangaId: details.id,
             idleIcon: PhosphorIconsRegular.bookmarkSimple,
             savedIcon: PhosphorIconsFill.bookmarkSimple,
           ),
           const SizedBox(width: AppSizes.sm),
-          CircleIconButton(
-            icon: PhosphorIconsRegular.downloadSimple,
-            semanticLabel: context.l10n.detailsDownloadAll,
-            size: 48,
-            onPressed: onDownload,
+          Semantics(
+            button: true,
+            label: context.l10n.detailsDownloadAll,
+            child: SizedBox(
+              key: _downloadKey,
+              width: 48,
+              height: 48,
+              child: Material(
+                color: scheme.onSurface.withValues(alpha: 0.08),
+                shape: const CircleBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: _openDownloadOptions,
+                  child: Center(
+                    child: DownloadProgressIcon(
+                      job: widget.job,
+                      color: scheme.onSurface,
+                      activeColor: scheme.primary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
           const SizedBox(width: AppSizes.sm),
           CircleIconButton(

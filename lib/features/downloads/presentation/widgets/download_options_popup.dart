@@ -15,6 +15,7 @@ Future<void> showDownloadOptions({
   required List<MangaChapter> chapters,
   required Set<double> saved,
   required Set<double> read,
+  required Set<double> busy,
   required Future<void> Function(List<MangaChapter> chapters) onStart,
 }) async {
   final OverlayState overlay = Overlay.of(context, rootOverlay: true);
@@ -26,6 +27,7 @@ Future<void> showDownloadOptions({
       chapters: chapters,
       saved: saved,
       read: read,
+      busy: busy,
       onStart: onStart,
       onClosed: () {
         if (entry.mounted) entry.remove();
@@ -43,6 +45,7 @@ class _DownloadOptionsLayer extends StatefulWidget {
     required this.chapters,
     required this.saved,
     required this.read,
+    required this.busy,
     required this.onStart,
     required this.onClosed,
   });
@@ -51,6 +54,7 @@ class _DownloadOptionsLayer extends StatefulWidget {
   final List<MangaChapter> chapters;
   final Set<double> saved;
   final Set<double> read;
+  final Set<double> busy;
   final Future<void> Function(List<MangaChapter> chapters) onStart;
   final VoidCallback onClosed;
 
@@ -74,7 +78,8 @@ class _DownloadOptionsLayerState extends State<_DownloadOptionsLayer>
   final TextEditingController _from = TextEditingController();
   final TextEditingController _to = TextEditingController();
   bool _range = false;
-  bool _confirming = false;
+  String? _confirmingAction;
+  int _confirmingCount = 0;
   bool _closing = false;
 
   @override
@@ -98,7 +103,11 @@ class _DownloadOptionsLayerState extends State<_DownloadOptionsLayer>
   }
 
   void _refresh() {
-    if (mounted) setState(() => _confirming = false);
+    if (!mounted) return;
+    setState(() {
+      _confirmingAction = null;
+      _confirmingCount = 0;
+    });
   }
 
   List<double> _numbers() => <double>[
@@ -109,14 +118,17 @@ class _DownloadOptionsLayerState extends State<_DownloadOptionsLayer>
       ? value.toInt().toString()
       : value.toString();
 
+  bool _isPending(double number) =>
+      !widget.saved.contains(number) && !widget.busy.contains(number);
+
   List<MangaChapter> _allPending() => widget.chapters
-      .where((MangaChapter chapter) => !widget.saved.contains(chapter.number))
+      .where((MangaChapter chapter) => _isPending(chapter.number))
       .toList(growable: false);
 
   List<MangaChapter> _unreadPending() => widget.chapters
       .where(
         (MangaChapter chapter) =>
-            !widget.saved.contains(chapter.number) &&
+            _isPending(chapter.number) &&
             !widget.read.contains(chapter.number),
       )
       .toList(growable: false);
@@ -142,7 +154,7 @@ class _DownloadOptionsLayerState extends State<_DownloadOptionsLayer>
           (MangaChapter chapter) =>
               chapter.number >= from &&
               chapter.number <= to &&
-              !widget.saved.contains(chapter.number),
+              _isPending(chapter.number),
         )
         .toList(growable: false);
     return (valid: true, chapters: picked);
@@ -155,10 +167,13 @@ class _DownloadOptionsLayerState extends State<_DownloadOptionsLayer>
     widget.onClosed();
   }
 
-  Future<void> _start(List<MangaChapter> chapters) async {
-    if (chapters.isEmpty) return;
-    if (chapters.length > 50 && !_confirming) {
-      setState(() => _confirming = true);
+  Future<void> _start(List<MangaChapter> chapters, String action) async {
+    if (chapters.isEmpty || _closing) return;
+    if (chapters.length > 50 && _confirmingAction != action) {
+      setState(() {
+        _confirmingAction = action;
+        _confirmingCount = chapters.length;
+      });
       return;
     }
     await _close();
@@ -251,7 +266,7 @@ class _DownloadOptionsLayerState extends State<_DownloadOptionsLayer>
                             count: all.length,
                             onTap: all.isEmpty
                                 ? null
-                                : () => _start(all),
+                                : () => _start(all, 'all'),
                           ),
                           _OptionRow(
                             icon: PhosphorIconsRegular.bookOpen,
@@ -259,7 +274,7 @@ class _DownloadOptionsLayerState extends State<_DownloadOptionsLayer>
                             count: unread.length,
                             onTap: unread.isEmpty
                                 ? null
-                                : () => _start(unread),
+                                : () => _start(unread, 'unread'),
                           ),
                           _OptionRow(
                             icon: PhosphorIconsRegular.arrowsOutLineVertical,
@@ -268,7 +283,8 @@ class _DownloadOptionsLayerState extends State<_DownloadOptionsLayer>
                             active: _range,
                             onTap: () => setState(() {
                               _range = !_range;
-                              _confirming = false;
+                              _confirmingAction = null;
+                              _confirmingCount = 0;
                             }),
                           ),
                           if (_range) ...<Widget>[
@@ -340,9 +356,9 @@ class _DownloadOptionsLayerState extends State<_DownloadOptionsLayer>
                               child: FilledButton(
                                 onPressed: range.chapters.isEmpty
                                     ? null
-                                    : () => _start(range.chapters),
+                                    : () => _start(range.chapters, 'range'),
                                 child: Text(
-                                  _confirming
+                                  _confirmingAction == 'range'
                                       ? l10n.downloadsConfirmMany(
                                           '${range.chapters.length}',
                                         )
@@ -352,11 +368,11 @@ class _DownloadOptionsLayerState extends State<_DownloadOptionsLayer>
                             ),
                             const SizedBox(height: AppSizes.xs),
                           ],
-                          if (_confirming && !_range)
+                          if (_confirmingAction != null && !_range)
                             Padding(
                               padding: const EdgeInsets.all(AppSizes.md),
                               child: Text(
-                                l10n.downloadsConfirmMany('${all.length}'),
+                                l10n.downloadsConfirmMany('$_confirmingCount'),
                                 style: AppTextStyles.label.copyWith(
                                   fontSize: 11.5,
                                   color: scheme.error,

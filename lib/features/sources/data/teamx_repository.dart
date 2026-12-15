@@ -468,6 +468,9 @@ class TeamXRepository
       ..sort();
   }
 
+  static const Duration _pageTimeout = Duration(seconds: 15);
+  static const int _pageAttempts = 3;
+
   @override
   Future<List<ReaderPage>> getPages(
     String mangaId,
@@ -476,22 +479,108 @@ class TeamXRepository
     final String? cached = _chapterPaths['$mangaId:$chapterNumber'];
     final String path =
         cached ?? '/series/$mangaId/${formatChapterNumber(chapterNumber)}';
-    final dom.Document document = await _page(path);
+    final Uri uri = Uri.parse('$baseUrl$path');
+    Object? lastError;
+    for (int attempt = 0; attempt < _pageAttempts; attempt++) {
+      try {
+        final http.Response response = await _client
+            .get(uri, headers: headers)
+            .timeout(_pageTimeout);
+        if (response.statusCode != 200) {
+          throw SourceException('HTTP ${response.statusCode}');
+        }
+        final dom.Document document = html_parser.parse(response.bodyBytes);
+        final List<ReaderPage> pages = _parsePages(document);
+        if (pages.isEmpty) {
+          throw const SourceException(
+            'No pages found (chapter locked or page layout changed)',
+          );
+        }
+        return pages;
+      } on Object catch (error) {
+        lastError = error;
+        if (attempt < _pageAttempts - 1) {
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+        }
+      }
+    }
+    if (lastError is SourceException) throw lastError;
+    throw SourceException('$lastError');
+  }
+
+  List<ReaderPage> _parsePages(dom.Document document) {
+    List<dom.Element> containers = document.querySelectorAll(
+      'div.image_list, #image_list, div.chapter-images, div.chapter-content',
+    );
+    if (containers.isEmpty) {
+      containers = document.querySelectorAll('div.reading-content');
+    }
+    final List<dom.Element> elements = <dom.Element>[];
+    if (containers.isNotEmpty) {
+      for (final dom.Element container in containers) {
+        elements.addAll(
+          container.querySelectorAll(
+            'img, canvas[data-src], canvas[data-lazy-src]',
+          ),
+        );
+      }
+    } else {
+      elements.addAll(
+        document.querySelectorAll(
+          'img.manga-chapter-img, div.page-break img, canvas[data-src]',
+        ),
+      );
+    }
     final List<ReaderPage> pages = <ReaderPage>[];
     final Set<String> seen = <String>{};
-    for (final dom.Element element in document.querySelectorAll(
-      'div.image_list canvas[data-src], div.image_list img',
-    )) {
-      final String url = _cleanUrl(
-        element.attributes['src'] ?? element.attributes['data-src'] ?? '',
-      );
+    for (final dom.Element element in elements) {
+      final String url = _resolvePageUrl(element);
       if (url.isEmpty || !seen.add(url)) continue;
       pages.add(ReaderPage(url: url));
     }
-    if (pages.isEmpty) {
-      throw const SourceException('No pages in this chapter');
-    }
     return pages;
+  }
+
+  String _resolvePageUrl(dom.Element element) {
+    final List<String?> candidates = <String?>[
+      element.attributes['data-src'],
+      element.attributes['data-lazy-src'],
+      element.attributes['data-original'],
+      element.attributes['src'],
+    ];
+    for (final String? candidate in candidates) {
+      final String raw = (candidate ?? '').trim();
+      if (raw.isEmpty || _isPlaceholderUrl(raw)) continue;
+      final String cleaned = _cleanUrl(raw);
+      if (cleaned.startsWith('//')) return 'https:$cleaned';
+      final Uri? uri = Uri.tryParse(cleaned);
+      if (uri == null) continue;
+      if (uri.hasScheme) {
+        if (uri.scheme == 'http' || uri.scheme == 'https') return cleaned;
+        continue;
+      }
+      return Uri.parse(baseUrl).resolve(cleaned).toString();
+    }
+    return '';
+  }
+
+  bool _isPlaceholderUrl(String url) {
+    final String lower = url.toLowerCase();
+    if (lower.startsWith('data:')) return true;
+    final String name = lower.split('?').first.split('/').last;
+    const List<String> markers = <String>[
+      'loading',
+      'loader',
+      'placeholder',
+      'spinner',
+      'blank',
+      'lazy',
+      'transparent',
+    ];
+    for (final String marker in markers) {
+      if (name.contains(marker)) return true;
+    }
+    return false;
   }
 
   // ============================= Utilities ==============================

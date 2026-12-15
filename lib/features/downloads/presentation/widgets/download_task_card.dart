@@ -163,8 +163,10 @@ class DownloadTaskCard extends ConsumerWidget {
                   if (failed) ...<Widget>[
                     const SizedBox(height: AppSizes.xs),
                     Text(
-                      '${l10n.downloadsDoneOf(job.completedChapters, job.chapters.length)} • '
-                      '${l10n.downloadsStatusFailed}',
+                      job.error == 'no_progress'
+                          ? l10n.downloadsFailedNoProgress
+                          : '${l10n.downloadsDoneOf(job.completedChapters, job.chapters.length)} • '
+                                '${l10n.downloadsStatusFailed}',
                       style: AppTextStyles.label.copyWith(
                         fontSize: 11,
                         color: scheme.onSurfaceVariant,

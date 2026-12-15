@@ -12,8 +12,7 @@ class ChaptersHeader extends StatelessWidget {
     required this.count,
     required this.descending,
     required this.onToggleSort,
-    required this.onDownloadAll,
-    this.onDownloadOptions,
+    required this.onDownloadOptions,
     this.job,
     super.key,
   });
@@ -21,11 +20,9 @@ class ChaptersHeader extends StatelessWidget {
   final int count;
   final bool descending;
   final VoidCallback onToggleSort;
-  final VoidCallback onDownloadAll;
 
-  /// Opens the floating options. The plain download button is kept for the
-  /// skeleton, which passes null.
-  final VoidCallback? onDownloadOptions;
+  /// Opens the floating download options. It never starts a download itself.
+  final VoidCallback onDownloadOptions;
 
   /// Open job of this work, shown as a small progress ring in the header.
   final DownloadJob? job;
@@ -79,9 +76,9 @@ class ChaptersHeader extends StatelessWidget {
               ),
             ),
             IconButton(
-              onPressed: onDownloadOptions ?? onDownloadAll,
+              onPressed: onDownloadOptions,
               tooltip: context.l10n.detailsDownloadAll,
-              icon: _HeaderDownloadIcon(
+              icon: DownloadProgressIcon(
                 job: job,
                 color: scheme.onSurface,
                 activeColor: scheme.primary,
@@ -94,11 +91,13 @@ class ChaptersHeader extends StatelessWidget {
   }
 }
 
-class _HeaderDownloadIcon extends StatelessWidget {
-  const _HeaderDownloadIcon({
+/// Download icon that turns into a progress ring while a job is open.
+class DownloadProgressIcon extends StatelessWidget {
+  const DownloadProgressIcon({
     required this.job,
     required this.color,
     required this.activeColor,
+    super.key,
   });
 
   final DownloadJob? job;

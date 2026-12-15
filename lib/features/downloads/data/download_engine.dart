@@ -29,6 +29,8 @@ class DownloadEngine {
 
   static const int _maxPagesAtOnce = 6;
   static const Duration _notifyInterval = Duration(milliseconds: 450);
+  static const Duration _stallTimeout = Duration(seconds: 30);
+  static const Duration _watchdogTick = Duration(seconds: 5);
 
   final DownloadStore _store;
 
@@ -46,10 +48,15 @@ class DownloadEngine {
   final Map<String, Set<String>> _inFlight = <String, Set<String>>{};
   final Map<String, int> _speedByJob = <String, int>{};
   final Map<String, Timer> _notifyTimers = <String, Timer>{};
+  final Map<String, Timer> _watchdogs = <String, Timer>{};
+  final Map<String, DateTime> _lastActivity = <String, DateTime>{};
+  final Set<String> _registeredGroups = <String>{};
   final Map<String, String> _currentChapter = <String, String>{};
   int _attempt = 0;
 
   bool _started = false;
+  final Completer<void> _pluginReady = Completer<void>();
+  Future<void>? _startFuture;
   bool _requiresWifi = false;
   bool _notifications = true;
   int _chaptersAtOnce = 2;
@@ -69,32 +76,40 @@ class DownloadEngine {
     _notifications = notifications;
     _chaptersAtOnce = chaptersAtOnce.clamp(1, 2);
     onNotificationTap = onTap;
-    _notifications = notifications;
-    if (notifier != null) {
-      _notifier = notifier;
-      try {
-        await notifier.init();
-      } on Object {
-        // A notification failure must never stop the download itself.
-      }
+    if (notifier != null) _notifier = notifier;
+    if (_started) {
+      final Future<void>? existing = _startFuture;
+      if (existing != null) await existing;
+      return;
     }
-    if (_started) return;
     _started = true;
 
     _queue
       ..maxConcurrent = _maxPagesAtOnce
-      ..maxConcurrentByHost = _maxPagesAtOnce;
-    _downloader.taskQueues.add(_queue);
-    // No group filter: every job has its own group, and all of them must
-    // reach the same callbacks. The callbacks are registered before any task
-    // exists, so no early event is lost.
+      ..maxConcurrentByHost = _maxPagesAtOnce
+      ..maxConcurrentByGroup = _maxPagesAtOnce;
+    _downloader.addTaskQueue(_queue);
     _downloader.registerCallbacks(
-      taskStatusCallback: _onStatus,
-      taskProgressCallback: _onProgress,
       taskNotificationTapCallback: (Task task, NotificationType type) {
         onNotificationTap?.call();
       },
     );
+    _startFuture = _startInternal(notifier);
+    await _startFuture;
+  }
+
+  Future<void> _startInternal(DownloadNotifications? notifier) async {
+    try {
+      // Activate the plugin database tracking before any task is enqueued.
+      await _downloader.start(autoCleanDatabase: true);
+    } on Object {
+      // Tasks can still run even when database tracking fails.
+    }
+    if (!_pluginReady.isCompleted) _pluginReady.complete();
+    if (notifier != null) {
+      // Notifications initialize in the background and never block downloads.
+      unawaited(notifier.init());
+    }
     await _adoptPersistedTasks();
   }
 
@@ -169,8 +184,19 @@ class DownloadEngine {
       return;
     }
     final String group = groupOf(jobId);
+    if (_registeredGroups.add(group)) {
+      // Callbacks are keyed by group, so each job group must register once.
+      _downloader.registerCallbacks(
+        group: group,
+        taskStatusCallback: _onStatus,
+        taskProgressCallback: _onProgress,
+      );
+    }
     final Set<String> flight = _inFlight.putIfAbsent(jobId, () => <String>{});
     final int attempt = ++_attempt;
+    final String sourceId = MangaRef.fromKey(mangaId).sourceId;
+    final Map<String, String> headers =
+        headersOf?.call(sourceId) ?? const <String, String>{};
     for (final DownloadPageRow page in pages) {
       final String taskId =
           '${_taskId(mangaId, chapter, page.index)}_$attempt';
@@ -188,20 +214,15 @@ class DownloadEngine {
         retries: 3,
         allowPause: true,
         requiresWiFi: _requiresWifi,
-        headers: headersOf?.call(MangaRef.fromKey(mangaId).sourceId),
+        headers: headers.isEmpty ? null : headers,
         metaData: '$mangaId|${formatChapterNumber(chapter)}|${page.index}',
         displayName: title,
         // This class draws the notifications, so the plugin one would double
         // them and it has no large icon support.
         notificationConfig: null,
       );
-      bool added = await _downloader.enqueue(task);
-      if (!added) {
-        // A completed task with the same id can survive in the plugin store.
-        await _downloader.cancelTaskWithId(taskId);
-        added = await _downloader.enqueue(task);
-      }
-      if (added) flight.add(taskId);
+      _queue.add(task);
+      flight.add(taskId);
     }
   }
 
@@ -213,6 +234,7 @@ class DownloadEngine {
     final _TaskMeta meta = _metaOf(task);
     final String? jobId = _jobIdOf(task.group);
     if (jobId == null) return;
+    _touch(jobId);
     final Set<String>? flight = _inFlight[jobId];
 
     switch (update.status) {
@@ -243,11 +265,77 @@ class DownloadEngine {
   void _onProgress(TaskProgressUpdate update) {
     final String? jobId = _jobIdOf(update.task.group);
     if (jobId == null) return;
+    _touch(jobId);
     // The plugin reports the current speed, not a running total.
     final double speedMb = update.hasNetworkSpeed ? update.networkSpeed : 0;
     _speedByJob[jobId] = (speedMb * 1024 * 1024).round();
     _publishRuntime(jobId);
     _scheduleNotify(jobId);
+  }
+
+  void _touch(String jobId) {
+    _lastActivity[jobId] = DateTime.now();
+  }
+
+  void _armWatchdog(String jobId) {
+    _watchdogs.remove(jobId)?.cancel();
+    _touch(jobId);
+    _watchdogs[jobId] = Timer.periodic(_watchdogTick, (_) {
+      unawaited(_checkWatchdog(jobId));
+    });
+  }
+
+  void _cancelWatchdog(String jobId) {
+    _watchdogs.remove(jobId)?.cancel();
+    _lastActivity.remove(jobId);
+  }
+
+  Future<void> _checkWatchdog(String jobId) async {
+    if (!_watchdogs.containsKey(jobId)) return;
+    final DateTime? last = _lastActivity[jobId];
+    if (last == null) {
+      _touch(jobId);
+      return;
+    }
+    if (DateTime.now().difference(last) < _stallTimeout) return;
+    await _failStuckJob(jobId);
+  }
+
+  Future<void> _failStuckJob(String jobId) async {
+    if (!_watchdogs.containsKey(jobId)) return;
+    _cancelWatchdog(jobId);
+    final Map<String, Object?>? row = await _store.job(jobId);
+    if (row == null) return;
+    final DownloadState state = DownloadState.values.firstWhere(
+      (DownloadState value) => value.name == row['state'],
+      orElse: () => DownloadState.queued,
+    );
+    if (state != DownloadState.running) return;
+    await _downloader.cancelAll(group: groupOf(jobId));
+    _queue.removeTasksWithGroup(groupOf(jobId));
+    _inFlight.remove(jobId);
+    _speedByJob.remove(jobId);
+    final List<DownloadChapter> chapters = await _store.chaptersOfJob(jobId);
+    for (final DownloadChapter chapter in chapters) {
+      if (chapter.state == ChapterDownloadState.completed) continue;
+      await _store.setChapterState(
+        chapter.mangaId,
+        chapter.number,
+        ChapterDownloadState.failed,
+      );
+    }
+    await _store.setJobState(
+      jobId,
+      DownloadState.failed,
+      error: 'no_progress',
+    );
+    _notifyTimers.remove(jobId)?.cancel();
+    _publishRuntime(jobId);
+    await _showResult(
+      jobId,
+      allDone: false,
+      chapters: await _store.chaptersOfJob(jobId),
+    );
   }
 
   Future<int> _sizeOf(DownloadTask task, _TaskMeta meta) async {
@@ -311,6 +399,8 @@ class DownloadEngine {
   // ============================== Pump ==============================
 
   Future<void> pump(String jobId) async {
+    if (!_started) return;
+    if (!_pluginReady.isCompleted) await _pluginReady.future;
     final Map<String, Object?>? row = await _store.job(jobId);
     if (row == null) return;
     DownloadState state = DownloadState.values.firstWhere(
@@ -327,6 +417,7 @@ class DownloadEngine {
       state = DownloadState.running;
       await _store.setJobState(jobId, state);
     }
+    _armWatchdog(jobId);
 
     List<DownloadChapter> chapters = await _store.activeChapters(jobId);
     int running = chapters
@@ -388,6 +479,7 @@ class DownloadEngine {
       state,
       error: allDone ? null : 'chapter_failed',
     );
+    _cancelWatchdog(jobId);
     _inFlight.remove(jobId);
     _speedByJob.remove(jobId);
     _notifyTimers.remove(jobId)?.cancel();
@@ -399,6 +491,7 @@ class DownloadEngine {
 
   Future<void> pause(String jobId) async {
     await _downloader.pauseAll(group: groupOf(jobId));
+    _cancelWatchdog(jobId);
     await _store.setJobState(jobId, DownloadState.paused);
     _scheduleNotify(jobId);
   }
@@ -411,6 +504,8 @@ class DownloadEngine {
 
   Future<void> cancel(String jobId) async {
     await _downloader.cancelAll(group: groupOf(jobId));
+    _queue.removeTasksWithGroup(groupOf(jobId));
+    _cancelWatchdog(jobId);
     _inFlight.remove(jobId);
     _speedByJob.remove(jobId);
     _notifyTimers.remove(jobId)?.cancel();
@@ -445,10 +540,17 @@ class DownloadEngine {
     );
     final DownloadSnapshot snapshot = await _store.snapshot();
     for (final DownloadJob job in snapshot.jobs) {
-      if (job.mangaId == mangaId && job.state.isActive) {
-        await pump(job.id);
-        return;
+      if (job.mangaId != mangaId) continue;
+      final bool relevant =
+          job.state.isActive ||
+          job.state == DownloadState.failed ||
+          job.state == DownloadState.partial;
+      if (!relevant) continue;
+      if (!job.state.isActive) {
+        await _store.setJobState(job.id, DownloadState.queued);
       }
+      await pump(job.id);
+      return;
     }
   }
 
@@ -600,6 +702,12 @@ class DownloadEngine {
       timer.cancel();
     }
     _notifyTimers.clear();
+    for (final Timer timer in _watchdogs.values) {
+      timer.cancel();
+    }
+    _watchdogs.clear();
+    _lastActivity.clear();
+    _downloader.removeTaskQueue(_queue);
     await _runtimeStream.close();
     runtime.dispose();
   }

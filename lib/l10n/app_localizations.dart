@@ -2170,6 +2170,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قيد التنزيل'**
   String get downloadsStatusRunning;
+
+  /// No description provided for @downloadsFailedReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر بدء التنزيل: {reason}'**
+  String downloadsFailedReason(String reason);
+
+  /// No description provided for @downloadsFailedNoProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل: لا يوجد تقدم منذ 30 ثانية'**
+  String get downloadsFailedNoProgress;
 }
 
 class _AppLocalizationsDelegate

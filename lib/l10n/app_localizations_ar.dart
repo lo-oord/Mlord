@@ -1233,4 +1233,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get downloadsStatusRunning => 'قيد التنزيل';
+
+  @override
+  String downloadsFailedReason(String reason) {
+    return 'تعذر بدء التنزيل: $reason';
+  }
+
+  @override
+  String get downloadsFailedNoProgress => 'فشل: لا يوجد تقدم منذ 30 ثانية';
 }

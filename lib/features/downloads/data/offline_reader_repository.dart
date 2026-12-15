@@ -36,22 +36,26 @@ class OfflineReaderRepository implements ReaderRepository {
 
   @override
   Future<List<ReaderPage>> getPages(String mangaId, double chapter) async {
-    final List<DownloadPageRow> rows = await store.pagesOfChapter(
-      mangaKey(sourceId, mangaId),
-      chapter,
-    );
-    if (rows.isNotEmpty) {
-      bool complete = true;
-      for (final DownloadPageRow row in rows) {
-        if (!await File(row.path).exists()) {
-          complete = false;
-          break;
+    final String key = mangaKey(sourceId, mangaId);
+    final Set<double> finished = await store.downloadedChapters(key);
+    if (finished.contains(chapter)) {
+      final List<DownloadPageRow> rows = await store.pagesOfChapter(
+        key,
+        chapter,
+      );
+      if (rows.isNotEmpty) {
+        bool complete = true;
+        for (final DownloadPageRow row in rows) {
+          if (!await File(row.path).exists()) {
+            complete = false;
+            break;
+          }
         }
-      }
-      if (complete) {
-        return <ReaderPage>[
-          for (final DownloadPageRow row in rows) ReaderPage(url: row.path),
-        ];
+        if (complete) {
+          return <ReaderPage>[
+            for (final DownloadPageRow row in rows) ReaderPage(url: row.path),
+          ];
+        }
       }
     }
     try {

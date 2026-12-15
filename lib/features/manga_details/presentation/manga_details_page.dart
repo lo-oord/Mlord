@@ -281,7 +281,19 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
   ) async {
     if (chapters.isEmpty || _downloading) return;
     _downloading = true;
+    final String work = _workKey;
+    final List<(String, double)> keys = <(String, double)>[
+      for (final MangaChapter chapter in chapters) (work, chapter.number),
+    ];
+    final ChapterDownloadOverrides overrides = ref.read(
+      chapterDownloadOverridesProvider.notifier,
+    );
+    // Optimistic state first, before any network or database work.
+    for (final (String, double) key in keys) {
+      overrides.markQueued(key);
+    }
     try {
+      if (!mounted) return;
       final AppLocalizations l10n = context.l10n;
       // The sheet never blocks the download; it is shown over the progress.
       unawaited(DownloadPermissionsSheet.show(context));
@@ -293,6 +305,27 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
             labels: downloadLabelsOf(l10n),
             sourceId: _sourceId,
           );
+      final Set<double> failedNumbers = outcome.failedChapters.isNotEmpty
+          ? outcome.failedChapters
+          : (outcome.failed > 0 && outcome.added == 0
+                ? <double>{
+                    for (final MangaChapter chapter in chapters) chapter.number,
+                  }
+                : const <double>{});
+      for (final double number in failedNumbers) {
+        overrides.markFailed((work, number));
+      }
+      if (outcome.added == 0 && !outcome.noSpace) {
+        overrides.removeWhere(
+          ((String, double) key) =>
+              keys.contains(key) && !failedNumbers.contains(key.$2),
+        );
+      }
+      if (outcome.noSpace) {
+        for (final (String, double) key in keys) {
+          overrides.markFailed(key);
+        }
+      }
       if (!mounted) return;
       if (outcome.noSpace) {
         AppToast.warning(context, l10n.downloadsNoSpace);
@@ -307,12 +340,24 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
         );
       } else if (outcome.skipped > 0) {
         AppToast.info(context, l10n.downloadsExcluded('${outcome.skipped}'));
+      } else if (outcome.failed > 0) {
+        AppToast.warning(
+          context,
+          l10n.downloadsFailedReason(
+            outcome.error ?? l10n.downloadsFailedSome,
+          ),
+        );
       }
       if (outcome.added > 0 && outcome.skipped > 0) {
         AppToast.info(context, l10n.downloadsExcluded('${outcome.skipped}'));
       }
-      if (outcome.failed > 0 && outcome.added == 0) {
-        AppToast.warning(context, l10n.downloadsFailedSome);
+      if (outcome.added > 0 && outcome.failed > 0) {
+        AppToast.warning(
+          context,
+          l10n.downloadsFailedReason(
+            outcome.error ?? l10n.downloadsFailedSome,
+          ),
+        );
       }
       if (!_permissionHintShown) {
         final bool canNotify = await ref
@@ -323,6 +368,16 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
           AppToast.info(context, l10n.downloadsPermissionAlertHint);
         }
       }
+    } on Object catch (error) {
+      for (final (String, double) key in keys) {
+        overrides.markFailed(key);
+      }
+      if (mounted) {
+        AppToast.warning(
+          context,
+          context.l10n.downloadsFailedReason('$error'),
+        );
+      }
     } finally {
       _downloading = false;
     }
@@ -332,17 +387,26 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
     MangaDetails details,
     Set<double> saved,
     Set<double> read,
-  ) async {
-    final RenderBox? box =
-        _chaptersKey.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null) return;
-    final Rect rect = box.localToGlobal(Offset.zero) & box.size;
+    Set<double> busy, {
+    Rect? anchor,
+  }) async {
+    final Rect rect;
+    if (anchor != null) {
+      rect = anchor;
+    } else {
+      final RenderBox? box =
+          _chaptersKey.currentContext?.findRenderObject() as RenderBox?;
+      if (box == null) return;
+      final Rect boxRect = box.localToGlobal(Offset.zero) & box.size;
+      rect = Rect.fromLTWH(boxRect.right - 48, boxRect.top, 48, boxRect.height);
+    }
     await showDownloadOptions(
       context: context,
-      anchor: Rect.fromLTWH(rect.right - 48, rect.top, 48, rect.height),
+      anchor: rect,
       chapters: details.chapters,
       saved: saved,
       read: read,
+      busy: busy,
       onStart: (List<MangaChapter> picked) =>
           _downloadChapters(details, picked),
     );
@@ -371,6 +435,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
       ),
     );
     if (confirmed != true || !mounted) return;
+    ref.read(chapterDownloadOverridesProvider.notifier).remove((_workKey, number));
     await ref
         .read(downloadManagerProvider)
         .deleteChapter(_workKey, number);
@@ -399,7 +464,11 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
     );
     if (confirmed != true || !mounted) return;
     final Set<double> targets = <double>{..._selected};
+    final ChapterDownloadOverrides overrides = ref.read(
+      chapterDownloadOverridesProvider.notifier,
+    );
     for (final double number in targets) {
+      overrides.remove((_workKey, number));
       await ref
           .read(downloadManagerProvider)
           .deleteChapter(_workKey, number);
@@ -533,6 +602,9 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
     final Set<double> saved =
         ref.watch(downloadedChaptersProvider(_workKey)).value ??
         const <double>{};
+    final Set<double> busy =
+        ref.watch(downloadingChaptersProvider(_workKey)).value ??
+        const <double>{};
     final DownloadJob? job = ref.watch(jobForMangaProvider(_workKey));
     final int chapterCount = details.chapters.length;
     final bool allSelected = _selecting && _selected.length >= chapterCount;
@@ -632,9 +704,15 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                 child: DetailsActions(
                   details: details,
                   sourceId: _sourceId,
+                  job: job,
                   onRead: () => _startReading(details),
-                  onDownload: () =>
-                      _downloadChapters(details, details.chapters),
+                  onDownload: (Rect anchor) => _openDownloadOptions(
+                    details,
+                    saved,
+                    read,
+                    busy,
+                    anchor: anchor,
+                  ),
                 ),
               ),
             ),
@@ -676,7 +754,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                     0,
                   ),
                   child: DownloadedStorageCard(
-                    mangaId: details.id,
+                    mangaId: _workKey,
                     onDeleteAll: () => _deleteAll(details),
                   ),
                 ),
@@ -691,10 +769,8 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                   job: job,
                   onToggleSort: () =>
                       setState(() => _descending = !_descending),
-                  onDownloadAll: () =>
-                      _downloadChapters(details, details.chapters),
                   onDownloadOptions: () =>
-                      _openDownloadOptions(details, saved, read),
+                      _openDownloadOptions(details, saved, read, busy),
                 ),
               ),
             ),
@@ -715,7 +791,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                       ? ref
                                 .watch(
                                   chapterBytesProvider((
-                                    details.id,
+                                    _workKey,
                                     chapter.number,
                                   )),
                                 )
@@ -738,7 +814,17 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                       onDownload: () =>
                           _downloadChapters(details, <MangaChapter>[chapter]),
                       onRetry: () {
-                        if (job != null) {
+                        final (String, double) key = (
+                          _workKey,
+                          chapter.number,
+                        );
+                        final ChapterDownloadInfo info = ref.read(
+                          chapterDownloadProvider(key),
+                        );
+                        if (info.jobId != null) {
+                          ref
+                              .read(chapterDownloadOverridesProvider.notifier)
+                              .markQueued(key);
                           ref
                               .read(downloadManagerProvider)
                               .retryChapter(_workKey, chapter.number);

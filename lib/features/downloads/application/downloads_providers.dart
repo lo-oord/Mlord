@@ -12,8 +12,10 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/router/app_router.dart';
 import '../../manga_details/domain/manga_chapter.dart';
 import '../../manga_details/domain/manga_details.dart';
+import '../../sources/application/source_registry.dart';
 import '../../sources/application/sources_providers.dart';
 import '../../sources/data/empty_source.dart';
+import '../../sources/domain/manga_source.dart';
 import '../../settings/application/settings_providers.dart';
 import '../../settings/domain/app_settings.dart';
 import '../../../core/domain/source_ref.dart';
@@ -43,13 +45,21 @@ final Provider<DownloadNotifications> downloadNotificationsProvider =
       return notifications;
     });
 
+MangaSource? _sourceFor(Ref ref, String sourceId) {
+  final SourceRegistry registry = ref.read(sourceRegistryProvider);
+  if (sourceId.isNotEmpty) {
+    final MangaSource? exact = registry.byId(sourceId);
+    if (exact != null) return exact;
+  }
+  return registry.all.isEmpty ? null : registry.all.first;
+}
+
 final Provider<DownloadEngine> downloadEngineProvider =
     Provider<DownloadEngine>((Ref ref) {
       final DownloadEngine engine = DownloadEngine(
         ref.watch(downloadStoreProvider),
         headersOf: (String sourceId) =>
-            ref.read(sourceByIdProvider(sourceId))?.imageHeaders ??
-            const <String, String>{},
+            _sourceFor(ref, sourceId)?.imageHeaders ?? const <String, String>{},
       );
       ref.onDispose(engine.dispose);
       return engine;
@@ -61,11 +71,9 @@ final Provider<DownloadManager> downloadManagerProvider =
         store: ref.watch(downloadStoreProvider),
         engine: ref.watch(downloadEngineProvider),
         sourceOf: (String sourceId) =>
-            ref.watch(sourceByIdProvider(sourceId)) ??
-            const EmptyReaderRepository(),
+            _sourceFor(ref, sourceId) ?? const EmptyReaderRepository(),
         headersOf: (String sourceId) =>
-            ref.read(sourceByIdProvider(sourceId))?.imageHeaders ??
-            const <String, String>{},
+            _sourceFor(ref, sourceId)?.imageHeaders ?? const <String, String>{},
       );
     });
 
@@ -75,6 +83,13 @@ class DownloadSnapshotNotifier extends AsyncNotifier<DownloadSnapshot> {
     final DownloadStore store = ref.watch(downloadStoreProvider);
     final StreamSubscription<DownloadSnapshot> subscription = store.stream
         .listen((DownloadSnapshot snapshot) {
+          ref
+              .read(chapterDownloadOverridesProvider.notifier)
+              .removeWhere(
+                ((String, double) key) =>
+                    _chapterInfoOf(snapshot, key).status !=
+                    ChapterDownloadStatus.none,
+              );
           state = AsyncData<DownloadSnapshot>(snapshot);
         });
     ref.onDispose(subscription.cancel);
@@ -97,8 +112,17 @@ final StreamProvider<Map<String, JobRuntime>> downloadRuntimeProvider =
 
 final Provider<List<DownloadJob>> activeDownloadJobsProvider =
     Provider<List<DownloadJob>>((Ref ref) {
-      return ref.watch(downloadSnapshotProvider).value?.active ??
+      final List<DownloadJob> jobs =
+          ref.watch(downloadSnapshotProvider).value?.jobs ??
           const <DownloadJob>[];
+      return jobs
+          .where(
+            (DownloadJob job) =>
+                job.state.isActive ||
+                job.state == DownloadState.failed ||
+                job.state == DownloadState.partial,
+          )
+          .toList(growable: false);
     });
 
 final Provider<List<DownloadedManga>> downloadedMangasProvider =
@@ -189,7 +213,7 @@ final downloadedDetailsProvider = FutureProvider.family<MangaDetails?, String>((
     author: details.author,
     artist: details.artist,
     publisher: details.publisher,
-    chapters: kept.isEmpty ? details.chapters : kept,
+    chapters: kept,
   );
 });
 
@@ -208,6 +232,7 @@ final localPagesProvider =
       Ref ref,
       (String, double) key,
     ) async {
+      ref.watch(downloadSnapshotProvider);
       final DownloadStore store = ref.watch(downloadStoreProvider);
       final List<DownloadPageRow> pages = await store.pagesOfChapter(
         key.$1,
@@ -291,40 +316,99 @@ ChapterDownloadInfo _chapterInfoOf(
           jobId: candidate.id,
         );
       }
-      if (candidate.state.isActive) {
+      final bool relevant =
+          candidate.state.isActive ||
+          candidate.state == DownloadState.failed ||
+          candidate.state == DownloadState.partial;
+      if (relevant && !(job?.state.isActive ?? false)) {
         job = candidate;
         chapter = item;
       }
       break;
     }
-    if (job != null) break;
+    if (job?.state.isActive ?? false) break;
   }
-  if (chapter == null) return const ChapterDownloadInfo();
-  final DownloadJob activeJob = job!;
-  final bool partial = chapter.state == ChapterDownloadState.failed
-      ? chapter.donePages > 0
-      : false;
-  final ChapterDownloadStatus status = switch (activeJob.state) {
-    _ when chapter.isDone => ChapterDownloadStatus.completed,
-    DownloadState.paused => ChapterDownloadStatus.paused,
-    DownloadState.waitingNetwork => ChapterDownloadStatus.waitingNetwork,
-    _ => switch (chapter.state) {
+  if (job == null || chapter == null) return const ChapterDownloadInfo();
+  final bool jobFailed =
+      job.state == DownloadState.failed || job.state == DownloadState.partial;
+  final bool partial = chapter.donePages > 0 &&
+      (chapter.state == ChapterDownloadState.failed || jobFailed);
+  final ChapterDownloadStatus status;
+  if (job.state == DownloadState.paused) {
+    status = ChapterDownloadStatus.paused;
+  } else if (job.state == DownloadState.waitingNetwork) {
+    status = ChapterDownloadStatus.waitingNetwork;
+  } else if (jobFailed) {
+    status = partial
+        ? ChapterDownloadStatus.partial
+        : ChapterDownloadStatus.failed;
+  } else {
+    status = switch (chapter.state) {
       ChapterDownloadState.completed => ChapterDownloadStatus.completed,
       ChapterDownloadState.running => ChapterDownloadStatus.running,
       ChapterDownloadState.queued => ChapterDownloadStatus.queued,
       ChapterDownloadState.failed =>
         partial ? ChapterDownloadStatus.partial : ChapterDownloadStatus.failed,
-    },
-  };
+    };
+  }
   final double progress = chapter.pageCount == 0
       ? 0
       : (chapter.donePages / chapter.pageCount).clamp(0.0, 1.0).toDouble();
   return ChapterDownloadInfo(
     status: status,
     progress: progress,
-    jobId: activeJob.id,
+    jobId: job.id,
   );
 }
+
+/// Immediate local state set before the network or the database is touched,
+/// so a tap on a chapter button changes its icon at once.
+class ChapterDownloadOverrides
+    extends Notifier<Map<(String, double), ChapterDownloadInfo>> {
+  @override
+  Map<(String, double), ChapterDownloadInfo> build() =>
+      const <(String, double), ChapterDownloadInfo>{};
+
+  void markQueued((String, double) key) {
+    if (state[key]?.status == ChapterDownloadStatus.queued) return;
+    state = <(String, double), ChapterDownloadInfo>{
+      ...state,
+      key: const ChapterDownloadInfo(status: ChapterDownloadStatus.queued),
+    };
+  }
+
+  void markFailed((String, double) key) {
+    state = <(String, double), ChapterDownloadInfo>{
+      ...state,
+      key: const ChapterDownloadInfo(status: ChapterDownloadStatus.failed),
+    };
+  }
+
+  void remove((String, double) key) {
+    if (!state.containsKey(key)) return;
+    final Map<(String, double), ChapterDownloadInfo> next =
+        Map<(String, double), ChapterDownloadInfo>.of(state)..remove(key);
+    state = next;
+  }
+
+  void removeWhere(bool Function((String, double) key) test) {
+    if (state.isEmpty) return;
+    Map<(String, double), ChapterDownloadInfo>? next;
+    for (final MapEntry<(String, double), ChapterDownloadInfo> entry
+        in state.entries) {
+      if (!test(entry.key)) continue;
+      next ??= Map<(String, double), ChapterDownloadInfo>.of(state);
+      next.remove(entry.key);
+    }
+    if (next != null) state = next;
+  }
+}
+
+final chapterDownloadOverridesProvider =
+    NotifierProvider<
+      ChapterDownloadOverrides,
+      Map<(String, double), ChapterDownloadInfo>
+    >(ChapterDownloadOverrides.new);
 
 /// Per chapter state with a fixed value. A progress write for one chapter
 /// never rebuilds the other chapter tiles.
@@ -333,12 +417,22 @@ final chapterDownloadProvider =
       Ref ref,
       (String, double) key,
     ) {
-      return ref.watch(
+      final ChapterDownloadInfo fromSnapshot = ref.watch(
         downloadSnapshotProvider.select(
           (AsyncValue<DownloadSnapshot> snapshot) =>
               _chapterInfoOf(snapshot.value, key),
         ),
       );
+      if (fromSnapshot.status != ChapterDownloadStatus.none) {
+        return fromSnapshot;
+      }
+      final ChapterDownloadInfo? optimistic = ref.watch(
+        chapterDownloadOverridesProvider.select(
+          (Map<(String, double), ChapterDownloadInfo> overrides) =>
+              overrides[key],
+        ),
+      );
+      return optimistic ?? const ChapterDownloadInfo();
     });
 
 /// Starts the background engine once and follows connectivity and settings.
