@@ -72,10 +72,21 @@ jobs:
       - name: Report build log on failure
         if: steps.build.outcome == 'failure'
         run: |
+          grep -n -i -E "error|failure|what went wrong|exception|could not|not found|failed|unresolved" build.log | tail -n 60 | while IFS= read -r line; do
+            echo "::error::$line"
+          done
           tail -n 40 build.log | while IFS= read -r line; do
             echo "::error::$line"
           done
           exit 1
+
+      - name: Upload build log
+        if: always() && steps.build.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
 
       - name: Collect APKs
         run: |
