@@ -51,6 +51,7 @@ jobs:
 
       - name: Analyze
         run: |
+          set +e
           set -o pipefail
           flutter analyze 2>&1 | tee analyze.log
           status=${PIPESTATUS[0]}
