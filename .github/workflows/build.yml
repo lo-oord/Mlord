@@ -122,7 +122,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        source: [mangatek, azora, kawiimanga, mangaswat, mangatime]
+        source: [mangatek, azora, kawiimanga, mangaswat, mangatime, mangaonline, hizomanga, procomic, lavascans, despairmanga]
     steps:
       - name: Checkout
         uses: actions/checkout@v7

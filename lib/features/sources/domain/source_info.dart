@@ -65,6 +65,46 @@ abstract final class AppSources {
     language: 'ar',
   );
 
+  static const SourceInfo mangaonline = SourceInfo(
+    id: 'mangaonline',
+    name: 'Manga Online',
+    logoAsset: 'assets/sources/mangaonline.png',
+    homepage: 'https://manonga.online',
+    language: 'ar',
+  );
+
+  static const SourceInfo hizomanga = SourceInfo(
+    id: 'hizomanga',
+    name: 'Hizo Manga',
+    logoAsset: 'assets/sources/hizomanga.png',
+    homepage: 'https://hizomanga.net',
+    language: 'ar',
+  );
+
+  static const SourceInfo procomic = SourceInfo(
+    id: 'procomic',
+    name: 'ProComic',
+    logoAsset: 'assets/sources/procomic.png',
+    homepage: 'https://procomic.net',
+    language: 'ar',
+  );
+
+  static const SourceInfo lavascans = SourceInfo(
+    id: 'lavascans',
+    name: 'Lava Scans',
+    logoAsset: 'assets/sources/lavascans.png',
+    homepage: 'https://lavascans.com',
+    language: 'ar',
+  );
+
+  static const SourceInfo despairmanga = SourceInfo(
+    id: 'despairmanga',
+    name: 'Despair Manga',
+    logoAsset: 'assets/sources/despairmanga.png',
+    homepage: 'https://despair-world.com',
+    language: 'ar',
+  );
+
   static const List<SourceInfo> all = <SourceInfo>[
     teamX,
     mangatek,
@@ -72,6 +112,11 @@ abstract final class AppSources {
     kawiimanga,
     mangaswat,
     mangatime,
+    mangaonline,
+    hizomanga,
+    procomic,
+    lavascans,
+    despairmanga,
   ];
 
   static SourceInfo? byId(String id) {

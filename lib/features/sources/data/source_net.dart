@@ -267,6 +267,85 @@ DateTime? parseSourceDate(Object? value) {
   return parsed?.toLocal();
 }
 
+/// Parses dates like `03 Dec. 2026`, `December 3, 2026` and Arabic month
+/// names, then falls back to [parseSourceDate].
+DateTime? parseLooseDate(Object? value) {
+  final DateTime? direct = parseSourceDate(value);
+  if (direct != null) return direct;
+  String text = asString(value).trim();
+  if (text.isEmpty) return null;
+  text = text
+      .replaceAll('٠', '0')
+      .replaceAll('١', '1')
+      .replaceAll('٢', '2')
+      .replaceAll('٣', '3')
+      .replaceAll('٤', '4')
+      .replaceAll('٥', '5')
+      .replaceAll('٦', '6')
+      .replaceAll('٧', '7')
+      .replaceAll('٨', '8')
+      .replaceAll('٩', '9');
+  const Map<String, int> months = <String, int>{
+    'jan': 1, 'january': 1, 'يناير': 1, 'كانون الثاني': 1,
+    'feb': 2, 'february': 2, 'فبراير': 2, 'شباط': 2,
+    'mar': 3, 'march': 3, 'مارس': 3, 'آذار': 3,
+    'apr': 4, 'april': 4, 'أبريل': 4, 'ابريل': 4, 'نيسان': 4,
+    'may': 5, 'مايو': 5, 'أيار': 5, 'ايار': 5,
+    'jun': 6, 'june': 6, 'يونيو': 6, 'حزيران': 6,
+    'jul': 7, 'july': 7, 'يوليو': 7, 'تموز': 7,
+    'aug': 8, 'august': 8, 'أغسطس': 8, 'اغسطس': 8, 'آب': 8,
+    'sep': 9, 'sept': 9, 'september': 9, 'سبتمبر': 9, 'أيلول': 9, 'ايلول': 9,
+    'oct': 10, 'october': 10, 'أكتوبر': 10, 'اكتوبر': 10, 'تشرين الأول': 10,
+    'nov': 11, 'november': 11, 'نوفمبر': 11, 'تشرين الثاني': 11,
+    'dec': 12, 'december': 12, 'ديسمبر': 12, 'كانون الأول': 12,
+  };
+  int? monthFrom(String raw) {
+    final String key = raw.replaceAll('.', '').trim().toLowerCase();
+    return months[key];
+  }
+
+  // 03 Dec. 2026 / 3 ديسمبر 2026
+  RegExpMatch? match = RegExp(
+    r'(\d{1,2})\s+([\p{L}.]+)\s+(\d{4})',
+    unicode: true,
+  ).firstMatch(text);
+  if (match != null) {
+    final int? month = monthFrom(match.group(2)!);
+    if (month != null) {
+      return DateTime.tryParse(
+        '${match.group(3)}-${month.toString().padLeft(2, '0')}-${match.group(1)!.padLeft(2, '0')}',
+      );
+    }
+  }
+  // December 3, 2026 / ديسمبر 3, 2026
+  match = RegExp(
+    r'([\p{L}.]+)\s+(\d{1,2}),?\s+(\d{4})',
+    unicode: true,
+  ).firstMatch(text);
+  if (match != null) {
+    final int? month = monthFrom(match.group(1)!);
+    if (month != null) {
+      return DateTime.tryParse(
+        '${match.group(3)}-${month.toString().padLeft(2, '0')}-${match.group(2)!.padLeft(2, '0')}',
+      );
+    }
+  }
+  // 2026-12-03 or 03/12/2026
+  match = RegExp(r'(\d{4})[-/](\d{1,2})[-/](\d{1,2})').firstMatch(text);
+  if (match != null) {
+    return DateTime.tryParse(
+      '${match.group(1)}-${match.group(2)!.padLeft(2, '0')}-${match.group(3)!.padLeft(2, '0')}',
+    );
+  }
+  match = RegExp(r'(\d{1,2})/(\d{1,2})/(\d{4})').firstMatch(text);
+  if (match != null) {
+    return DateTime.tryParse(
+      '${match.group(3)}-${match.group(2)!.padLeft(2, '0')}-${match.group(1)!.padLeft(2, '0')}',
+    );
+  }
+  return null;
+}
+
 // ============================== Value helpers ==============================
 
 MangaStatus? parseStatus(Object? value) {

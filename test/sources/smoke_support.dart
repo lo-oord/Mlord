@@ -2,6 +2,12 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:mlord/core/domain/manga.dart';
+import 'package:mlord/core/domain/manga_filter.dart';
+import 'package:mlord/features/manga_details/domain/manga_chapter.dart';
+import 'package:mlord/features/manga_details/domain/manga_details.dart';
+import 'package:mlord/features/reader/domain/reader_page.dart';
+import 'package:mlord/features/sources/domain/manga_source.dart';
 
 /// Prints each step of a live source smoke test and fails at the end with
 /// every step that did not pass.
@@ -64,4 +70,118 @@ void expectAscendingUnique(List<double> numbers) {
       reason: 'chapters not strictly ascending at ${numbers[i - 1]} -> ${numbers[i]}',
     );
   }
+}
+
+/// Shared live smoke test used by the newer sources.
+void runSourceSmokeTest(MangaSource source, String label) {
+  test('$label live smoke test', () async {
+    final SmokeRun run = SmokeRun();
+    final List<Manga> latest = <Manga>[];
+
+    await run.step('getLatest page 1 and 2', () async {
+      final List<Manga> page1 = await source.getLatest(page: 1);
+      final List<Manga> page2 = await source.getLatest(page: 2);
+      expect(page1, isNotEmpty);
+      expect(page2, isNotEmpty);
+      final Set<String> firstIds = <String>{
+        for (final Manga manga in page1) manga.id,
+      };
+      bool distinct = false;
+      for (final Manga manga in page2) {
+        if (!firstIds.contains(manga.id)) distinct = true;
+      }
+      expect(distinct, isTrue, reason: 'page 2 repeats page 1');
+      latest.addAll(page1);
+      stdout.writeln(
+        '  latest: p1=${page1.length}, p2=${page2.length}, '
+        'first="${page1.first.title}"',
+      );
+    });
+
+    await run.step('search common word', () async {
+      List<Manga> results = const <Manga>[];
+      for (final String term in <String>['a', 'one', 'ال']) {
+        results = await source.search(
+          query: term,
+          filter: const MangaFilter(),
+          offset: 0,
+          limit: 10,
+        );
+        if (results.isNotEmpty) break;
+      }
+      expect(results, isNotEmpty);
+      stdout.writeln(
+        '  search: ${results.length} results, first="${results.first.title}"',
+      );
+    });
+
+    String? chosenId;
+    double? chosenChapter;
+    await run.step('getDetails for one work', () async {
+      expect(latest, isNotEmpty);
+      final Manga first = latest.first;
+      final MangaDetails details = await source.fetchDetails(first.id);
+      expect(details.title.trim(), isNotEmpty);
+      expect(details.description.trim(), isNotEmpty);
+      expect(details.coverUrl, isNotEmpty);
+      chosenId = first.id;
+      chosenChapter = details.chapters.isEmpty
+          ? null
+          : details.chapters.last.number;
+      stdout.writeln(
+        '  details: "${details.title}", chapters=${details.chapters.length}, '
+        'status=${details.status.name}, genres=${details.genres.length}, '
+        'year=${details.releaseYear}',
+      );
+    });
+
+    await run.step('getChapters for a work with more than 20 chapters', () async {
+      List<String> candidates = <String>[
+        for (final Manga manga in latest) manga.id,
+      ];
+      String? foundId;
+      double? chapterNumber;
+      for (final String id in candidates.take(10)) {
+        final MangaDetails details = await source.fetchDetails(id);
+        if (details.chapters.length > 20) {
+          foundId = id;
+          chapterNumber = details.chapters.last.number;
+          final List<double> numbers = await source.getChapters(id);
+          expect(numbers.length, details.chapters.length);
+          expectAscendingUnique(numbers);
+          expect(
+            details.chapters.any((MangaChapter chapter) => chapter.publishedAt != null),
+            isTrue,
+            reason: 'no chapter dates',
+          );
+          stdout.writeln(
+            '  chapters: "$id" has ${numbers.length} chapters, '
+            'last=$chapterNumber, first=${numbers.first}',
+          );
+          break;
+        }
+      }
+      expect(foundId, isNotNull, reason: 'no work with more than 20 chapters');
+      chosenId = foundId;
+      chosenChapter = chapterNumber;
+    });
+
+    await run.step('getPages and first image request', () async {
+      expect(chosenId, isNotNull);
+      expect(chosenChapter, isNotNull);
+      final List<ReaderPage> pages = await source.getPages(
+        chosenId!,
+        chosenChapter!,
+      );
+      expect(pages, isNotEmpty);
+      stdout.writeln('  pages: ${pages.length} pages, first=${pages.first.url}');
+      final String info = await verifyImage(
+        url: pages.first.url,
+        headers: pages.first.headers ?? source.imageHeaders,
+      );
+      stdout.writeln('  image: $info');
+    });
+
+    run.finish();
+  }, timeout: const Timeout(Duration(minutes: 4)));
 }
