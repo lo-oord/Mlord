@@ -88,6 +88,10 @@ class TeamXRepository
 
   // ============================== Catalogue ==============================
 
+  /// The site prints one "last chapter" grid, already in its own update
+  /// order, and exposes no order parameter (`sort`, `order`, `m_orderby`
+  /// and similar values return the same page). The items are therefore kept
+  /// exactly as parsed, and pagination only continues that order.
   @override
   Future<List<Manga>> fetchLatestManga({int page = 1}) async {
     final dom.Document document = await _page(page <= 1 ? '/' : '/?page=$page');

@@ -4,11 +4,13 @@ import '../../../core/domain/manga.dart';
 import '../../../core/domain/source_ref.dart';
 import '../../../core/storage/preferences_provider.dart';
 import '../../latest/application/latest_providers.dart';
+import '../../latest/application/manga_meta_providers.dart';
+import '../../latest/data/manga_meta_store.dart';
+import '../../latest/domain/manga_meta.dart';
+import '../../sources/application/sources_providers.dart';
 import '../data/shared_prefs_library_repository.dart';
 import '../domain/library_entry.dart';
 import '../domain/library_repository.dart';
-import '../../manga_details/application/manga_details_providers.dart';
-import '../../manga_details/domain/manga_details.dart';
 import '../domain/library_section.dart';
 
 final Provider<LibraryRepository> libraryRepositoryProvider =
@@ -34,6 +36,10 @@ class LibraryNotifier extends Notifier<Map<String, LibraryEntry>> {
               coverUrl: entry.coverUrl,
               latestChapter: entry.latestChapter,
               rating: entry.rating,
+              genres: entry.genres,
+              status: entry.status,
+              releaseYear: entry.releaseYear,
+              chapterCount: entry.chapterCount,
               section: entry.section,
               addedAt: entry.addedAt,
             )
@@ -54,15 +60,30 @@ class LibraryNotifier extends Notifier<Map<String, LibraryEntry>> {
     Manga? snapshot,
   }) {
     final String key = mangaKey(sourceId, mangaId);
+    // The card already fetched the facts of this work, so the saved copy is
+    // complete at once and the library tile needs no network.
+    final MangaMeta? meta = ref.read(mangaMetaStoreProvider).read(key);
     _save(<String, LibraryEntry>{
       ...state,
       key: LibraryEntry(
         mangaId: mangaId,
         sourceId: sourceId,
-        title: snapshot?.title ?? '',
-        coverUrl: snapshot?.coverUrl ?? '',
-        latestChapter: snapshot?.latestChapter ?? 0,
-        rating: snapshot?.rating ?? 0,
+        title: snapshot?.title ?? meta?.title ?? '',
+        coverUrl: snapshot?.coverUrl ?? meta?.coverUrl ?? '',
+        latestChapter: (snapshot?.latestChapter ?? 0) > 0
+            ? snapshot!.latestChapter
+            : meta?.latestChapter ?? 0,
+        rating: (snapshot?.rating ?? 0) > 0
+            ? snapshot!.rating
+            : meta?.rating ?? 0,
+        genres: snapshot?.genres.isNotEmpty ?? false
+            ? snapshot!.genres
+            : meta?.genres ?? const <String>[],
+        status: snapshot?.status ?? meta?.status,
+        releaseYear: snapshot?.releaseYear ?? meta?.releaseYear,
+        chapterCount: (snapshot?.chapterCount ?? 0) > 0
+            ? snapshot!.chapterCount
+            : meta?.chapterCount ?? 0,
         section: section,
         addedAt: DateTime.now(),
       ),
@@ -84,21 +105,36 @@ class LibraryNotifier extends Notifier<Map<String, LibraryEntry>> {
     });
   }
 
-  /// Fills the snapshot of an old entry once its source answers.
-  void updateSnapshot(String key, MangaDetails details) {
+  /// Fills what an old entry misses once, so the next read is offline.
+  void applyMeta(String key, MangaMeta meta) {
     final LibraryEntry? entry = state[key];
-    if (entry == null || entry.title.isNotEmpty) return;
+    if (entry == null) return;
+    final bool complete =
+        entry.title.isNotEmpty &&
+        entry.genres.isNotEmpty &&
+        entry.status != null &&
+        entry.releaseYear != null &&
+        entry.chapterCount > 0;
+    if (complete) return;
     _save(<String, LibraryEntry>{
       ...state,
       key: LibraryEntry(
         mangaId: entry.mangaId,
         sourceId: entry.sourceId,
-        title: details.title,
-        coverUrl: details.coverUrl,
-        latestChapter: details.chapters.isEmpty
+        title: entry.title.isEmpty ? meta.title ?? '' : entry.title,
+        coverUrl: entry.coverUrl.isEmpty
+            ? meta.coverUrl ?? ''
+            : entry.coverUrl,
+        latestChapter: entry.latestChapter > 0
             ? entry.latestChapter
-            : details.chapters.last.number,
-        rating: details.rating,
+            : meta.latestChapter ?? 0,
+        rating: entry.rating > 0 ? entry.rating : meta.rating,
+        genres: entry.genres.isEmpty ? meta.genres : entry.genres,
+        status: entry.status ?? meta.status,
+        releaseYear: entry.releaseYear ?? meta.releaseYear,
+        chapterCount: entry.chapterCount > 0
+            ? entry.chapterCount
+            : meta.chapterCount ?? 0,
         section: entry.section,
         addedAt: entry.addedAt,
       ),
@@ -128,26 +164,50 @@ final libraryEntryProvider = Provider.family<LibraryEntry?, String>((
   return ref.watch(libraryProvider)[key];
 });
 
-/// Old entries saved before this version have no snapshot. Their own source,
-/// active or not, fills it once, so the library shows every work.
+/// Keys that a running hydration already claimed.
+final Provider<Set<String>> hydratingKeysProvider = Provider<Set<String>>(
+  (Ref ref) => <String>{},
+);
+
+/// Old entries miss some fields. Their own source, active or not, fills them
+/// once, three requests at a time, and the result is saved for next time.
 final FutureProvider<void> libraryHydrationProvider = FutureProvider<void>((
   Ref ref,
 ) async {
   final List<LibraryEntry> missing = ref
       .watch(libraryProvider)
       .values
-      .where((LibraryEntry entry) => entry.title.isEmpty)
+      .where((LibraryEntry entry) => entry.needsSnapshot)
       .toList(growable: false);
-  for (final LibraryEntry entry in missing) {
-    try {
-      final MangaDetails details = await ref
-          .read(detailsRepositoryProvider(entry.key))
-          .fetchDetails(entry.mangaId);
-      ref.read(libraryProvider.notifier).updateSnapshot(entry.key, details);
-    } on Object {
-      // A removed source keeps the entry as it is.
-    }
-  }
+  final Set<String> claimed = ref.watch(hydratingKeysProvider);
+  final List<LibraryEntry> pending = missing
+      .where((LibraryEntry entry) => !claimed.contains(entry.key))
+      .toList(growable: false);
+  if (pending.isEmpty) return;
+  final MangaMetaStore store = ref.watch(mangaMetaStoreProvider);
+  final MetaRequestQueue queue = ref.watch(metaRequestQueueProvider);
+  await Future.wait(<Future<void>>[
+    for (final LibraryEntry entry in pending)
+      queue.run<void>(() async {
+        if (!claimed.add(entry.key)) return;
+        try {
+          MangaMeta? meta = store.read(entry.key);
+          if (meta == null) {
+            final source = ref.read(sourceByIdProvider(entry.sourceId));
+            if (source == null) return;
+            meta = await source.fetchMeta(entry.mangaId);
+            if (meta != null) store.write(entry.key, meta);
+          }
+          if (meta != null) {
+            ref.read(libraryProvider.notifier).applyMeta(entry.key, meta);
+          }
+        } on Object {
+          // A removed or offline source keeps the entry as it is.
+        } finally {
+          claimed.remove(entry.key);
+        }
+      }),
+  ]);
 });
 
 /// Library content grouped by section, newest addition first.
@@ -157,7 +217,8 @@ final Provider<Map<LibrarySection, List<Manga>>> librarySectionsProvider =
   final List<Manga> catalogue =
       ref.watch(latestMangaProvider).value?.items ?? const <Manga>[];
   final Map<String, Manga> byId = <String, Manga>{
-    for (final Manga manga in catalogue) manga.id: manga,
+    for (final Manga manga in catalogue)
+      mangaKey(manga.sourceId, manga.id): manga,
   };
 
   final Map<LibrarySection, List<Manga>> sections =
@@ -177,17 +238,17 @@ final Provider<Map<LibrarySection, List<Manga>>> librarySectionsProvider =
             sourceId: entry.sourceId,
             title: entry.title,
             coverUrl: entry.coverUrl,
-            genres: const <String>[],
+            genres: entry.genres,
             latestChapter: entry.latestChapter,
             updatedAt: null,
             isNew: false,
             description: '',
-            releaseYear: null,
+            releaseYear: entry.releaseYear,
             rating: entry.rating,
-            status: null,
+            status: entry.status,
+            chapterCount: entry.chapterCount,
           );
-    final Manga? manga =
-        snapshot ?? byId[entry.mangaId];
+    final Manga? manga = snapshot ?? byId[entry.key];
     if (manga != null) sections[entry.section]!.add(manga);
   }
   return sections;

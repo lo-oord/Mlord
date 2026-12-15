@@ -87,22 +87,24 @@ class _SavedTile extends ConsumerWidget {
     final AppLocalizations l10n = context.l10n;
     final MangaRef work = MangaRef.fromKey(manga.mangaId);
     final details = ref.watch(downloadedDetailsProvider(manga.mangaId)).value;
+    final stored = ref.watch(storedMangaProvider(manga.mangaId)).value;
 
     final Manga model = Manga(
       id: work.mangaId,
       sourceId: work.sourceId,
       title: details?.title ?? manga.title,
       coverUrl: manga.coverPath,
-      genres: details?.genres ?? const <String>[],
+      genres: details?.genres ?? stored?.genres ?? const <String>[],
       latestChapter: details?.chapters.isEmpty ?? true
           ? 0
           : details!.chapters.last.number,
       updatedAt: manga.updatedAt,
       isNew: false,
       description: details?.description ?? '',
-      releaseYear: details?.releaseYear,
-      rating: details?.rating ?? 0,
-      status: details?.status,
+      releaseYear: details?.releaseYear ?? stored?.releaseYear,
+      rating: details?.rating ?? stored?.rating ?? 0,
+      status: details?.status ?? stored?.status,
+      chapterCount: stored?.chapters.length ?? 0,
     );
 
     return MangaListTile(

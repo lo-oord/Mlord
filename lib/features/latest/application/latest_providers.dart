@@ -49,21 +49,25 @@ class LatestState {
 
 class LatestMangaNotifier extends AsyncNotifier<LatestState> {
   int _page = 1;
-  bool _fetching = false;
+  int _requestId = 0;
+  bool _refreshing = false;
 
   @override
   Future<LatestState> build() {
     // A source switch rebuilds this provider, so the old list is never shown
-    // with the new source.
+    // with the new source. A new generation also drops late answers.
     ref.watch(activeSourceProvider);
+    _requestId++;
     _page = 1;
     return _firstPage();
   }
 
+  Future<List<Manga>> _fetchPage(int page) {
+    return ref.read(mangaRepositoryProvider).fetchLatestManga(page: page);
+  }
+
   Future<LatestState> _firstPage() async {
-    final List<Manga> items = await ref
-        .watch(mangaRepositoryProvider)
-        .fetchLatestManga();
+    final List<Manga> items = await _fetchPage(1);
     ref.read(sourceFailuresProvider.notifier).reset();
     return LatestState(
       items: _unique(items),
@@ -72,38 +76,41 @@ class LatestMangaNotifier extends AsyncNotifier<LatestState> {
   }
 
   /// Keeps the current list on screen while the pull-to-refresh runs.
+  ///
+  /// A refresh starts a new generation, so a page that was still loading
+  /// from the old list can never be appended after the fresh first page.
   Future<void> refresh() async {
-    if (_fetching) return;
-    _fetching = true;
+    if (_refreshing) return;
+    _refreshing = true;
+    final int id = ++_requestId;
+    _page = 1;
     try {
-      _page = 1;
-      state = AsyncData<LatestState>(await _firstPage());
+      final LatestState fresh = await _firstPage();
+      if (id != _requestId) return;
+      state = AsyncData<LatestState>(fresh);
     } on Object catch (error, stackTrace) {
+      if (id != _requestId) return;
       ref.read(sourceFailuresProvider.notifier).report();
       state = AsyncError<LatestState>(error, stackTrace);
     } finally {
-      _fetching = false;
+      _refreshing = false;
     }
   }
 
-  /// Adds the next page. A second call while one runs is ignored.
+  /// Adds the next page. Pages append in order; a page from an older
+  /// generation or a second call while one runs is ignored.
   Future<void> loadMore() async {
     final LatestState? current = state.value;
-    if (current == null ||
-        !current.hasMore ||
-        current.loadingMore ||
-        _fetching) {
-      return;
-    }
-    _fetching = true;
+    if (current == null || !current.hasMore || current.loadingMore) return;
+    final int id = _requestId;
+    final int page = _page + 1;
     state = AsyncData<LatestState>(
       current.copyWith(loadingMore: true, loadMoreFailed: false),
     );
     try {
-      final List<Manga> next = await ref
-          .read(mangaRepositoryProvider)
-          .fetchLatestManga(page: _page + 1);
-      _page++;
+      final List<Manga> next = await _fetchPage(page);
+      if (id != _requestId) return;
+      _page = page;
       state = AsyncData<LatestState>(
         current.copyWith(
           items: _unique(<Manga>[...current.items, ...next]),
@@ -112,21 +119,22 @@ class LatestMangaNotifier extends AsyncNotifier<LatestState> {
         ),
       );
     } on Object {
+      if (id != _requestId) return;
       ref.read(sourceFailuresProvider.notifier).report();
       state = AsyncData<LatestState>(
         current.copyWith(loadingMore: false, loadMoreFailed: true),
       );
-    } finally {
-      _fetching = false;
     }
   }
 
-  /// Drops rows that repeat the same work and chapter number.
+  /// Drops rows that repeat the same work and chapter number, keeping the
+  /// first position the source gave. The order itself is never changed.
   List<Manga> _unique(List<Manga> input) {
     final Set<String> seen = <String>{};
     final List<Manga> result = <Manga>[];
     for (final Manga manga in input) {
-      final String key = '${manga.id}#${manga.latestChapter}';
+      final String key =
+          '${manga.sourceId}|${manga.id}#${manga.latestChapter}';
       if (seen.add(key)) result.add(manga);
     }
     return result;

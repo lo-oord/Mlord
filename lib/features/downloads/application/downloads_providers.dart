@@ -172,6 +172,15 @@ final downloadedDetailsProvider = FutureProvider.family<MangaDetails?, String>((
   );
 });
 
+/// The full saved record, before the chapter list is limited to this device.
+final storedMangaProvider = FutureProvider.family<MangaDetails?, String>((
+  Ref ref,
+  String mangaId,
+) async {
+  ref.watch(downloadSnapshotProvider);
+  return ref.watch(downloadStoreProvider).readManga(mangaId);
+});
+
 /// Local page files of one chapter, or null when the chapter is not complete.
 final localPagesProvider =
     FutureProvider.family<List<String>?, (String, double)>((

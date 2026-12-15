@@ -37,6 +37,9 @@ abstract interface class MangaSource
   /// Headers the source needs for its images and downloads.
   Map<String, String> get imageHeaders;
 
+  /// The latest list of this source, already ordered newest first by the
+  /// source itself. The app keeps this order and does not sort it.
+  ///
   /// One work with its chapters, the same data as [fetchDetails].
   Future<List<MangaChapter>> fetchChapters(String mangaId);
 }
