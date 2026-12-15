@@ -81,7 +81,12 @@ class OverlayImageProvider extends ImageProvider<OverlayImageProvider> {
 
   List<Map<String, Object?>> _parseOverlays(String rawFragment) {
     try {
-      final Object? decoded = jsonDecode(Uri.decodeComponent(rawFragment));
+      Object? decoded;
+      try {
+        decoded = jsonDecode(rawFragment);
+      } on Object {
+        decoded = jsonDecode(Uri.decodeComponent(rawFragment));
+      }
       if (decoded is! List) return const <Map<String, Object?>>[];
       return <Map<String, Object?>>[
         for (final Object? item in decoded)
@@ -175,7 +180,12 @@ class OverlayImageProvider extends ImageProvider<OverlayImageProvider> {
     final double pitch = lineHeight * size;
     final double firstCenter =
         boxHeight / 2 - pitch * lines.length / 2 + pitch / 2;
-    final double angle = _num(bubble['angle']) * math.pi / 180;
+    final double angle =
+        (bubble['angle'] != null
+            ? _num(bubble['angle'])
+            : _num(bubble['rotate'])) *
+        math.pi /
+        180;
 
     canvas.save();
     canvas.translate(left, top);
