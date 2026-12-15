@@ -49,11 +49,20 @@ abstract final class AppSources {
     language: 'ar',
   );
 
+  static const SourceInfo mangaswat = SourceInfo(
+    id: 'mangaswat',
+    name: 'MangaSwat',
+    logoAsset: 'assets/sources/mangaswat.png',
+    homepage: 'https://meshmanga.com',
+    language: 'ar',
+  );
+
   static const List<SourceInfo> all = <SourceInfo>[
     teamX,
     mangatek,
     azora,
     kawiimanga,
+    mangaswat,
   ];
 
   static SourceInfo? byId(String id) {
