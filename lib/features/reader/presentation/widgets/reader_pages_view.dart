@@ -113,7 +113,7 @@ class _ReaderPagesViewState extends ConsumerState<ReaderPagesView> {
     ).hitTest(scroll.pixels + scroll.viewportDimension / 2);
     if (hit == null) return;
     widget.onPosition(hit.chapter, hit.page, hit.pageCount, hit.progress);
-    _warm(hit: hit, aspects: aspects);
+    _warm(hit: hit, aspectsCache: aspects);
   }
 
   /// Warms only the window of six pages around the reading position, nearest
@@ -130,7 +130,7 @@ class _ReaderPagesViewState extends ConsumerState<ReaderPagesView> {
 
     final int radius = math.min(_windowRadius, pages.length - 1);
     final String signature =
-        '${current.chapter}_${current.page}_$radius_${widget.state.version}';
+        '${current.chapter}_${current.page}_${radius}_${widget.state.version}';
     if (signature == _focusSignature) return;
     _focusSignature = signature;
 

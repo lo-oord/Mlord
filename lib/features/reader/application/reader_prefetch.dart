@@ -40,7 +40,7 @@ class ReaderPrefetch {
 
     // Drop queued pages that left the window.
     _waiting.removeWhere((_Job job) => !wanted.contains(job.url));
-    final List<String> waiting = <String>{
+    final Set<String> waiting = <String>{
       for (final _Job job in _waiting) job.url,
     };
 

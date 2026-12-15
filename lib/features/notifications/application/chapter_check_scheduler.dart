@@ -2,8 +2,6 @@ import 'dart:io';
 
 import 'package:workmanager/workmanager.dart';
 
-import 'notification_worker.dart';
-
 /// Unique name of the one periodic chapter check task.
 const String kChapterCheckTaskUniqueName = 'mlord.newChaptersCheck';
 const String kChapterCheckTaskName = 'mlordCheckNewChapters';

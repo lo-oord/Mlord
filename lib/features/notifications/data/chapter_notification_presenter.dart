@@ -20,7 +20,6 @@ class PluginChapterNotifier {
   static const String _icon = 'ic_stat_mlord';
   static const int _summaryId = 950001;
   static const int _maxItems = 8;
-  static const int _coverSide = 256;
 
   bool get _androidReady => !kIsWeb && Platform.isAndroid;
 
