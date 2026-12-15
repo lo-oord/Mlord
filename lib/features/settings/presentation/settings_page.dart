@@ -12,10 +12,10 @@ import '../application/cache_providers.dart';
 import '../application/settings_providers.dart';
 import '../domain/app_settings.dart';
 import 'widgets/cache_tile.dart';
-import 'widgets/coming_soon_tile.dart';
 import 'widgets/download_settings_tiles.dart';
 import 'widgets/font_size_tile.dart';
 import 'widgets/language_tile.dart';
+import 'widgets/notification_settings_tiles.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/settings_badge.dart';
 import 'widgets/settings_section.dart';
@@ -135,28 +135,10 @@ class SettingsPage extends ConsumerWidget {
                     SettingsSection(
                       title: l10n.settingsSectionNotifications,
                       // ignore: sort_child_properties_last
-                      children: <Widget>[
-                        SettingsSwitchTile(
-                          icon: PhosphorIconsRegular.bellRinging,
-                          title: l10n.settingsNotificationsEnable,
-                          value: settings.notificationsEnabled,
-                          onChanged: notifier.setNotificationsEnabled,
-                        ),
-                        SettingsSwitchTile(
-                          icon: PhosphorIconsRegular.bookmarks,
-                          title: l10n.settingsNotificationsChapters,
-                          value: settings.notifyNewChapters,
-                          enabled: settings.notificationsEnabled,
-                          onChanged: notifier.setNotifyNewChapters,
-                        ),
-                        SettingsSwitchTile(
-                          icon: PhosphorIconsRegular.arrowClockwise,
-                          title: l10n.settingsNotificationsUpdates,
-                          value: settings.notifyUpdates,
-                          enabled: settings.notificationsEnabled,
-                          onChanged: notifier.setNotifyUpdates,
-                        ),
-                      ],
+                      children: notificationSettingsTiles(
+                        context: context,
+                        ref: ref,
+                      ),
                       footer: Text(
                         l10n.settingsNotificationsNote,
                         style: AppTextStyles.label.copyWith(
@@ -212,18 +194,6 @@ class _AboutSection extends StatelessWidget {
           title: l10n.appName,
           subtitle: version.isEmpty ? null : l10n.settingsVersion(version),
           showChevron: false,
-        ),
-        ComingSoonTile(
-          icon: PhosphorIconsRegular.star,
-          title: l10n.settingsAboutRate,
-        ),
-        ComingSoonTile(
-          icon: PhosphorIconsRegular.chatCircle,
-          title: l10n.settingsAboutContact,
-        ),
-        ComingSoonTile(
-          icon: PhosphorIconsRegular.shieldCheck,
-          title: l10n.settingsAboutTerms,
         ),
       ],
       footer: version.isEmpty

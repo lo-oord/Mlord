@@ -8,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/domain/manga.dart';
 import '../../../core/domain/source_ref.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/utils/share_actions.dart';
 import '../../../core/utils/snackbars.dart';
 import '../../../core/widgets/app_popup_menu.dart';
 import '../application/library_providers.dart';
@@ -162,7 +163,7 @@ Future<void> showLatestMangaActions({
     AppPopupAction(
       label: context.l10n.menuShare,
       icon: PhosphorIconsRegular.shareNetwork,
-      onSelected: () => showComingSoonSnackBar(context),
+      onSelected: () => shareWork(context, title: manga.title),
     ),
   ];
 

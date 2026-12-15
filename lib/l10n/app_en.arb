@@ -5,7 +5,6 @@
   "tabExplore": "Explore",
   "tabLibrary": "Library",
   "tabSettings": "Settings",
-  "comingSoon": "Coming soon",
   "retry": "Retry",
   "cancel": "Cancel",
   "undo": "Undo",
@@ -18,7 +17,6 @@
   "latestEmptyDescription": "Check back later. New chapters appear here first.",
   "latestErrorTitle": "Could not load the latest",
   "latestErrorDescription": "Check your connection and try again.",
-  "mangaDetailsSoon": "Manga details and chapters arrive in a later stage.",
   "chapterNumber": "Chapter {number}",
   "@chapterNumber": {
     "placeholders": {
@@ -242,8 +240,7 @@
   "settingsDownloads": "Manage downloads",
   "settingsNotificationsEnable": "Enable notifications",
   "settingsNotificationsChapters": "New chapters in my library",
-  "settingsNotificationsUpdates": "App updates",
-  "settingsNotificationsNote": "Real notifications are enabled in a later stage.",
+  "settingsNotificationsNote": "Your library is checked in the background. The system may delay a check to save battery.",
   "settingsVersion": "Version {version}",
   "@settingsVersion": {
     "placeholders": {
@@ -252,9 +249,6 @@
       }
     }
   },
-  "settingsAboutRate": "Rate the app",
-  "settingsAboutContact": "Contact us",
-  "settingsAboutTerms": "Terms and privacy",
   "settingsAboutFooter": "Mlord • {version}",
   "@settingsAboutFooter": {
     "placeholders": {
@@ -404,8 +398,8 @@
   "downloadsConcurrent": "Parallel downloads",
   "downloadsNotifications": "Download notifications",
   "downloadsPermissions": "Permissions",
-  "downloadsPermissionsTitle": "Background downloads",
-  "downloadsPermissionsSubtitle": "Allow notifications and background work so downloads finish.",
+  "downloadsPermissionsTitle": "Notifications and background work",
+  "downloadsPermissionsSubtitle": "Allow notifications and background work so downloads finish and new chapters arrive.",
   "downloadsPermissionNotifications": "Notifications",
   "downloadsPermissionNotificationsBody": "To show download progress in the notification bar.",
   "downloadsPermissionBattery": "Turn off battery optimization",
@@ -636,5 +630,75 @@
       }
     }
   },
-  "downloadsFailedNoProgress": "Failed: no progress for 30 seconds"
+  "downloadsFailedNoProgress": "Failed: no progress for 30 seconds",
+  "notificationsPermissionDeniedHint": "Notification permission was not granted, so notifications stay off.",
+  "settingsNotificationsInterval": "Check frequency",
+  "settingsNotificationsInterval20": "Every 20 minutes",
+  "settingsNotificationsInterval60": "Every hour",
+  "settingsNotificationsInterval180": "Every 3 hours",
+  "downloadsPermissionOemNote": "On some phones (Xiaomi, Huawei, Oppo, Vivo, Samsung), turn off battery optimization and allow auto-start for Mlord so notifications arrive on time.",
+  "notifChannelName": "New chapters",
+  "notifChannelDescription": "Alerts when a work in your library gets a new chapter.",
+  "notifSingleChapter": "Chapter {number} is available now 🎉🎉",
+  "notifTwoChapters": "Chapters {first} and {second} are available now 🎉🎉",
+  "notifChapterRange": "Chapters {from}–{to} are available now 🎉🎉",
+  "notifManyChapters": "{count} new chapters are available now 🎉🎉",
+  "notifSummaryWorks": "{count} works have new chapters",
+  "notifMoreWorks": "and {count} more works",
+  "shareWorkText": "Read {title} on Mlord",
+  "@notifSingleChapter": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "@notifTwoChapters": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "@notifChapterRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "@notifManyChapters": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@notifSummaryWorks": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@notifMoreWorks": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@shareWorkText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

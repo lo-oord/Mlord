@@ -14,7 +14,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/size_format.dart';
-import '../../../core/utils/snackbars.dart';
+import '../../../core/utils/share_actions.dart';
 import '../../../core/widgets/app_skeleton.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../../../core/widgets/app_toast.dart';
@@ -661,7 +661,10 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                             semanticLabel: context.l10n.detailsShare,
                             dark: true,
                             size: 44,
-                            onPressed: () => showComingSoonSnackBar(context),
+                            onPressed: () => shareWork(
+                              context,
+                              title: details.title,
+                            ),
                           ),
                   ),
                 ),

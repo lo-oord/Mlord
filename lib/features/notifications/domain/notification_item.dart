@@ -9,6 +9,7 @@ class NotificationItem {
     required this.createdAt,
     this.isRead = false,
     this.mangaId,
+    this.chapter,
   });
 
   factory NotificationItem.fromJson(Map<String, Object?> json) {
@@ -25,6 +26,7 @@ class NotificationItem {
           DateTime.now(),
       isRead: json['isRead'] as bool? ?? false,
       mangaId: json['mangaId'] as String?,
+      chapter: (json['chapter'] as num?)?.toDouble(),
     );
   }
 
@@ -34,7 +36,12 @@ class NotificationItem {
   final String body;
   final DateTime createdAt;
   final bool isRead;
+
+  /// Composite work key: `sourceId|mangaId`.
   final String? mangaId;
+
+  /// Chapter that the notification opens, when it is a new chapter alert.
+  final double? chapter;
 
   NotificationItem copyWith({bool? isRead}) {
     return NotificationItem(
@@ -45,6 +52,7 @@ class NotificationItem {
       createdAt: createdAt,
       isRead: isRead ?? this.isRead,
       mangaId: mangaId,
+      chapter: chapter,
     );
   }
 
@@ -56,5 +64,6 @@ class NotificationItem {
         'createdAt': createdAt.toIso8601String(),
         'isRead': isRead,
         'mangaId': mangaId,
+        'chapter': chapter,
       };
 }

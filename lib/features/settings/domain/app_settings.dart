@@ -36,6 +36,7 @@ class AppSettings {
     this.languageCode = 'ar',
     this.notificationsEnabled = false,
     this.notifyNewChapters = true,
+    this.notificationIntervalMinutes = 20,
     this.notifyUpdates = true,
     this.wifiOnlyImages = false,
     this.downloadConcurrentChapters = 1,
@@ -62,6 +63,7 @@ class AppSettings {
   final String languageCode;
   final bool notificationsEnabled;
   final bool notifyNewChapters;
+  final int notificationIntervalMinutes;
   final bool notifyUpdates;
   final bool wifiOnlyImages;
   final int downloadConcurrentChapters;
@@ -104,6 +106,7 @@ class AppSettings {
     String? languageCode,
     bool? notificationsEnabled,
     bool? notifyNewChapters,
+    int? notificationIntervalMinutes,
     bool? notifyUpdates,
     bool? wifiOnlyImages,
     int? downloadConcurrentChapters,
@@ -128,6 +131,8 @@ class AppSettings {
       languageCode: languageCode ?? this.languageCode,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       notifyNewChapters: notifyNewChapters ?? this.notifyNewChapters,
+      notificationIntervalMinutes:
+          notificationIntervalMinutes ?? this.notificationIntervalMinutes,
       notifyUpdates: notifyUpdates ?? this.notifyUpdates,
       wifiOnlyImages: wifiOnlyImages ?? this.wifiOnlyImages,
       downloadConcurrentChapters:

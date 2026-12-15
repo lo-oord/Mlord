@@ -125,11 +125,6 @@ abstract class AppLocalizations {
   /// **'الإعدادات'**
   String get tabSettings;
 
-  /// No description provided for @comingSoon.
-  ///
-  /// In ar, this message translates to:
-  /// **'قريبًا'**
-  String get comingSoon;
 
   /// No description provided for @retry.
   ///
@@ -203,11 +198,6 @@ abstract class AppLocalizations {
   /// **'تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.'**
   String get latestErrorDescription;
 
-  /// No description provided for @mangaDetailsSoon.
-  ///
-  /// In ar, this message translates to:
-  /// **'ستظهر تفاصيل المانجا والفصول في مرحلة قادمة.'**
-  String get mangaDetailsSoon;
 
   /// No description provided for @chapterNumber.
   ///
@@ -959,11 +949,6 @@ abstract class AppLocalizations {
   /// **'فصول جديدة لأعمال مكتبتي'**
   String get settingsNotificationsChapters;
 
-  /// No description provided for @settingsNotificationsUpdates.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحديثات التطبيق'**
-  String get settingsNotificationsUpdates;
 
   /// No description provided for @settingsNotificationsNote.
   ///
@@ -977,23 +962,8 @@ abstract class AppLocalizations {
   /// **'الإصدار {version}'**
   String settingsVersion(String version);
 
-  /// No description provided for @settingsAboutRate.
-  ///
-  /// In ar, this message translates to:
-  /// **'تقييم التطبيق'**
-  String get settingsAboutRate;
 
-  /// No description provided for @settingsAboutContact.
-  ///
-  /// In ar, this message translates to:
-  /// **'تواصل معنا'**
-  String get settingsAboutContact;
 
-  /// No description provided for @settingsAboutTerms.
-  ///
-  /// In ar, this message translates to:
-  /// **'الشروط والخصوصية'**
-  String get settingsAboutTerms;
 
   /// No description provided for @settingsAboutFooter.
   ///
@@ -2182,6 +2152,44 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'فشل: لا يوجد تقدم منذ 30 ثانية'**
   String get downloadsFailedNoProgress;
+
+  /// No description provided for @notificationsPermissionDeniedHint.
+  String get notificationsPermissionDeniedHint;
+
+  /// No description provided for @settingsNotificationsInterval.
+  String get settingsNotificationsInterval;
+
+  /// No description provided for @settingsNotificationsInterval20.
+  String get settingsNotificationsInterval20;
+
+  /// No description provided for @settingsNotificationsInterval60.
+  String get settingsNotificationsInterval60;
+
+  /// No description provided for @settingsNotificationsInterval180.
+  String get settingsNotificationsInterval180;
+
+  /// No description provided for @downloadsPermissionOemNote.
+  String get downloadsPermissionOemNote;
+
+  /// No description provided for @notifChannelName.
+  String get notifChannelName;
+
+  /// No description provided for @notifChannelDescription.
+  String get notifChannelDescription;
+
+  String notifSingleChapter(String number);
+
+  String notifTwoChapters(String first, String second);
+
+  String notifChapterRange(String from, String to);
+
+  String notifManyChapters(String count);
+
+  String notifSummaryWorks(String count);
+
+  String notifMoreWorks(String count);
+
+  String shareWorkText(String title);
 }
 
 class _AppLocalizationsDelegate

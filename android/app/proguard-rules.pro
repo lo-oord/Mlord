@@ -34,3 +34,9 @@
 -keep class com.dexterous.flutterlocalnotifications.** { *; }
 -keep class com.google.gson.** { *; }
 -dontwarn com.google.gson.**
+
+# WorkManager runs the periodic chapter check in a background Flutter engine.
+-keep class dev.fluttercommunity.workmanager.** { *; }
+-dontwarn dev.fluttercommunity.workmanager.**
+-keep class androidx.work.** { *; }
+-dontwarn androidx.work.**

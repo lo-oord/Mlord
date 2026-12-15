@@ -37,14 +37,25 @@ class DownloadNotifications {
   static const String progressChannel = 'mlord_downloads_progress';
   static const String resultChannel = 'mlord_downloads_results';
   static const String errorChannel = 'mlord_downloads_errors';
+  static const String chapterChannel = 'mlord_new_chapters';
   static const String _icon = 'ic_stat_mlord';
   static const int _maxCoverSide = 256;
 
   final FlutterLocalNotificationsPlugin _plugin;
   final Map<String, String> _scaledCovers = <String, String>{};
 
+  /// The one initialized notifications plugin of the app.
+  FlutterLocalNotificationsPlugin get plugin => _plugin;
+
   /// Called when the user taps a notification. The value is the work key.
   ValueChanged<String>? onOpenWork;
+
+  /// Called when the user taps a new chapter notification.
+  ValueChanged<String>? onChapterOpen;
+
+  /// Payload of a chapter notification that launched the app, kept until the
+  /// coordinator is ready to navigate.
+  String? _launchChapterPayload;
 
   /// Called when the user taps an action. The value is `action:jobId`.
   ValueChanged<String>? onAction;
@@ -73,6 +84,18 @@ class DownloadNotifications {
         _handleResponse(response);
       },
     );
+    try {
+      final NotificationAppLaunchDetails? launch = await _plugin
+          .getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp ?? false) {
+        final String? payload = launch?.notificationResponse?.payload;
+        if (payload != null && payload.startsWith('nl:')) {
+          _dispatchChapter(payload);
+        }
+      }
+    } on Object {
+      // A missing launch payload only means the app opens on its home tab.
+    }
     final AndroidFlutterLocalNotificationsPlugin? androidPlugin = _plugin
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
@@ -115,7 +138,54 @@ class DownloadNotifications {
       onAction?.call(actionId);
       return;
     }
-    if (payload != null && payload.isNotEmpty) onOpenWork?.call(payload);
+    if (payload == null || payload.isEmpty) return;
+    if (payload.startsWith('nl:')) {
+      _dispatchChapter(payload);
+      return;
+    }
+    onOpenWork?.call(payload);
+  }
+
+  void _dispatchChapter(String payload) {
+    final ValueChanged<String>? handler = onChapterOpen;
+    if (handler != null) {
+      handler(payload);
+    } else {
+      _launchChapterPayload = payload;
+    }
+  }
+
+  /// Returns and clears the chapter payload that launched the app.
+  String? takePendingChapterPayload() {
+    final String? payload = _launchChapterPayload;
+    _launchChapterPayload = null;
+    return payload;
+  }
+
+  /// Creates the "New chapters" channel with its localized name.
+  Future<void> ensureChapterChannel({
+    required String name,
+    required String description,
+  }) async {
+    if (!_androidReady) return;
+    await init();
+    try {
+      final AndroidFlutterLocalNotificationsPlugin? androidPlugin = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      await androidPlugin?.createNotificationChannel(
+        AndroidNotificationChannel(
+          chapterChannel,
+          name,
+          description: description,
+          importance: Importance.high,
+          playSound: true,
+        ),
+      );
+    } on Object {
+      // The channel is also created by the background worker when needed.
+    }
   }
 
   /// A single system prompt on Android 13 and newer.

@@ -459,6 +459,14 @@ class TeamXRepository
 
   // =============================== Reader ===============================
 
+  /// Fresh chapter list, used by the new-chapter checks. It does not read or
+  /// fill the details cache, so a new release appears without a restart.
+  Future<List<MangaChapter>> fetchChaptersFresh(String mangaId) async {
+    final String path = '/series/$mangaId';
+    final dom.Document document = await _page(path);
+    return _fetchChapters(document, path, mangaId);
+  }
+
   @override
   Future<List<double>> getChapters(String mangaId) async {
     final MangaDetails details = await fetchDetails(mangaId);

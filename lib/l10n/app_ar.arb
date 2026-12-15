@@ -5,7 +5,6 @@
   "tabExplore": "استكشف",
   "tabLibrary": "مكتبتي",
   "tabSettings": "الإعدادات",
-  "comingSoon": "قريبًا",
   "retry": "إعادة المحاولة",
   "cancel": "إلغاء",
   "undo": "تراجع",
@@ -18,7 +17,6 @@
   "latestEmptyDescription": "عد قريبًا، ستظهر هنا الفصول الجديدة أولًا.",
   "latestErrorTitle": "تعذر تحميل الأحدث",
   "latestErrorDescription": "تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.",
-  "mangaDetailsSoon": "ستظهر تفاصيل المانجا والفصول في مرحلة قادمة.",
   "chapterNumber": "الفصل {number}",
   "@chapterNumber": {
     "placeholders": {
@@ -242,8 +240,7 @@
   "settingsDownloads": "إدارة التحميلات",
   "settingsNotificationsEnable": "تفعيل الإشعارات",
   "settingsNotificationsChapters": "فصول جديدة لأعمال مكتبتي",
-  "settingsNotificationsUpdates": "تحديثات التطبيق",
-  "settingsNotificationsNote": "الإشعارات الفعلية ستُفعَّل في مرحلة لاحقة.",
+  "settingsNotificationsNote": "يعمل الفحص في الخلفية كل الفترة المختارة، وقد يؤخره النظام لتوفير البطارية.",
   "settingsVersion": "الإصدار {version}",
   "@settingsVersion": {
     "placeholders": {
@@ -252,9 +249,6 @@
       }
     }
   },
-  "settingsAboutRate": "تقييم التطبيق",
-  "settingsAboutContact": "تواصل معنا",
-  "settingsAboutTerms": "الشروط والخصوصية",
   "settingsAboutFooter": "Mlord • {version}",
   "@settingsAboutFooter": {
     "placeholders": {
@@ -452,8 +446,8 @@
   "downloadsConcurrent": "التنزيلات المتزامنة",
   "downloadsNotifications": "إشعارات التنزيل",
   "downloadsPermissions": "الصلاحيات",
-  "downloadsPermissionsTitle": "تنزيل في الخلفية",
-  "downloadsPermissionsSubtitle": "اسمح بالإشعارات والعمل في الخلفية ليكمل التنزيل.",
+  "downloadsPermissionsTitle": "الإشعارات والعمل في الخلفية",
+  "downloadsPermissionsSubtitle": "اسمح بالإشعارات والعمل في الخلفية ليكمل التنزيل وتصل إشعارات الفصول.",
   "downloadsPermissionNotifications": "الإشعارات",
   "downloadsPermissionNotificationsBody": "لعرض تقدم التنزيل في شريط الإشعارات.",
   "downloadsPermissionBattery": "تعطيل تحسين البطارية",
@@ -684,5 +678,75 @@
       }
     }
   },
-  "downloadsFailedNoProgress": "فشل: لا يوجد تقدم منذ 30 ثانية"
+  "downloadsFailedNoProgress": "فشل: لا يوجد تقدم منذ 30 ثانية",
+  "notificationsPermissionDeniedHint": "لم يُمنح إذن الإشعارات، لذا بقيت الإشعارات متوقفة.",
+  "settingsNotificationsInterval": "تكرار الفحص",
+  "settingsNotificationsInterval20": "كل 20 دقيقة",
+  "settingsNotificationsInterval60": "كل ساعة",
+  "settingsNotificationsInterval180": "كل 3 ساعات",
+  "downloadsPermissionOemNote": "على بعض الهواتف (Xiaomi وHuawei وOppo وVivo وSamsung) عطّل تحسين البطارية وفعّل التشغيل التلقائي لـ Mlord حتى تصل الإشعارات في وقتها.",
+  "notifChannelName": "فصول جديدة",
+  "notifChannelDescription": "إشعار عند صدور فصل جديد لعمل في مكتبتك.",
+  "notifSingleChapter": "الفصل {number} متوفر الآن 🎉🎉",
+  "notifTwoChapters": "الفصلان {first} و{second} متوفران الآن 🎉🎉",
+  "notifChapterRange": "الفصول {from} – {to} متوفرة الآن 🎉🎉",
+  "notifManyChapters": "{count} فصول جديدة متوفرة الآن 🎉🎉",
+  "notifSummaryWorks": "{count} أعمال فيها فصول جديدة",
+  "notifMoreWorks": "و{count} أعمال أخرى",
+  "shareWorkText": "اقرأ {title} على Mlord",
+  "@notifSingleChapter": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "@notifTwoChapters": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "@notifChapterRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "@notifManyChapters": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@notifSummaryWorks": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@notifMoreWorks": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@shareWorkText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

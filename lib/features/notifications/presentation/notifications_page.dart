@@ -212,7 +212,7 @@ class _NotificationList extends ConsumerWidget {
                   context.push(
                     AppRoutes.reader(
                       work.mangaId,
-                      _readerChapter(ref, work.key),
+                      item.chapter ?? _readerChapter(ref, work.key),
                       source: work.sourceId,
                     ),
                   );

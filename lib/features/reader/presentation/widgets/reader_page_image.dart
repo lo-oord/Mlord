@@ -9,7 +9,6 @@ import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../application/reader_aspect_cache.dart';
-import '../../application/reader_prefetch.dart';
 import '../../domain/reader_page.dart';
 import '../reader_metrics.dart';
 import '../reader_palette.dart';
@@ -21,8 +20,6 @@ class ReaderPageImage extends ConsumerStatefulWidget {
     required this.page,
     required this.metrics,
     required this.palette,
-    this.ahead = const <ReaderPage>[],
-    this.behind = const <ReaderPage>[],
     this.pageNumber = 0,
     this.pageCount = 0,
     this.forcedHeight,
@@ -33,12 +30,6 @@ class ReaderPageImage extends ConsumerStatefulWidget {
   final ReaderPage page;
   final ReaderMetrics metrics;
   final ReaderPalette palette;
-
-  /// Pages after this one, warmed first.
-  final List<ReaderPage> ahead;
-
-  /// Pages before this one, warmed second.
-  final List<ReaderPage> behind;
   final int pageNumber;
   final int pageCount;
 
@@ -61,24 +52,25 @@ class _ReaderPageImageState extends ConsumerState<ReaderPageImage> {
   String get _url => widget.page.url;
   bool get _local => _url.startsWith('/');
 
-  ImageProvider<Object> get _provider =>
-      _local ? FileImage(File(_url)) : CachedNetworkImageProvider(_url);
+  /// Same resized provider the page widget uses, so watching the size is a
+  /// cache hit after the prefetch instead of a second download.
+  ImageProvider<Object> get _provider {
+    final ImageProvider<Object> base = _local
+        ? FileImage(File(_url))
+        : CachedNetworkImageProvider(_url);
+    return ResizeImage.resizeIfNeeded(
+      widget.metrics.memCacheWidth(widget.page),
+      null,
+      base,
+    );
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_resolved) return;
     _resolved = true;
-    _warmNeighbours();
     _watchSize();
-  }
-
-  void _warmNeighbours() {
-    final ReaderPrefetch prefetch = ref.read(readerPrefetchProvider);
-    prefetch.warm(createLocalImageConfiguration(context), <ReaderPage>[
-      ...widget.ahead,
-      ...widget.behind,
-    ]);
   }
 
   /// Reads the decoded size once, so the reserved height can be corrected.

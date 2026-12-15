@@ -34,6 +34,11 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setNotifyNewChapters(bool enabled) =>
       _save(state.copyWith(notifyNewChapters: enabled));
 
+  void setNotificationIntervalMinutes(int minutes) {
+    if (minutes != 20 && minutes != 60 && minutes != 180) return;
+    _save(state.copyWith(notificationIntervalMinutes: minutes));
+  }
+
   void setNotifyUpdates(bool enabled) =>
       _save(state.copyWith(notifyUpdates: enabled));
 

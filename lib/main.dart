@@ -1,11 +1,15 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:workmanager/workmanager.dart';
 
 import 'app.dart';
 import 'core/storage/preferences_provider.dart';
 import 'features/downloads/application/downloads_providers.dart';
 import 'features/downloads/data/download_store.dart';
+import 'features/notifications/application/notification_worker.dart';
 import 'features/settings/data/shared_prefs_user_stats_repository.dart';
 
 Future<void> main() async {
@@ -17,6 +21,9 @@ Future<void> main() async {
   imageCache.maximumSizeBytes = 150 * 1024 * 1024;
   final DownloadStore downloadStore = DownloadStore();
   await downloadStore.open();
+  if (Platform.isAndroid) {
+    await Workmanager().initialize(mlordNotificationCallbackDispatcher);
+  }
   runApp(
     ProviderScope(
       overrides: [

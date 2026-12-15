@@ -19,6 +19,7 @@ import '../../../core/domain/source_ref.dart';
 import '../../manga_details/domain/manga_details.dart';
 import '../../settings/application/settings_providers.dart';
 import '../../settings/domain/app_settings.dart';
+import '../application/reader_aspect_cache.dart';
 import '../application/reader_controller.dart';
 import '../application/reader_progress_providers.dart';
 import '../application/reading_time_providers.dart';
@@ -297,13 +298,49 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
       metrics: metrics,
       showDivider: ref.read(settingsProvider).readerShowDivider,
       knownHeights: _heights,
+      aspects: ref.read(readerAspectCacheProvider),
     );
+  }
+
+  /// Builds the list at the saved page directly through the initial scroll
+  /// offset, so the top of the chapter is never laid out or downloaded first.
+  ScrollController _scrollFor(ReaderState state, ReaderMetrics metrics) {
+    final ScrollController? existing = _scroll;
+    if (existing != null) return existing;
+    double initialOffset = 0;
+    if (!_restored && _initialPage > 0) {
+      final ReaderOffsets offsets = _offsets(state, metrics);
+      final int count = state.chapter(state.anchorChapter)?.pages?.length ?? 0;
+      if (count > 0) {
+        final int page = _initialPage.clamp(0, count - 1);
+        initialOffset = offsets.offsetOfPage(state.anchorChapter, page);
+        if (initialOffset < 0) initialOffset = 0;
+      }
+    }
+    final ScrollController controller = ScrollController(
+      initialScrollOffset: initialOffset,
+    );
+    _scroll = controller;
+    return controller;
   }
 
   void _restoreProgress(ReaderState state, ReaderMetrics metrics) {
     if (_restored) return;
     final ReaderChapter? anchor = state.chapter(state.anchorChapter);
     if (anchor == null || !anchor.isLoaded) return;
+    if (_scroll == null && _initialPage > 0) {
+      final int count = anchor.pages?.length ?? 0;
+      double offset = 0;
+      if (count > 0) {
+        offset = _offsets(
+          state,
+          metrics,
+        ).offsetOfPage(state.anchorChapter, _initialPage.clamp(0, count - 1));
+      }
+      _scroll = ScrollController(
+        initialScrollOffset: offset < 0 ? 0 : offset,
+      );
+    }
     _restored = true;
 
     final int count = anchor.pages?.length ?? 0;
@@ -317,23 +354,6 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
         _page.value = _initialPage.clamp(0, count - 1);
         _progress.value = count == 0 ? 0 : (_page.value + 1) / count;
       }
-    });
-
-    if (_initialPage <= 0) return;
-
-    final double target = _offsets(
-      state,
-      metrics,
-    ).offsetOfPage(state.anchorChapter, _initialPage);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final ScrollController? scroll = _scroll;
-      if (!mounted || scroll == null || !scroll.hasClients) return;
-      scroll.jumpTo(
-        target.clamp(
-          scroll.position.minScrollExtent,
-          scroll.position.maxScrollExtent,
-        ),
-      );
     });
   }
 
@@ -423,6 +443,11 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
 
   void _retry() {
     ref.invalidate(readerControllerProvider(_args));
+    final ScrollController? old = _scroll;
+    _scroll = null;
+    if (old != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    }
     setState(() {
       _restored = false;
       _heights.clear();
@@ -441,7 +466,6 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
       fit: settings.readerFit,
     );
     _metrics = metrics;
-    _scroll ??= ScrollController();
 
     ref.listen<AppSettings>(settingsProvider, (
       AppSettings? previous,
@@ -652,7 +676,7 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
       state: state,
       metrics: metrics,
       palette: palette,
-      scrollController: _scroll!,
+      scrollController: _scrollFor(state, metrics),
       centerKey: _centerKey,
       knownHeights: _heights,
       showDivider: settings.readerShowDivider,

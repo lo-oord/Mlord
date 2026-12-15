@@ -78,10 +78,8 @@ class TeamXSource implements MangaSource {
       _repository.fetchDetails(mangaId);
 
   @override
-  Future<List<MangaChapter>> fetchChapters(String mangaId) async {
-    final MangaDetails details = await _repository.fetchDetails(mangaId);
-    return details.chapters;
-  }
+  Future<List<MangaChapter>> fetchChapters(String mangaId) =>
+      _repository.fetchChaptersFresh(mangaId);
 
   @override
   Future<List<double>> getChapters(String mangaId) =>

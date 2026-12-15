@@ -5,8 +5,10 @@ import '../../downloads/data/offline_reader_repository.dart';
 import '../../downloads/application/downloads_providers.dart';
 import '../../sources/application/sources_providers.dart';
 import '../../sources/data/empty_source.dart';
+import '../domain/reader_page.dart';
 import '../domain/reader_repository.dart';
 import '../domain/reader_session.dart';
+import 'reader_page_cache.dart';
 
 /// Reader data of one source. Disabled sources still serve their works.
 final readerRepositoryProvider = Provider.family<ReaderRepository, String>((
@@ -52,7 +54,7 @@ class ReaderController extends Notifier<ReaderState> {
 
   final ReaderArgs args;
 
-  final Set<double> _loading = <double>{};
+  final Map<double, Future<void>> _loading = <double, Future<void>>{};
   bool _started = false;
   double _current = 0;
 
@@ -71,11 +73,15 @@ class ReaderController extends Notifier<ReaderState> {
   }
 
   Future<void> _start() async {
+    // Start the pages of the opened chapter at once, in parallel with the
+    // chapter list. The first image no longer waits for every chapter page.
+    final Future<void> firstPages = _load(args.chapterNumber);
     try {
       final List<double> numbers = await ref
           .read(readerRepositoryProvider(args.sourceId))
           .getChapters(args.mangaId);
       if (numbers.isEmpty) {
+        await firstPages;
         state = state.copyWith(ready: true, failed: true);
         return;
       }
@@ -83,14 +89,23 @@ class ReaderController extends Notifier<ReaderState> {
           ? args.chapterNumber
           : _nearest(numbers, args.chapterNumber);
       _current = start;
+      if (start == args.chapterNumber) {
+        await firstPages;
+      } else {
+        await _load(start);
+      }
+      final ReaderChapter? opened = state.chapter(start);
       state = state.copyWith(
         chapterNumbers: numbers,
         anchorChapter: start,
         ready: true,
-        chapters: <ReaderChapter>[ReaderChapter(number: start, loading: true)],
+        chapters: <ReaderChapter>[
+          opened ?? ReaderChapter(number: start, loading: true),
+        ],
         version: state.version + 1,
       );
-      await _load(start);
+      // The next and previous chapters are fetched now, before the reader
+      // gets close to either end of this chapter.
       _prefetch(start, 0, 1, initial: true);
     } catch (_) {
       state = state.copyWith(ready: true, failed: true);
@@ -132,24 +147,48 @@ class ReaderController extends Notifier<ReaderState> {
   /// Loads one chapter if it is not in memory, used before a chapter jump.
   Future<void> ensure(double number) => _load(number);
 
-  Future<void> _load(double number) async {
-    if (_loading.contains(number)) return;
-    if (state.chapter(number)?.pages != null) return;
+  Future<void> _load(double number) {
+    final Future<void>? running = _loading[number];
+    if (running != null) return running;
+    if (state.chapter(number)?.pages != null) return Future<void>.value();
     // A failed chapter waits for the retry button, not for the next scroll.
-    if (state.chapter(number)?.failed ?? false) return;
-    _loading.add(number);
+    if (state.chapter(number)?.failed ?? false) return Future<void>.value();
+
+    final ReaderPageCache cache = ref.read(readerPageCacheProvider);
+    final List<ReaderPage>? cached = cache.read(
+      args.sourceId,
+      args.mangaId,
+      number,
+    );
+    if (cached != null) {
+      _upsert(ReaderChapter(number: number, pages: cached));
+      state = state.copyWith(version: state.version + 1);
+      return Future<void>.value();
+    }
+
+    final Future<void> future = _loadFromNetwork(number);
+    _loading[number] = future;
+    future.whenComplete(() {
+      _loading.remove(number);
+    });
+    return future;
+  }
+
+  Future<void> _loadFromNetwork(double number) async {
     _upsert(ReaderChapter(number: number, loading: true));
     try {
       final pages = await ref
           .read(readerRepositoryProvider(args.sourceId))
           .getPages(args.mangaId, number);
+      ref
+          .read(readerPageCacheProvider)
+          .write(args.sourceId, args.mangaId, number, pages);
       _upsert(ReaderChapter(number: number, pages: pages));
     } on ChapterUnavailable {
       _upsert(ReaderChapter(number: number, failed: true, notDownloaded: true));
     } catch (_) {
       _upsert(ReaderChapter(number: number, failed: true));
     } finally {
-      _loading.remove(number);
       state = state.copyWith(version: state.version + 1);
     }
   }
@@ -169,8 +208,10 @@ class ReaderController extends Notifier<ReaderState> {
         ? progress
         : (pageCount > 0 ? page / pageCount : 0);
     final bool nearEnd =
-        initial || ratio >= 0.6 || (pageCount > 0 && pageCount - page - 1 <= 3);
-    final bool nearStart = initial || ratio <= 0.4;
+        initial ||
+        ratio >= 0.5 ||
+        (pageCount > 0 && pageCount - page - 1 <= 5);
+    final bool nearStart = initial || ratio <= 0.5 || page <= 5;
 
     if (nearEnd && index + 1 < numbers.length) _load(numbers[index + 1]);
     if (nearStart && index - 1 >= 0) _load(numbers[index - 1]);

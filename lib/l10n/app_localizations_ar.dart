@@ -24,8 +24,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get tabSettings => 'الإعدادات';
 
-  @override
-  String get comingSoon => 'قريبًا';
 
   @override
   String get retry => 'إعادة المحاولة';
@@ -65,8 +63,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get latestErrorDescription =>
       'تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
 
-  @override
-  String get mangaDetailsSoon => 'ستظهر تفاصيل المانجا والفصول في مرحلة قادمة.';
 
   @override
   String chapterNumber(String number) {
@@ -532,26 +528,18 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settingsNotificationsChapters => 'فصول جديدة لأعمال مكتبتي';
 
-  @override
-  String get settingsNotificationsUpdates => 'تحديثات التطبيق';
 
   @override
   String get settingsNotificationsNote =>
-      'الإشعارات الفعلية ستُفعَّل في مرحلة لاحقة.';
+      'يعمل الفحص في الخلفية كل الفترة المختارة، وقد يؤخره النظام لتوفير البطارية.';
 
   @override
   String settingsVersion(String version) {
     return 'الإصدار $version';
   }
 
-  @override
-  String get settingsAboutRate => 'تقييم التطبيق';
 
-  @override
-  String get settingsAboutContact => 'تواصل معنا';
 
-  @override
-  String get settingsAboutTerms => 'الشروط والخصوصية';
 
   @override
   String settingsAboutFooter(String version) {
@@ -974,11 +962,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get downloadsPermissions => 'الصلاحيات';
 
   @override
-  String get downloadsPermissionsTitle => 'تنزيل في الخلفية';
+  String get downloadsPermissionsTitle => 'الإشعارات والعمل في الخلفية';
 
   @override
   String get downloadsPermissionsSubtitle =>
-      'اسمح بالإشعارات والعمل في الخلفية ليكمل التنزيل.';
+      'اسمح بالإشعارات والعمل في الخلفية ليكمل التنزيل وتصل إشعارات الفصول.';
 
   @override
   String get downloadsPermissionNotifications => 'الإشعارات';
@@ -1241,4 +1229,66 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get downloadsFailedNoProgress => 'فشل: لا يوجد تقدم منذ 30 ثانية';
+  @override
+  String get notificationsPermissionDeniedHint =>
+      'لم يُمنح إذن الإشعارات، لذا بقيت الإشعارات متوقفة.';
+
+  @override
+  String get settingsNotificationsInterval => 'تكرار الفحص';
+
+  @override
+  String get settingsNotificationsInterval20 => 'كل 20 دقيقة';
+
+  @override
+  String get settingsNotificationsInterval60 => 'كل ساعة';
+
+  @override
+  String get settingsNotificationsInterval180 => 'كل 3 ساعات';
+
+  @override
+  String get downloadsPermissionOemNote =>
+      'على بعض الهواتف (Xiaomi وHuawei وOppo وVivo وSamsung) عطّل تحسين البطارية وفعّل التشغيل التلقائي لـ Mlord حتى تصل الإشعارات في وقتها.';
+
+  @override
+  String get notifChannelName => 'فصول جديدة';
+
+  @override
+  String get notifChannelDescription =>
+      'إشعار عند صدور فصل جديد لعمل في مكتبتك.';
+
+  @override
+  String notifSingleChapter(String number) {
+    return 'الفصل $number متوفر الآن 🎉🎉';
+  }
+
+  @override
+  String notifTwoChapters(String first, String second) {
+    return 'الفصلان $first و$second متوفران الآن 🎉🎉';
+  }
+
+  @override
+  String notifChapterRange(String from, String to) {
+    return 'الفصول $from – $to متوفرة الآن 🎉🎉';
+  }
+
+  @override
+  String notifManyChapters(String count) {
+    return '$count فصول جديدة متوفرة الآن 🎉🎉';
+  }
+
+  @override
+  String notifSummaryWorks(String count) {
+    return '$count أعمال فيها فصول جديدة';
+  }
+
+  @override
+  String notifMoreWorks(String count) {
+    return 'و$count أعمال أخرى';
+  }
+
+  @override
+  String shareWorkText(String title) {
+    return 'اقرأ $title على Mlord';
+  }
+
 }

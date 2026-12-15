@@ -11,6 +11,7 @@ import 'core/widgets/overlay_activity_dismisser.dart';
 import 'core/theme/app_scroll_behavior.dart';
 import 'core/theme/app_theme.dart';
 import 'features/downloads/application/downloads_providers.dart';
+import 'features/notifications/application/notification_bootstrap.dart';
 import 'features/settings/application/cache_providers.dart';
 import 'features/settings/application/settings_providers.dart';
 import 'features/settings/domain/app_settings.dart';
@@ -23,11 +24,24 @@ class MlordApp extends ConsumerStatefulWidget {
 }
 
 class _MlordAppState extends ConsumerState<MlordApp>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, TickerProviderStateMixin {
+  late String _displayLocale;
+  late final AnimationController _localeVeil = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 140),
+  );
+  bool _localeTransitioning = false;
+  String? _pendingLocale;
+
+  bool get _reduceMotion =>
+      WidgetsBinding.instance.platformDispatcher.accessibilityFeatures
+          .disableAnimations;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _displayLocale = ref.read(settingsProvider).languageCode;
     // Defer the light cleanup until after the first frame, never during splash.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -42,6 +56,7 @@ class _MlordAppState extends ConsumerState<MlordApp>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _localeVeil.dispose();
     super.dispose();
   }
 
@@ -52,11 +67,55 @@ class _MlordAppState extends ConsumerState<MlordApp>
     cache.clearLiveImages();
   }
 
+  /// Fades the whole app out, swaps the locale while the screen is covered and
+  /// fades it back in. The router and every page state stay alive.
+  void _changeLocale(String code) {
+    if (code == _displayLocale) return;
+    if (_reduceMotion) {
+      if (mounted) setState(() => _displayLocale = code);
+      return;
+    }
+    if (_localeTransitioning) {
+      _pendingLocale = code;
+      return;
+    }
+    _localeTransitioning = true;
+    unawaited(_runLocaleTransition(code));
+  }
+
+  Future<void> _runLocaleTransition(String code) async {
+    String next = code;
+    while (mounted && next != _displayLocale) {
+      try {
+        await _localeVeil.forward().orCancel;
+      } on TickerCanceled {
+        _localeTransitioning = false;
+        return;
+      }
+      if (!mounted) return;
+      setState(() => _displayLocale = next);
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      if (!mounted) return;
+      try {
+        await _localeVeil.reverse().orCancel;
+      } on TickerCanceled {
+        _localeTransitioning = false;
+        return;
+      }
+      final String? pending = _pendingLocale;
+      _pendingLocale = null;
+      if (pending == null || pending == _displayLocale) break;
+      next = pending;
+    }
+    _localeTransitioning = false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final GoRouter router = ref.watch(appRouterProvider);
     final AppSettings settings = ref.watch(settingsProvider);
     ref.watch(downloadBootstrapProvider);
+    ref.watch(notificationBootstrapProvider);
 
     // Old source cache beyond the limits is trimmed when the source changes,
     // and the new limit is applied as soon as it is chosen.
@@ -65,6 +124,9 @@ class _MlordAppState extends ConsumerState<MlordApp>
       AppSettings next,
     ) {
       if (previous == null) return;
+      if (previous.languageCode != next.languageCode) {
+        _changeLocale(next.languageCode);
+      }
       if (previous.activeSourceId != next.activeSourceId ||
           previous.cacheLimitMb != next.cacheLimitMb) {
         unawaited(
@@ -74,6 +136,10 @@ class _MlordAppState extends ConsumerState<MlordApp>
         );
       }
     });
+
+    final Duration themeDuration = _reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 320);
 
     return MaterialApp.router(
       onGenerateTitle: (BuildContext context) => context.l10n.appName,
@@ -86,9 +152,9 @@ class _MlordAppState extends ConsumerState<MlordApp>
         AppThemeChoice.light => ThemeMode.light,
         AppThemeChoice.system => ThemeMode.system,
       },
-      themeAnimationDuration: const Duration(milliseconds: 300),
-      themeAnimationCurve: Curves.easeOutCubic,
-      locale: Locale(settings.languageCode),
+      themeAnimationDuration: themeDuration,
+      themeAnimationCurve: Curves.easeInOutCubic,
+      locale: Locale(_displayLocale),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       builder: (BuildContext context, Widget? child) {
@@ -100,11 +166,34 @@ class _MlordAppState extends ConsumerState<MlordApp>
             data: media.copyWith(
               textScaler: TextScaler.linear(settings.textScale),
             ),
-            child: ScrollConfiguration(
-              behavior: const AppScrollBehavior(),
-              child: OverlayActivityDismisser(
-                child: child ?? const SizedBox.shrink(),
-              ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: <Widget>[
+                ScrollConfiguration(
+                  behavior: const AppScrollBehavior(),
+                  child: OverlayActivityDismisser(
+                    child: child ?? const SizedBox.shrink(),
+                  ),
+                ),
+                AnimatedBuilder(
+                  animation: _localeVeil,
+                  builder: (BuildContext veilContext, Widget? _) {
+                    final double value = _localeVeil.value;
+                    if (value <= 0) return const SizedBox.shrink();
+                    return IgnorePointer(
+                      ignoring: value <= 0.001,
+                      child: ColoredBox(
+                        color: Theme.of(
+                          veilContext,
+                        ).colorScheme.surfaceContainerLowest.withValues(
+                          alpha: value,
+                        ),
+                        child: const SizedBox.expand(),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
           ),
         );

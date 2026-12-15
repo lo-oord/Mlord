@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/router/pending_route.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -32,8 +33,10 @@ class _SplashScreenState extends State<SplashScreen> {
 
   void _goHome() {
     if (!mounted) return;
+    final String? pending = pendingNotificationRoute.value;
+    pendingNotificationRoute.value = null;
     // Replace the splash route so it cannot be reached with back navigation.
-    context.go(AppRoutes.latest);
+    context.go(pending ?? AppRoutes.latest);
   }
 
   @override

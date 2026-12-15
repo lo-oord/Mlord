@@ -24,8 +24,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tabSettings => 'Settings';
 
-  @override
-  String get comingSoon => 'Coming soon';
 
   @override
   String get retry => 'Retry';
@@ -64,9 +62,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get latestErrorDescription => 'Check your connection and try again.';
 
-  @override
-  String get mangaDetailsSoon =>
-      'Manga details and chapters arrive in a later stage.';
 
   @override
   String chapterNumber(String number) {
@@ -519,26 +514,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsNotificationsChapters => 'New chapters in my library';
 
-  @override
-  String get settingsNotificationsUpdates => 'App updates';
 
   @override
   String get settingsNotificationsNote =>
-      'Real notifications are enabled in a later stage.';
+      'Your library is checked in the background. The system may delay a check to save battery.';
 
   @override
   String settingsVersion(String version) {
     return 'Version $version';
   }
 
-  @override
-  String get settingsAboutRate => 'Rate the app';
 
-  @override
-  String get settingsAboutContact => 'Contact us';
 
-  @override
-  String get settingsAboutTerms => 'Terms and privacy';
 
   @override
   String settingsAboutFooter(String version) {
@@ -956,11 +943,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downloadsPermissions => 'Permissions';
 
   @override
-  String get downloadsPermissionsTitle => 'Background downloads';
+  String get downloadsPermissionsTitle => 'Notifications and background work';
 
   @override
   String get downloadsPermissionsSubtitle =>
-      'Allow notifications and background work so downloads finish.';
+      'Allow notifications and background work so downloads finish and new chapters arrive.';
 
   @override
   String get downloadsPermissionNotifications => 'Notifications';
@@ -1223,4 +1210,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get downloadsFailedNoProgress => 'Failed: no progress for 30 seconds';
+  @override
+  String get notificationsPermissionDeniedHint =>
+      'Notification permission was not granted, so notifications stay off.';
+
+  @override
+  String get settingsNotificationsInterval => 'Check frequency';
+
+  @override
+  String get settingsNotificationsInterval20 => 'Every 20 minutes';
+
+  @override
+  String get settingsNotificationsInterval60 => 'Every hour';
+
+  @override
+  String get settingsNotificationsInterval180 => 'Every 3 hours';
+
+  @override
+  String get downloadsPermissionOemNote =>
+      'On some phones (Xiaomi, Huawei, Oppo, Vivo, Samsung), turn off battery optimization and allow auto-start for Mlord so notifications arrive on time.';
+
+  @override
+  String get notifChannelName => 'New chapters';
+
+  @override
+  String get notifChannelDescription =>
+      'Alerts when a work in your library gets a new chapter.';
+
+  @override
+  String notifSingleChapter(String number) {
+    return 'Chapter $number is available now 🎉🎉';
+  }
+
+  @override
+  String notifTwoChapters(String first, String second) {
+    return 'Chapters $first and $second are available now 🎉🎉';
+  }
+
+  @override
+  String notifChapterRange(String from, String to) {
+    return 'Chapters $from–$to are available now 🎉🎉';
+  }
+
+  @override
+  String notifManyChapters(String count) {
+    return '$count new chapters are available now 🎉🎉';
+  }
+
+  @override
+  String notifSummaryWorks(String count) {
+    return '$count works have new chapters';
+  }
+
+  @override
+  String notifMoreWorks(String count) {
+    return 'and $count more works';
+  }
+
+  @override
+  String shareWorkText(String title) {
+    return 'Read $title on Mlord';
+  }
+
 }

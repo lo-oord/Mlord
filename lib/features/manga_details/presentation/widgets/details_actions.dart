@@ -9,7 +9,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/format.dart';
 import '../../../../core/domain/manga.dart';
 import '../../../../core/domain/source_ref.dart';
-import '../../../../core/utils/snackbars.dart';
+import '../../../../core/utils/share_actions.dart';
 import '../../../downloads/domain/download_models.dart';
 import '../../../library/application/reading_providers.dart';
 import '../../../library/presentation/widgets/library_action_button.dart';
@@ -163,7 +163,7 @@ class _DetailsActionsState extends ConsumerState<DetailsActions> {
             icon: PhosphorIconsRegular.shareNetwork,
             semanticLabel: context.l10n.detailsShare,
             size: 48,
-            onPressed: () => showComingSoonSnackBar(context),
+            onPressed: () => shareWork(context, title: details.title),
           ),
         ],
       ),

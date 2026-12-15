@@ -16,6 +16,7 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
   static const String _languageKey = 'settings.language';
   static const String _notificationsKey = 'settings.notifications';
   static const String _newChaptersKey = 'settings.notifyNewChapters';
+  static const String _intervalKey = 'settings.notifications.interval';
   static const String _updatesKey = 'settings.notifyUpdates';
   static const String _wifiKey = 'settings.wifiOnlyImages';
   static const String _readerModeKey = 'settings.reader.mode';
@@ -53,6 +54,10 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
           _prefs.getBool(_notificationsKey) ?? defaults.notificationsEnabled,
       notifyNewChapters:
           _prefs.getBool(_newChaptersKey) ?? defaults.notifyNewChapters,
+      notificationIntervalMinutes: _intervalValue(
+        _prefs.getInt(_intervalKey),
+        defaults.notificationIntervalMinutes,
+      ),
       notifyUpdates: _prefs.getBool(_updatesKey) ?? defaults.notifyUpdates,
       wifiOnlyImages: _prefs.getBool(_wifiKey) ?? defaults.wifiOnlyImages,
       downloadConcurrentChapters:
@@ -109,6 +114,7 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
       _prefs.setString(_languageKey, settings.languageCode),
       _prefs.setBool(_notificationsKey, settings.notificationsEnabled),
       _prefs.setBool(_newChaptersKey, settings.notifyNewChapters),
+      _prefs.setInt(_intervalKey, settings.notificationIntervalMinutes),
       _prefs.setBool(_updatesKey, settings.notifyUpdates),
       _prefs.setBool(_wifiKey, settings.wifiOnlyImages),
       _prefs.setString(_readerModeKey, settings.readerMode.name),
@@ -152,6 +158,11 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
     } on FormatException {
       return AppSettings.defaults.enabledSources;
     }
+  }
+
+  int _intervalValue(int? value, int fallback) {
+    if (value == 20 || value == 60 || value == 180) return value!;
+    return fallback;
   }
 
   T _enumValue<T extends Enum>(List<T> values, String? name, T fallback) {

@@ -18,6 +18,11 @@ class NotificationsNotifier extends Notifier<List<NotificationItem>> {
   List<NotificationItem> build() =>
       ref.watch(notificationRepositoryProvider).read();
 
+  /// Reads the stored list again, for items saved by the background worker.
+  void reload() {
+    state = ref.read(notificationRepositoryProvider).read();
+  }
+
   /// Saves a notification only when the matching settings switch allows it.
   void add(NotificationItem item) {
     final settings = ref.read(settingsProvider);
