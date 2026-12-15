@@ -47,10 +47,10 @@ class MangaMetaStore {
     return _memory[id];
   }
 
-  void write(MangaMeta meta) {
+  void write(String key, MangaMeta meta) {
     _ensureLoaded();
-    _memory[meta.id] = meta;
-    _times[meta.id] = DateTime.now();
+    _memory[key] = meta;
+    _times[key] = DateTime.now();
     while (_times.length > _maxEntries) {
       final String oldest = _times.entries
           .reduce(

@@ -4,6 +4,7 @@ import 'package:disk_space_plus/disk_space_plus.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
+import '../../../core/domain/source_ref.dart';
 import '../../../core/utils/format.dart';
 import '../../manga_details/domain/manga_chapter.dart';
 import '../../manga_details/domain/manga_details.dart';
@@ -52,12 +53,14 @@ class DownloadManager {
   DownloadManager({
     required this.store,
     required this.engine,
-    required this.source,
+    required this.sourceOf,
   });
 
   final DownloadStore store;
   final DownloadEngine engine;
-  final ReaderRepository source;
+
+  /// Resolves any registered source by id, even when it is disabled.
+  final ReaderRepository Function(String sourceId) sourceOf;
 
   static const int _minFreeBytes = 200 * 1024 * 1024;
 
@@ -100,14 +103,17 @@ class DownloadManager {
     required MangaDetails details,
     required List<MangaChapter> chapters,
     required DownloadLabels labels,
+    String sourceId = '',
   }) async {
-    if (_locks.contains(details.id)) {
+    final String workKey = mangaKey(sourceId, details.id);
+    final ReaderRepository source = sourceOf(sourceId);
+    if (_locks.contains(workKey)) {
       return const EnqueueOutcome(busy: true);
     }
-    _locks.add(details.id);
+    _locks.add(workKey);
     try {
-      final Set<double> downloaded = await store.downloadedChapters(details.id);
-      final Set<double> inWork = await store.chaptersInWork(details.id);
+      final Set<double> downloaded = await store.downloadedChapters(workKey);
+      final Set<double> inWork = await store.chaptersInWork(workKey);
       final List<MangaChapter> wanted = <MangaChapter>[];
       int skipped = 0;
       for (final MangaChapter chapter in chapters) {
@@ -141,17 +147,18 @@ class DownloadManager {
         return EnqueueOutcome(skipped: skipped, failed: failed);
       }
 
-      final String coverPath = await _saveCover(details);
+      final String coverPath = await _saveCover(details, sourceId);
       await store.saveManga(
         _withLocalCover(details, coverPath),
+        sourceId,
         coverPath: coverPath,
       );
 
-      final Map<String, Object?>? open = await store.activeJob(details.id);
+      final Map<String, Object?>? open = await store.activeJob(workKey);
       final String jobId =
           open?['id'] as String? ??
           await store.createJob(
-            mangaId: details.id,
+            mangaId: workKey,
             title: details.title,
             coverPath: coverPath,
             notifRunning: '${labels.running} • {progress}',
@@ -174,18 +181,23 @@ class DownloadManager {
           final ReaderPage page = pages[index];
           rows.add(
             DownloadPageRow(
-              mangaId: details.id,
+              mangaId: workKey,
               chapter: chapter.number,
               index: index,
               url: page.url,
-              path: _pagePath(details.id, chapter.number, index, page.url),
+              path: _pagePath(
+                workKey,
+                chapter.number,
+                index,
+                page.url,
+              ),
               bytes: 0,
             ),
           );
         }
         await store.addChapter(
           jobId: jobId,
-          mangaId: details.id,
+          mangaId: workKey,
           number: chapter.number,
           title: chapter.title,
           pageCount: rows.length,
@@ -212,7 +224,7 @@ class DownloadManager {
         jobId: jobId,
       );
     } finally {
-      _locks.remove(details.id);
+      _locks.remove(workKey);
     }
   }
 
@@ -283,15 +295,18 @@ class DownloadManager {
 
   // ============================== Files ==============================
 
-  Future<String> _saveCover(MangaDetails details) async {
-    final String existing = await store.coverOf(details.id) ?? '';
+  Future<String> _saveCover(MangaDetails details, String sourceId) async {
+    final String workKey = mangaKey(sourceId, details.id);
+    final String existing = await store.coverOf(workKey) ?? '';
     if (existing.isNotEmpty && await File(existing).exists()) return existing;
     if (details.coverUrl.isEmpty || _isLocal(details.coverUrl)) return existing;
     final Directory folder = Directory(p.join(store.root.path, 'covers'));
     if (!await folder.exists()) await folder.create(recursive: true);
     String ext = p.extension(Uri.tryParse(details.coverUrl)?.path ?? '');
     if (ext.isEmpty || ext.length > 5) ext = '.jpg';
-    final File target = File(p.join(folder.path, '${_safe(details.id)}$ext'));
+    final File target = File(
+      p.join(folder.path, '${_safe(workKey)}$ext'),
+    );
     final File temp = File('${target.path}.part');
     try {
       final http.Response response = await http

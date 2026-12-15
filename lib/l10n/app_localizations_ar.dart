@@ -1073,4 +1073,67 @@ class AppLocalizationsAr extends AppLocalizations {
   String chaptersCount(int count) {
     return '$count فصل';
   }
+
+  @override
+  String get detailsInfoSource => 'المصدر';
+
+  @override
+  String get sourcesActiveBadge => 'نشط';
+
+  @override
+  String get sourcesCheck => 'فحص صحة المصادر';
+
+  @override
+  String get sourcesChecking => 'جارٍ الفحص…';
+
+  @override
+  String get sourcesHealthWorking => 'يعمل';
+
+  @override
+  String get sourcesHealthSlow => 'بطيء';
+
+  @override
+  String get sourcesHealthDown => 'معطّل';
+
+  @override
+  String get sourcesHealthUnknown => 'غير معروف';
+
+  @override
+  String sourcesLatency(int ms) {
+    return '$ms م.ث';
+  }
+
+  @override
+  String get sourcesSwitchTitle => 'تبديل المصدر؟';
+
+  @override
+  String get sourcesSwitchMessage =>
+      'سيتوقف تصفح المصدر الحالي، وتبقى مكتبتك وتنزيلاتك كما هي.';
+
+  @override
+  String get sourcesSwitchConfirm => 'تبديل';
+
+  @override
+  String get sourcesSwitchSlow => 'هذا المصدر بطيء الآن. هل تريد التبديل إليه؟';
+
+  @override
+  String get sourcesSwitchDown =>
+      'هذا المصدر لا يستجيب الآن. هل تريد التبديل إليه؟';
+
+  @override
+  String get sourcesActiveHint => 'مصدر واحد نشط في كل لحظة.';
+
+  @override
+  String get latestSwitchSource => 'تبديل المصدر';
+
+  @override
+  String get exploreSwitchSource => 'تبديل المصدر';
+
+  @override
+  String get sourcesFailuresHint =>
+      'تعذّر الجلب عدة مرات. جرّب مصدرًا آخر من الإعدادات.';
+
+  @override
+  String get sourcesUnavailable =>
+      'هذا المصدر غير متاح الآن. مكتبتك وتنزيلاتك تعمل كما هي.';
 }

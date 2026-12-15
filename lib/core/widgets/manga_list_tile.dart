@@ -112,7 +112,7 @@ class _MangaListTileState extends State<MangaListTile> {
                                   )
                                 : widget.enableHero
                                 ? Hero(
-                                    tag: mangaCoverHeroTag(manga.id),
+                                    tag: mangaCoverHeroTag(manga.sourceId, manga.id),
                                     child: Material(
                                       type: MaterialType.transparency,
                                       child: AppNetworkImage(

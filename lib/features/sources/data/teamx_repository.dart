@@ -28,7 +28,8 @@ class TeamXRepository
   final http.Client _client;
   final String baseUrl;
 
-  static const Map<String, String> _headers = <String, String>{
+  /// Headers every request of this source uses.
+  static const Map<String, String> headers = <String, String>{
     'User-Agent':
         'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 '
         '(KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36',
@@ -53,7 +54,7 @@ class TeamXRepository
     Object? lastError;
     for (int attempt = 0; attempt < 2; attempt++) {
       try {
-        response = await _client.get(uri, headers: _headers).timeout(_timeout);
+        response = await _client.get(uri, headers: headers).timeout(_timeout);
         if (response.statusCode < 500) break;
       } on Object catch (error) {
         lastError = error;

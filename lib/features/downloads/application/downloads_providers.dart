@@ -12,6 +12,7 @@ import '../../../core/router/app_router.dart';
 import '../../manga_details/domain/manga_chapter.dart';
 import '../../manga_details/domain/manga_details.dart';
 import '../../sources/application/sources_providers.dart';
+import '../../sources/data/empty_source.dart';
 import '../../settings/application/settings_providers.dart';
 import '../../settings/domain/app_settings.dart';
 import '../data/download_engine.dart';
@@ -28,6 +29,9 @@ final Provider<DownloadEngine> downloadEngineProvider =
     Provider<DownloadEngine>((Ref ref) {
       final DownloadEngine engine = DownloadEngine(
         ref.watch(downloadStoreProvider),
+        headersOf: (String sourceId) =>
+            ref.read(sourceByIdProvider(sourceId))?.imageHeaders ??
+            const <String, String>{},
       );
       ref.onDispose(engine.dispose);
       return engine;
@@ -38,7 +42,9 @@ final Provider<DownloadManager> downloadManagerProvider =
       return DownloadManager(
         store: ref.watch(downloadStoreProvider),
         engine: ref.watch(downloadEngineProvider),
-        source: ref.watch(teamXRepositoryProvider),
+        sourceOf: (String sourceId) =>
+            ref.watch(sourceByIdProvider(sourceId)) ??
+            const EmptyReaderRepository(),
       );
     });
 

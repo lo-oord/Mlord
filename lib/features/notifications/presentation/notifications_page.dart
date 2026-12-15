@@ -5,6 +5,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/domain/source_ref.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_state_view.dart';
@@ -14,6 +15,7 @@ import '../../manga_details/application/manga_details_providers.dart';
 import '../../manga_details/domain/manga_chapter.dart';
 import '../../manga_details/domain/manga_details.dart';
 import '../../reader/application/reader_progress_providers.dart';
+import '../../sources/application/sources_providers.dart';
 import '../../reader/domain/reader_progress.dart';
 import '../application/notifications_providers.dart';
 import '../domain/notification_item.dart';
@@ -200,8 +202,19 @@ class _NotificationList extends ConsumerWidget {
                 final String? mangaId = item.mangaId;
                 if (item.type == NotificationType.newChapter &&
                     mangaId != null) {
+                  final MangaRef work = mangaId.contains(kKeySeparator)
+                      ? MangaRef.fromKey(mangaId)
+                      : MangaRef(
+                          sourceId:
+                              ref.read(activeSourceProvider)?.info.id ?? '',
+                          mangaId: mangaId,
+                        );
                   context.push(
-                    AppRoutes.reader(mangaId, _readerChapter(ref, mangaId)),
+                    AppRoutes.reader(
+                      work.mangaId,
+                      _readerChapter(ref, work.key),
+                      source: work.sourceId,
+                    ),
                   );
                 }
               },
@@ -225,11 +238,11 @@ class _NotificationList extends ConsumerWidget {
 }
 
 /// Chapter the reader opens for a new chapter notification.
-double _readerChapter(WidgetRef ref, String mangaId) {
-  final ReaderProgress? saved = ref.read(readerProgressProvider)[mangaId];
+double _readerChapter(WidgetRef ref, String key) {
+  final ReaderProgress? saved = ref.read(readerProgressProvider)[key];
   if (saved != null) return saved.chapter;
 
-  final MangaDetails? details = ref.read(mangaDetailsProvider(mangaId)).value;
+  final MangaDetails? details = ref.read(mangaDetailsProvider(key)).value;
   final List<MangaChapter> chapters =
       details?.chapters ?? const <MangaChapter>[];
   if (chapters.isEmpty) return 1;

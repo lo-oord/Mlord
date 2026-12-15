@@ -28,6 +28,7 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
   static const String _readerAutoHideKey = 'settings.reader.autoHide';
   static const String _readerHideDelayKey = 'settings.reader.hideDelay';
   static const String _sourcesKey = 'settings.sources.enabled';
+  static const String _activeSourceKey = 'settings.sources.active';
   static const String _downloadParallelKey = 'settings.download.parallel';
   static const String _downloadNotifyKey = 'settings.download.notifications';
 
@@ -91,6 +92,7 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
         _prefs.getString(_readerHideDelayKey),
         defaults.readerHideDelay,
       ),
+      activeSourceId: _activeSource(),
       enabledSources: _sources(),
     );
   }
@@ -121,7 +123,17 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
         _sourcesKey,
         jsonEncode(settings.enabledSources.toList()),
       ),
+      _prefs.setString(_activeSourceKey, settings.activeSourceId),
     ]);
+  }
+
+  /// One active source. Old installs stored a set, so the first enabled id
+  /// becomes the active one and nothing is lost.
+  String _activeSource() {
+    final String? stored = _prefs.getString(_activeSourceKey);
+    if (stored != null && stored.isNotEmpty) return stored;
+    final Set<String> legacy = _sources();
+    return legacy.isEmpty ? AppSettings.defaults.activeSourceId : legacy.first;
   }
 
   Set<String> _sources() {

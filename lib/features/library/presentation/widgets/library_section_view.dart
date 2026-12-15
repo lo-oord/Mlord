@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/domain/manga.dart';
+import '../../../../core/domain/source_ref.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/app_state_view.dart';
 import '../../../../core/widgets/manga_list_tile.dart';
@@ -64,7 +65,9 @@ class _LibrarySectionViewState extends ConsumerState<LibrarySectionView>
 
     final Map<String, double?> lastReads = <String, double?>{
       for (final Manga manga in items)
-        manga.id: ref.watch(lastReadChapterProvider(manga.id)),
+        manga.id: ref.watch(
+          lastReadChapterProvider(mangaKey(manga.sourceId, manga.id)),
+        ),
     };
 
     switch (widget.sort) {
@@ -94,7 +97,9 @@ class _LibrarySectionViewState extends ConsumerState<LibrarySectionView>
       );
     }
 
-    final String signature = items.map((Manga m) => m.id).join(',');
+    final String signature = items
+        .map((Manga m) => mangaKey(m.sourceId, m.id))
+        .join(',');
 
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 260),
@@ -132,7 +137,9 @@ class _LibrarySectionViewState extends ConsumerState<LibrarySectionView>
                 progress: showProgress
                     ? (lastRead / manga.latestChapter).clamp(0, 1).toDouble()
                     : null,
-                onTap: () => context.push(AppRoutes.mangaDetail(manga.id)),
+                onTap: () => context.push(
+                  AppRoutes.mangaDetail(manga.id, source: manga.sourceId),
+                ),
                 onLongPress: (Rect anchor) => showLibraryMangaActions(
                   context: context,
                   ref: ref,

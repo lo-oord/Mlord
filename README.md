@@ -23,3 +23,16 @@ Feature-first Clean Architecture: `lib/core` للثيم والثوابت وال�
 
 - الحزمة: `com.mlord.app`
 - Flutter 3.50.3 / Dart 3.14.3، Material 3، الوضع الداكن افتراضيًا.
+
+## إضافة مصدر جديد
+
+المصادر تُسجَّل في `SourceRegistry` وتُنفّذ واجهة `MangaSource` فقط:
+
+1. أنشئ ملفًا واحدًا في `lib/features/sources/data/` ينفّذ `MangaSource`
+   (الدوال: `fetchLatestManga`, `search`, `fetchMeta`, `fetchDetails`,
+   `getChapters`, `getPages`) ويضع `SourceInfo` و`SourceCapabilities`.
+2. أضف سطر تسجيل واحد في `SourceRegistry.registerDefaults`.
+
+لا تحتاج أي شاشة أو Repository إلى تعديل. كل عمل يُعرَّف بـ`sourceId|mangaId`،
+وكل البيانات المحفوظة تحمل معرّف مصدرها، لذلك يبقى التصفح لمصدر واحد نشط
+بينما تعمل المكتبة والتنزيلات والقارئ لأي مصدر مسجّل حتى لو كان معطّلًا.

@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../../core/domain/manga.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/domain/source_ref.dart';
 
 import '../../../../core/utils/app_haptics.dart';
 import '../../domain/library_entry.dart';
@@ -16,11 +18,19 @@ class LibraryActionButton extends ConsumerStatefulWidget {
     required this.mangaId,
     required this.idleIcon,
     required this.savedIcon,
+    this.sourceId = '',
+    this.snapshot,
     this.size = 48,
     super.key,
   });
 
   final String mangaId;
+
+  /// The source that owns the work. Empty means the active source.
+  final String sourceId;
+
+  /// The card data saved with the library entry.
+  final Manga? snapshot;
   final IconData idleIcon;
   final IconData savedIcon;
   final double size;
@@ -42,10 +52,29 @@ class _LibraryActionButtonState extends ConsumerState<LibraryActionButton> {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final bool saved =
-        ref.watch(libraryProvider.select((Map<String, LibraryEntry> entries) {
-      return entries.containsKey(widget.mangaId);
-    }));
+    final String sourceId = widget.sourceId;
+    final Manga work =
+        widget.snapshot ??
+        Manga(
+          id: widget.mangaId,
+          sourceId: sourceId,
+          title: '',
+          coverUrl: '',
+          genres: const <String>[],
+          latestChapter: 0,
+          updatedAt: null,
+          isNew: false,
+          description: '',
+          releaseYear: null,
+          rating: 0,
+          status: null,
+        );
+    final String key = mangaKey(sourceId, widget.mangaId);
+    final bool saved = ref.watch(
+      libraryProvider.select(
+        (Map<String, LibraryEntry> entries) => entries.containsKey(key),
+      ),
+    );
 
     return Semantics(
       button: true,
@@ -63,7 +92,7 @@ class _LibraryActionButtonState extends ConsumerState<LibraryActionButton> {
               removeMangaFromLibrary(
                 context: context,
                 ref: ref,
-                mangaId: widget.mangaId,
+                manga: work,
               );
               return;
             }
@@ -72,7 +101,7 @@ class _LibraryActionButtonState extends ConsumerState<LibraryActionButton> {
             await showLibrarySectionMenu(
               context: context,
               ref: ref,
-              mangaId: widget.mangaId,
+              manga: work,
               anchor: anchor,
             );
           },

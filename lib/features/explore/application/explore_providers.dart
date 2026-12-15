@@ -4,6 +4,7 @@ import '../../../core/constants/app_sizes.dart';
 import '../../../core/domain/manga.dart';
 import '../../../core/domain/manga_filter.dart';
 import '../../latest/application/latest_providers.dart';
+import '../../sources/application/sources_providers.dart';
 import '../../latest/domain/manga_repository.dart';
 
 class ExploreState {
@@ -46,6 +47,8 @@ class ExploreController extends AsyncNotifier<ExploreState> {
 
   @override
   Future<ExploreState> build() {
+    // Switching the source resets the page, the search and the filters.
+    ref.watch(activeSourceIdProvider);
     _query = '';
     _filter = const MangaFilter();
     return _loadFirstPage();

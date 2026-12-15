@@ -73,14 +73,21 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setReaderHideDelay(ReaderHideDelay delay) =>
       _save(state.copyWith(readerHideDelay: delay));
 
+  /// Turns one source on and every other source off. The active source can
+  /// only change to another registered source, never to nothing.
+  void setActiveSource(String id) {
+    if (id.isEmpty || id == state.activeSourceId) return;
+    _save(
+      state.copyWith(
+        activeSourceId: id,
+        enabledSources: <String>{id},
+      ),
+    );
+  }
+
   void setSourceEnabled(String id, bool enabled) {
-    final Set<String> sources = <String>{...state.enabledSources};
-    if (enabled) {
-      sources.add(id);
-    } else {
-      sources.remove(id);
-    }
-    _save(state.copyWith(enabledSources: sources));
+    if (!enabled) return;
+    setActiveSource(id);
   }
 
   void _save(AppSettings next) {

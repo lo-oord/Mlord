@@ -9,7 +9,20 @@ abstract final class AppRoutes {
   static const String notifications = '/notifications';
   static const String downloads = '/downloads';
 
-  static String mangaDetail(String id) => '/manga/$id';
-  static String reader(String id, double chapter) =>
-      '/manga/$id/chapter/${formatChapterNumber(chapter)}';
+  static String mangaDetail(String id, {String source = ''}) =>
+      '/manga/$id${source.isEmpty ? '' : '?source=$source'}';
+
+  static String reader(
+    String id,
+    double chapter, {
+    String source = '',
+    bool downloaded = false,
+  }) {
+    final List<String> query = <String>[
+      if (source.isNotEmpty) 'source=$source',
+      if (downloaded) 'downloaded=1',
+    ];
+    final String suffix = query.isEmpty ? '' : '?${query.join('&')}';
+    return '/manga/$id/chapter/${formatChapterNumber(chapter)}$suffix';
+  }
 }

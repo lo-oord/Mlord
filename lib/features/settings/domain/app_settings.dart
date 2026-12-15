@@ -49,6 +49,7 @@ class AppSettings {
     this.readerShowDivider = true,
     this.readerAutoHide = true,
     this.readerHideDelay = ReaderHideDelay.normal,
+    this.activeSourceId = 'teamx',
     this.enabledSources = const <String>{'teamx'},
   });
 
@@ -75,7 +76,11 @@ class AppSettings {
   final bool readerAutoHide;
   final ReaderHideDelay readerHideDelay;
 
-  /// Ids of the sources the user turned on.
+  /// The one source that feeds the feed, explore and new requests.
+  final String activeSourceId;
+
+  /// Ids the user turned on before the switch to one active source.
+  /// Kept only to migrate old installs.
   final Set<String> enabledSources;
 
   double get textScale => switch (fontSize) {
@@ -109,6 +114,7 @@ class AppSettings {
     bool? readerAutoHide,
     ReaderHideDelay? readerHideDelay,
     Set<String>? enabledSources,
+    String? activeSourceId,
   }) {
     return AppSettings(
       theme: theme ?? this.theme,
@@ -132,6 +138,7 @@ class AppSettings {
       readerShowDivider: readerShowDivider ?? this.readerShowDivider,
       readerAutoHide: readerAutoHide ?? this.readerAutoHide,
       readerHideDelay: readerHideDelay ?? this.readerHideDelay,
+      activeSourceId: activeSourceId ?? this.activeSourceId,
       enabledSources: enabledSources ?? this.enabledSources,
     );
   }

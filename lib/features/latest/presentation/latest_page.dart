@@ -13,6 +13,8 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_skeleton.dart';
 import '../../../core/widgets/app_state_view.dart';
+import '../../../core/widgets/app_toast.dart';
+import '../../sources/application/source_health_providers.dart';
 import '../../library/presentation/library_actions.dart';
 import '../../latest/application/latest_providers.dart';
 import '../../../core/domain/manga.dart';
@@ -56,6 +58,12 @@ class _LatestPageState extends ConsumerState<LatestPage> {
 
     ref.listen(latestMangaProvider, (_, AsyncValue<LatestState> next) {
       if (next.hasValue && _timedOut) setState(() => _timedOut = false);
+    });
+
+    ref.listen<int>(sourceFailuresProvider, (int? previous, int next) {
+      if (next < 3 || ref.read(sourceHintShownProvider)) return;
+      ref.read(sourceHintShownProvider.notifier).showOnce();
+      AppToast.warning(context, context.l10n.sourcesFailuresHint);
     });
 
     return Scaffold(
@@ -126,11 +134,22 @@ class _LatestPageState extends ConsumerState<LatestPage> {
   }
 
   Widget _errorView(BuildContext context) {
-    return AppStateView(
-      icon: PhosphorIconsRegular.warningCircle,
-      title: context.l10n.latestErrorTitle,
-      description: context.l10n.latestErrorDescription,
-      onRetry: _retry,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        AppStateView(
+          icon: PhosphorIconsRegular.warningCircle,
+          title: context.l10n.latestErrorTitle,
+          description: context.l10n.latestErrorDescription,
+          onRetry: _retry,
+        ),
+        const SizedBox(height: AppSizes.sm),
+        TextButton.icon(
+          onPressed: () => context.push(AppRoutes.settings),
+          icon: const Icon(PhosphorIconsRegular.arrowsLeftRight, size: 16),
+          label: Text(context.l10n.latestSwitchSource),
+        ),
+      ],
     );
   }
 }

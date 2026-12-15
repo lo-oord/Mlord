@@ -516,5 +516,31 @@
         "type": "int"
       }
     }
-  }
+  },
+  "detailsInfoSource": "Source",
+  "sourcesActiveBadge": "Active",
+  "sourcesCheck": "Check source health",
+  "sourcesChecking": "Checking…",
+  "sourcesHealthWorking": "Working",
+  "sourcesHealthSlow": "Slow",
+  "sourcesHealthDown": "Down",
+  "sourcesHealthUnknown": "Unknown",
+  "sourcesLatency": "{ms} ms",
+  "@sourcesLatency": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "sourcesSwitchTitle": "Switch source?",
+  "sourcesSwitchMessage": "Browsing switches to the new source. Your library and downloads stay as they are.",
+  "sourcesSwitchConfirm": "Switch",
+  "sourcesSwitchSlow": "This source is slow now. Switch to it?",
+  "sourcesSwitchDown": "This source is not responding now. Switch to it?",
+  "sourcesActiveHint": "One active source at a time.",
+  "latestSwitchSource": "Switch source",
+  "exploreSwitchSource": "Switch source",
+  "sourcesFailuresHint": "Fetch failed several times. Try another source in Settings.",
+  "sourcesUnavailable": "This source is unavailable now. Your library and downloads still work."
 }

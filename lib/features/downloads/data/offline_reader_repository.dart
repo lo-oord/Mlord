@@ -1,20 +1,28 @@
 import 'dart:io';
 
 import '../../reader/domain/reader_page.dart';
+import '../../../core/domain/source_ref.dart';
 import '../../reader/domain/reader_repository.dart';
 import 'download_store.dart';
 
 /// Reads finished pages from disk first and the network second.
 class OfflineReaderRepository implements ReaderRepository {
-  OfflineReaderRepository({required this.store, required this.source});
+  OfflineReaderRepository({
+    required this.store,
+    required this.source,
+    this.sourceId = '',
+  });
 
   final DownloadStore store;
   final ReaderRepository source;
+  final String sourceId;
+
 
   @override
   Future<List<double>> getChapters(String mangaId) async {
-    final List<double> local = (await store.downloadedChapters(mangaId))
-        .toList();
+    final List<double> local = (await store.downloadedChapters(
+      mangaKey(sourceId, mangaId),
+    )).toList();
     try {
       final List<double> remote = await source.getChapters(mangaId);
       final Set<double> merged = <double>{...remote, ...local};
@@ -29,7 +37,7 @@ class OfflineReaderRepository implements ReaderRepository {
   @override
   Future<List<ReaderPage>> getPages(String mangaId, double chapter) async {
     final List<DownloadPageRow> rows = await store.pagesOfChapter(
-      mangaId,
+      mangaKey(sourceId, mangaId),
       chapter,
     );
     if (rows.isNotEmpty) {

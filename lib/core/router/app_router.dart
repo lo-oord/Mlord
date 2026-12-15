@@ -57,7 +57,10 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (BuildContext context, GoRouterState state) {
           return CustomTransitionPage<void>(
             key: state.pageKey,
-            child: MangaDetailsPage(mangaId: state.pathParameters['id'] ?? ''),
+            child: MangaDetailsPage(
+              mangaId: state.pathParameters['id'] ?? '',
+              sourceId: state.uri.queryParameters['source'] ?? '',
+            ),
             transitionDuration: const Duration(milliseconds: 320),
             transitionsBuilder:
                 (
@@ -97,6 +100,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             key: state.pageKey,
             child: ReaderPageScreen(
               mangaId: state.pathParameters['id'] ?? '',
+              sourceId: state.uri.queryParameters['source'] ?? '',
               chapterNumber:
                   double.tryParse(state.pathParameters['chapter'] ?? '') ?? 1,
             ),

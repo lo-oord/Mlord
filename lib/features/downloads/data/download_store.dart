@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../../../core/domain/source_ref.dart';
 import '../../manga_details/domain/manga_chapter.dart';
 import '../../manga_details/domain/manga_details.dart';
 import '../domain/download_models.dart';
@@ -21,6 +22,7 @@ class DownloadPageRow {
     required this.bytes,
   });
 
+  /// Composite key: `sourceId|mangaId`.
   final String mangaId;
   final double chapter;
   final int index;
@@ -31,12 +33,13 @@ class DownloadPageRow {
 
 /// SQLite store for the download queue, chapters, pages and work metadata.
 ///
-/// It owns the single [DownloadSnapshot] stream the UI listens to, so the
-/// screen and the system notification always read the same numbers.
+/// Every row carries its `source_id`, so works of two sources with the same
+/// local id never mix. Public keys are `sourceId|mangaId`.
 class DownloadStore {
   DownloadStore();
 
-  static const int _version = 1;
+  static const int _version = 2;
+  static const String _legacySource = 'teamx';
 
   Database? _db;
   Directory? _root;
@@ -48,7 +51,6 @@ class DownloadStore {
 
   Stream<DownloadSnapshot> get stream => _controller.stream;
 
-  /// Root folder under the private app support directory.
   Directory get root => _root!;
 
   Future<void> open() async {
@@ -60,59 +62,113 @@ class DownloadStore {
       p.join(support.path, 'mlord_downloads.db'),
       version: _version,
       onCreate: (Database db, int version) async {
-        await db.execute('''
-          CREATE TABLE jobs(
-            id TEXT PRIMARY KEY,
-            manga_id TEXT NOT NULL,
-            title TEXT NOT NULL,
-            cover_path TEXT NOT NULL DEFAULT '',
-            state TEXT NOT NULL,
-            error TEXT,
-            created_at INTEGER NOT NULL,
-            notif_running TEXT NOT NULL DEFAULT '',
-            notif_complete TEXT NOT NULL DEFAULT '',
-            notif_error TEXT NOT NULL DEFAULT ''
-          )
-        ''');
-        await db.execute('''
-          CREATE TABLE chapters(
-            job_id TEXT NOT NULL,
-            manga_id TEXT NOT NULL,
-            number REAL NOT NULL,
-            title TEXT,
-            state TEXT NOT NULL,
-            page_count INTEGER NOT NULL DEFAULT 0,
-            done_pages INTEGER NOT NULL DEFAULT 0,
-            bytes INTEGER NOT NULL DEFAULT 0,
-            PRIMARY KEY(manga_id, number)
-          )
-        ''');
-        await db.execute('''
-          CREATE TABLE pages(
-            manga_id TEXT NOT NULL,
-            chapter REAL NOT NULL,
-            idx INTEGER NOT NULL,
-            url TEXT NOT NULL,
-            path TEXT NOT NULL,
-            bytes INTEGER NOT NULL DEFAULT 0,
-            state TEXT NOT NULL,
-            PRIMARY KEY(manga_id, chapter, idx)
-          )
-        ''');
-        await db.execute('''
-          CREATE TABLE mangas(
-            manga_id TEXT PRIMARY KEY,
-            data TEXT NOT NULL,
-            cover_path TEXT NOT NULL DEFAULT '',
-            updated_at INTEGER NOT NULL
-          )
-        ''');
-        await db.execute(
-          'CREATE INDEX pages_state ON pages(state, manga_id, chapter)',
-        );
+        await _createSchema(db);
+      },
+      onUpgrade: (Database db, int oldVersion, int newVersion) async {
+        if (oldVersion < 2) await _migrateToSources(db);
       },
     );
     await emit();
+  }
+
+  Future<void> _createSchema(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE jobs(
+        id TEXT PRIMARY KEY,
+        source_id TEXT NOT NULL,
+        manga_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        cover_path TEXT NOT NULL DEFAULT '',
+        state TEXT NOT NULL,
+        error TEXT,
+        created_at INTEGER NOT NULL,
+        notif_running TEXT NOT NULL DEFAULT '',
+        notif_complete TEXT NOT NULL DEFAULT '',
+        notif_error TEXT NOT NULL DEFAULT ''
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE chapters(
+        source_id TEXT NOT NULL,
+        manga_id TEXT NOT NULL,
+        job_id TEXT NOT NULL,
+        number REAL NOT NULL,
+        title TEXT,
+        state TEXT NOT NULL,
+        page_count INTEGER NOT NULL DEFAULT 0,
+        done_pages INTEGER NOT NULL DEFAULT 0,
+        bytes INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY(source_id, manga_id, number)
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE pages(
+        source_id TEXT NOT NULL,
+        manga_id TEXT NOT NULL,
+        chapter REAL NOT NULL,
+        idx INTEGER NOT NULL,
+        url TEXT NOT NULL,
+        path TEXT NOT NULL,
+        bytes INTEGER NOT NULL DEFAULT 0,
+        state TEXT NOT NULL,
+        PRIMARY KEY(source_id, manga_id, chapter, idx)
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE mangas(
+        source_id TEXT NOT NULL,
+        manga_id TEXT NOT NULL,
+        data TEXT NOT NULL,
+        cover_path TEXT NOT NULL DEFAULT '',
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY(source_id, manga_id)
+      )
+    ''');
+    await db.execute(
+      'CREATE INDEX pages_state ON pages(state, source_id, manga_id, chapter)',
+    );
+  }
+
+  /// Version 1 stored one source only: every old row belongs to the first
+  /// source, so the migration fills the new column and keeps all data.
+  Future<void> _migrateToSources(Database db) async {
+    await db.transaction((Transaction txn) async {
+      await txn.execute('DROP INDEX IF EXISTS pages_state');
+      await txn.execute('ALTER TABLE jobs RENAME TO old_jobs');
+      await txn.execute('ALTER TABLE chapters RENAME TO old_chapters');
+      await txn.execute('ALTER TABLE pages RENAME TO old_pages');
+      await txn.execute('ALTER TABLE mangas RENAME TO old_mangas');
+      await _createSchema(txn);
+      await txn.execute('''
+        INSERT INTO jobs(id, source_id, manga_id, title, cover_path, state,
+          error, created_at, notif_running, notif_complete, notif_error)
+        SELECT id, '$_legacySource', manga_id, title, cover_path, state,
+          error, created_at, notif_running, notif_complete, notif_error
+        FROM old_jobs
+      ''');
+      await txn.execute('''
+        INSERT INTO chapters(source_id, manga_id, job_id, number, title, state,
+          page_count, done_pages, bytes)
+        SELECT '$_legacySource', manga_id, job_id, number, title, state,
+          page_count, done_pages, bytes
+        FROM old_chapters
+      ''');
+      await txn.execute('''
+        INSERT INTO pages(source_id, manga_id, chapter, idx, url, path, bytes,
+          state)
+        SELECT '$_legacySource', manga_id, chapter, idx, url, path, bytes, state
+        FROM old_pages
+      ''');
+      await txn.execute('''
+        INSERT INTO mangas(source_id, manga_id, data, cover_path, updated_at)
+        SELECT '$_legacySource', manga_id, data, cover_path, updated_at
+        FROM old_mangas
+      ''');
+      await txn.execute('DROP TABLE old_jobs');
+      await txn.execute('DROP TABLE old_chapters');
+      await txn.execute('DROP TABLE old_pages');
+      await txn.execute('DROP TABLE old_mangas');
+    });
   }
 
   Database get _database {
@@ -120,6 +176,13 @@ class DownloadStore {
     if (db == null) throw StateError('Download store is not open');
     return db;
   }
+
+  (String, String) _split(String key) {
+    final MangaRef ref = MangaRef.fromKey(key);
+    return (ref.sourceId.isEmpty ? _legacySource : ref.sourceId, ref.mangaId);
+  }
+
+  String _key(String sourceId, String mangaId) => mangaKey(sourceId, mangaId);
 
   // ============================== Jobs ==============================
 
@@ -131,11 +194,13 @@ class DownloadStore {
     required String notifComplete,
     required String notifError,
   }) async {
+    final (String sourceId, String localId) = _split(mangaId);
     final String id =
-        'job-${DateTime.now().microsecondsSinceEpoch}-${mangaId.hashCode.abs()}';
+        'job-${DateTime.now().microsecondsSinceEpoch}-${localId.hashCode.abs()}';
     await _database.insert('jobs', <String, Object?>{
       'id': id,
-      'manga_id': mangaId,
+      'source_id': sourceId,
+      'manga_id': localId,
       'title': title,
       'cover_path': coverPath,
       'state': DownloadState.queued.name,
@@ -149,11 +214,13 @@ class DownloadStore {
   }
 
   Future<Map<String, Object?>?> activeJob(String mangaId) async {
+    final (String sourceId, String localId) = _split(mangaId);
     final List<Map<String, Object?>> rows = await _database.query(
       'jobs',
-      where: 'manga_id = ? AND state IN (?,?,?,?)',
+      where: 'source_id = ? AND manga_id = ? AND state IN (?,?,?,?)',
       whereArgs: <Object?>[
-        mangaId,
+        sourceId,
+        localId,
         DownloadState.queued.name,
         DownloadState.running.name,
         DownloadState.paused.name,
@@ -217,9 +284,11 @@ class DownloadStore {
     required int pageCount,
     required List<DownloadPageRow> pages,
   }) async {
+    final (String sourceId, String localId) = _split(mangaId);
     await _database.insert('chapters', <String, Object?>{
+      'source_id': sourceId,
+      'manga_id': localId,
       'job_id': jobId,
-      'manga_id': mangaId,
       'number': number,
       'title': title,
       'state': ChapterDownloadState.queued.name,
@@ -230,7 +299,8 @@ class DownloadStore {
     final Batch batch = _database.batch();
     for (final DownloadPageRow page in pages) {
       batch.insert('pages', <String, Object?>{
-        'manga_id': mangaId,
+        'source_id': sourceId,
+        'manga_id': localId,
         'chapter': number,
         'idx': page.index,
         'url': page.url,
@@ -248,11 +318,12 @@ class DownloadStore {
     double number,
     ChapterDownloadState state,
   ) async {
+    final (String sourceId, String localId) = _split(mangaId);
     await _database.update(
       'chapters',
       <String, Object?>{'state': state.name},
-      where: 'manga_id = ? AND number = ?',
-      whereArgs: <Object?>[mangaId, number],
+      where: 'source_id = ? AND manga_id = ? AND number = ?',
+      whereArgs: <Object?>[sourceId, localId, number],
     );
     await emit();
   }
@@ -263,11 +334,12 @@ class DownloadStore {
     required int donePages,
     required int bytes,
   }) async {
+    final (String sourceId, String localId) = _split(mangaId);
     await _database.update(
       'chapters',
       <String, Object?>{'done_pages': donePages, 'bytes': bytes},
-      where: 'manga_id = ? AND number = ?',
-      whereArgs: <Object?>[mangaId, number],
+      where: 'source_id = ? AND manga_id = ? AND number = ?',
+      whereArgs: <Object?>[sourceId, localId, number],
     );
     await emit();
   }
@@ -282,7 +354,10 @@ class DownloadStore {
     return <DownloadChapter>[
       for (final Map<String, Object?> row in rows)
         DownloadChapter(
-          mangaId: row['manga_id']! as String,
+          mangaId: _key(
+            row['source_id']! as String,
+            row['manga_id']! as String,
+          ),
           number: (row['number']! as num).toDouble(),
           title: row['title'] as String?,
           state: ChapterDownloadState.values.firstWhere(
@@ -307,7 +382,6 @@ class DownloadStore {
         .toList(growable: false);
   }
 
-  /// Marks the next queued chapter as running.
   Future<DownloadChapter?> startNextChapter(String jobId) async {
     final List<DownloadChapter> chapters = await activeChapters(jobId);
     final List<DownloadChapter> queued = chapters
@@ -315,11 +389,12 @@ class DownloadStore {
         .toList(growable: false);
     if (queued.isEmpty) return null;
     final DownloadChapter next = queued.first;
+    final (String sourceId, String localId) = _split(next.mangaId);
     await _database.update(
       'chapters',
       <String, Object?>{'state': ChapterDownloadState.running.name},
-      where: 'manga_id = ? AND number = ?',
-      whereArgs: <Object?>[next.mangaId, next.number],
+      where: 'source_id = ? AND manga_id = ? AND number = ?',
+      whereArgs: <Object?>[sourceId, localId, next.number],
     );
     await emit();
     return next;
@@ -341,23 +416,14 @@ class DownloadStore {
     String mangaId,
     double chapter,
   ) async {
+    final (String sourceId, String localId) = _split(mangaId);
     final List<Map<String, Object?>> rows = await _database.query(
       'pages',
-      where: 'manga_id = ? AND chapter = ? AND state != ?',
-      whereArgs: <Object?>[mangaId, chapter, 'done'],
+      where: 'source_id = ? AND manga_id = ? AND chapter = ? AND state != ?',
+      whereArgs: <Object?>[sourceId, localId, chapter, 'done'],
       orderBy: 'idx ASC',
     );
-    return <DownloadPageRow>[
-      for (final Map<String, Object?> row in rows)
-        DownloadPageRow(
-          mangaId: row['manga_id']! as String,
-          chapter: (row['chapter']! as num).toDouble(),
-          index: (row['idx']! as num).toInt(),
-          url: row['url']! as String,
-          path: row['path']! as String,
-          bytes: (row['bytes']! as num).toInt(),
-        ),
-    ];
+    return _pageRows(rows, sourceId, localId);
   }
 
   Future<void> markPageDone(
@@ -366,29 +432,33 @@ class DownloadStore {
     int index,
     int bytes,
   ) async {
+    final (String sourceId, String localId) = _split(mangaId);
     await _database.update(
       'pages',
       <String, Object?>{'state': 'done', 'bytes': bytes},
-      where: 'manga_id = ? AND chapter = ? AND idx = ?',
-      whereArgs: <Object?>[mangaId, chapter, index],
+      where: 'source_id = ? AND manga_id = ? AND chapter = ? AND idx = ?',
+      whereArgs: <Object?>[sourceId, localId, chapter, index],
     );
   }
 
   Future<void> markPageFailed(String mangaId, double chapter, int index) async {
+    final (String sourceId, String localId) = _split(mangaId);
     await _database.update(
       'pages',
       <String, Object?>{'state': 'failed'},
-      where: 'manga_id = ? AND chapter = ? AND idx = ?',
-      whereArgs: <Object?>[mangaId, chapter, index],
+      where: 'source_id = ? AND manga_id = ? AND chapter = ? AND idx = ?',
+      whereArgs: <Object?>[sourceId, localId, chapter, index],
     );
   }
 
   Future<void> resetFailedPages(String mangaId, double chapter) async {
+    final (String sourceId, String localId) = _split(mangaId);
     await _database.update(
       'pages',
       <String, Object?>{'state': 'queued'},
-      where: 'manga_id = ? AND chapter = ? AND state = ?',
-      whereArgs: <Object?>[mangaId, chapter, 'failed'],
+      where:
+          'source_id = ? AND manga_id = ? AND chapter = ? AND state = ?',
+      whereArgs: <Object?>[sourceId, localId, chapter, 'failed'],
     );
   }
 
@@ -396,16 +466,25 @@ class DownloadStore {
     String mangaId,
     double chapter,
   ) async {
+    final (String sourceId, String localId) = _split(mangaId);
     final List<Map<String, Object?>> rows = await _database.query(
       'pages',
-      where: 'manga_id = ? AND chapter = ?',
-      whereArgs: <Object?>[mangaId, chapter],
+      where: 'source_id = ? AND manga_id = ? AND chapter = ?',
+      whereArgs: <Object?>[sourceId, localId, chapter],
       orderBy: 'idx ASC',
     );
+    return _pageRows(rows, sourceId, localId);
+  }
+
+  List<DownloadPageRow> _pageRows(
+    List<Map<String, Object?>> rows,
+    String sourceId,
+    String localId,
+  ) {
     return <DownloadPageRow>[
       for (final Map<String, Object?> row in rows)
         DownloadPageRow(
-          mangaId: row['manga_id']! as String,
+          mangaId: _key(sourceId, localId),
           chapter: (row['chapter']! as num).toDouble(),
           index: (row['idx']! as num).toInt(),
           url: row['url']! as String,
@@ -416,19 +495,21 @@ class DownloadStore {
   }
 
   Future<int> donePages(String mangaId, double chapter) async {
+    final (String sourceId, String localId) = _split(mangaId);
     final List<Map<String, Object?>> rows = await _database.rawQuery(
-      'SELECT COUNT(*) AS c, COALESCE(SUM(bytes), 0) AS b FROM pages '
-      'WHERE manga_id = ? AND chapter = ? AND state = ?',
-      <Object?>[mangaId, chapter, 'done'],
+      'SELECT COUNT(*) AS c FROM pages '
+      'WHERE source_id = ? AND manga_id = ? AND chapter = ? AND state = ?',
+      <Object?>[sourceId, localId, chapter, 'done'],
     );
     return (rows.first['c']! as num).toInt();
   }
 
   Future<(int, int)> chapterBytes(String mangaId, double chapter) async {
+    final (String sourceId, String localId) = _split(mangaId);
     final List<Map<String, Object?>> rows = await _database.rawQuery(
       'SELECT COUNT(*) AS c, COALESCE(SUM(bytes), 0) AS b FROM pages '
-      'WHERE manga_id = ? AND chapter = ? AND state = ?',
-      <Object?>[mangaId, chapter, 'done'],
+      'WHERE source_id = ? AND manga_id = ? AND chapter = ? AND state = ?',
+      <Object?>[sourceId, localId, chapter, 'done'],
     );
     return (
       (rows.first['c']! as num).toInt(),
@@ -438,8 +519,13 @@ class DownloadStore {
 
   // ============================= Mangas =============================
 
-  Future<void> saveManga(MangaDetails details, {String coverPath = ''}) async {
+  Future<void> saveManga(
+    MangaDetails details,
+    String sourceId, {
+    String coverPath = '',
+  }) async {
     await _database.insert('mangas', <String, Object?>{
+      'source_id': sourceId,
       'manga_id': details.id,
       'data': jsonEncode(_detailsJson(details)),
       'cover_path': coverPath,
@@ -448,10 +534,11 @@ class DownloadStore {
   }
 
   Future<MangaDetails?> readManga(String mangaId) async {
+    final (String sourceId, String localId) = _split(mangaId);
     final List<Map<String, Object?>> rows = await _database.query(
       'mangas',
-      where: 'manga_id = ?',
-      whereArgs: <Object?>[mangaId],
+      where: 'source_id = ? AND manga_id = ?',
+      whereArgs: <Object?>[sourceId, localId],
       limit: 1,
     );
     if (rows.isEmpty) return null;
@@ -462,11 +549,12 @@ class DownloadStore {
   }
 
   Future<String?> coverOf(String mangaId) async {
+    final (String sourceId, String localId) = _split(mangaId);
     final List<Map<String, Object?>> rows = await _database.query(
       'mangas',
       columns: <String>['cover_path'],
-      where: 'manga_id = ?',
-      whereArgs: <Object?>[mangaId],
+      where: 'source_id = ? AND manga_id = ?',
+      whereArgs: <Object?>[sourceId, localId],
       limit: 1,
     );
     if (rows.isEmpty) return null;
@@ -475,11 +563,16 @@ class DownloadStore {
   }
 
   Future<Set<double>> downloadedChapters(String mangaId) async {
+    final (String sourceId, String localId) = _split(mangaId);
     final List<Map<String, Object?>> rows = await _database.query(
       'chapters',
       columns: <String>['number'],
-      where: 'manga_id = ? AND state = ?',
-      whereArgs: <Object?>[mangaId, ChapterDownloadState.completed.name],
+      where: 'source_id = ? AND manga_id = ? AND state = ?',
+      whereArgs: <Object?>[
+        sourceId,
+        localId,
+        ChapterDownloadState.completed.name,
+      ],
     );
     return <double>{
       for (final Map<String, Object?> row in rows)
@@ -488,12 +581,14 @@ class DownloadStore {
   }
 
   Future<Set<double>> chaptersInWork(String mangaId) async {
+    final (String sourceId, String localId) = _split(mangaId);
     final List<Map<String, Object?>> rows = await _database.query(
       'chapters',
       columns: <String>['number'],
-      where: 'manga_id = ? AND state IN (?,?)',
+      where: 'source_id = ? AND manga_id = ? AND state IN (?,?)',
       whereArgs: <Object?>[
-        mangaId,
+        sourceId,
+        localId,
         ChapterDownloadState.queued.name,
         ChapterDownloadState.running.name,
       ],
@@ -507,21 +602,22 @@ class DownloadStore {
   // ============================== Delete ==============================
 
   Future<List<String>> deleteChapter(String mangaId, double chapter) async {
+    final (String sourceId, String localId) = _split(mangaId);
     final List<Map<String, Object?>> rows = await _database.query(
       'pages',
       columns: <String>['path'],
-      where: 'manga_id = ? AND chapter = ?',
-      whereArgs: <Object?>[mangaId, chapter],
+      where: 'source_id = ? AND manga_id = ? AND chapter = ?',
+      whereArgs: <Object?>[sourceId, localId, chapter],
     );
     await _database.delete(
       'pages',
-      where: 'manga_id = ? AND chapter = ?',
-      whereArgs: <Object?>[mangaId, chapter],
+      where: 'source_id = ? AND manga_id = ? AND chapter = ?',
+      whereArgs: <Object?>[sourceId, localId, chapter],
     );
     await _database.delete(
       'chapters',
-      where: 'manga_id = ? AND number = ?',
-      whereArgs: <Object?>[mangaId, chapter],
+      where: 'source_id = ? AND manga_id = ? AND number = ?',
+      whereArgs: <Object?>[sourceId, localId, chapter],
     );
     await _cleanupMangaIfEmpty(mangaId);
     await emit();
@@ -531,37 +627,38 @@ class DownloadStore {
   }
 
   Future<List<String>> deleteManga(String mangaId) async {
+    final (String sourceId, String localId) = _split(mangaId);
     final List<Map<String, Object?>> rows = await _database.query(
       'pages',
       columns: <String>['path'],
-      where: 'manga_id = ?',
-      whereArgs: <Object?>[mangaId],
+      where: 'source_id = ? AND manga_id = ?',
+      whereArgs: <Object?>[sourceId, localId],
     );
     final List<Map<String, Object?>> jobs = await _database.query(
       'jobs',
       columns: <String>['id'],
-      where: 'manga_id = ?',
-      whereArgs: <Object?>[mangaId],
+      where: 'source_id = ? AND manga_id = ?',
+      whereArgs: <Object?>[sourceId, localId],
     );
     await _database.delete(
       'pages',
-      where: 'manga_id = ?',
-      whereArgs: <Object?>[mangaId],
+      where: 'source_id = ? AND manga_id = ?',
+      whereArgs: <Object?>[sourceId, localId],
     );
     await _database.delete(
       'chapters',
-      where: 'manga_id = ?',
-      whereArgs: <Object?>[mangaId],
+      where: 'source_id = ? AND manga_id = ?',
+      whereArgs: <Object?>[sourceId, localId],
     );
     await _database.delete(
       'jobs',
-      where: 'manga_id = ?',
-      whereArgs: <Object?>[mangaId],
+      where: 'source_id = ? AND manga_id = ?',
+      whereArgs: <Object?>[sourceId, localId],
     );
     await _database.delete(
       'mangas',
-      where: 'manga_id = ?',
-      whereArgs: <Object?>[mangaId],
+      where: 'source_id = ? AND manga_id = ?',
+      whereArgs: <Object?>[sourceId, localId],
     );
     await emit();
     return <String>[
@@ -581,7 +678,8 @@ class DownloadStore {
       ],
     );
     final List<String> mangas = <String>{
-      for (final Map<String, Object?> job in jobs) job['manga_id']! as String,
+      for (final Map<String, Object?> job in jobs)
+        _key(job['source_id']! as String, job['manga_id']! as String),
     }.toList(growable: false);
     final Set<String> paths = <String>{};
     for (final String mangaId in mangas) {
@@ -593,20 +691,27 @@ class DownloadStore {
   Future<void> deleteJob(String jobId) async {
     final Map<String, Object?>? row = await job(jobId);
     if (row == null) return;
-    final String mangaId = row['manga_id']! as String;
+    final String mangaId = _key(
+      row['source_id']! as String,
+      row['manga_id']! as String,
+    );
+    final (String sourceId, String localId) = _split(mangaId);
     final List<DownloadChapter> chapters = await chaptersOfJob(jobId);
     for (final DownloadChapter chapter in chapters) {
       if (chapter.state != ChapterDownloadState.completed) {
         await _database.delete(
           'pages',
-          where: 'manga_id = ? AND chapter = ? AND state != ?',
-          whereArgs: <Object?>[mangaId, chapter.number, 'done'],
+          where:
+              'source_id = ? AND manga_id = ? AND chapter = ? AND state != ?',
+          whereArgs: <Object?>[sourceId, localId, chapter.number, 'done'],
         );
         await _database.delete(
           'chapters',
-          where: 'manga_id = ? AND number = ? AND state != ?',
+          where:
+              'source_id = ? AND manga_id = ? AND number = ? AND state != ?',
           whereArgs: <Object?>[
-            mangaId,
+            sourceId,
+            localId,
             chapter.number,
             ChapterDownloadState.completed.name,
           ],
@@ -623,24 +728,27 @@ class DownloadStore {
   }
 
   Future<void> _cleanupMangaIfEmpty(String mangaId) async {
+    final (String sourceId, String localId) = _split(mangaId);
     final List<Map<String, Object?>> rows = await _database.rawQuery(
-      'SELECT COUNT(*) AS c FROM chapters WHERE manga_id = ? AND state = ?',
-      <Object?>[mangaId, ChapterDownloadState.completed.name],
+      'SELECT COUNT(*) AS c FROM chapters '
+      'WHERE source_id = ? AND manga_id = ? AND state = ?',
+      <Object?>[sourceId, localId, ChapterDownloadState.completed.name],
     );
     if ((rows.first['c']! as num).toInt() == 0) {
       await _database.delete(
         'jobs',
-        where: 'manga_id = ? AND state IN (?,?)',
+        where: 'source_id = ? AND manga_id = ? AND state IN (?,?)',
         whereArgs: <Object?>[
-          mangaId,
+          sourceId,
+          localId,
           DownloadState.completed.name,
           DownloadState.partial.name,
         ],
       );
       await _database.delete(
         'mangas',
-        where: 'manga_id = ?',
-        whereArgs: <Object?>[mangaId],
+        where: 'source_id = ? AND manga_id = ?',
+        whereArgs: <Object?>[sourceId, localId],
       );
     }
   }
@@ -658,7 +766,10 @@ class DownloadStore {
       jobs.add(
         DownloadJob(
           id: id,
-          mangaId: row['manga_id']! as String,
+          mangaId: _key(
+            row['source_id']! as String,
+            row['manga_id']! as String,
+          ),
           title: row['title']! as String,
           coverPath: (row['cover_path'] as String?) ?? '',
           state: DownloadState.values.firstWhere(
@@ -675,21 +786,24 @@ class DownloadStore {
     }
 
     final List<Map<String, Object?>> downloadedRows = await _database.rawQuery(
-      'SELECT c.manga_id AS manga_id, COUNT(*) AS chapters, '
-      'COALESCE(SUM(c.bytes), 0) AS bytes, MAX(c.rowid) AS last '
-      'FROM chapters c WHERE c.state = ? GROUP BY c.manga_id',
+      'SELECT c.source_id AS source_id, c.manga_id AS manga_id, '
+      'COUNT(*) AS chapters, COALESCE(SUM(c.bytes), 0) AS bytes, '
+      'MAX(c.rowid) AS last FROM chapters c WHERE c.state = ? '
+      'GROUP BY c.source_id, c.manga_id',
       <Object?>[ChapterDownloadState.completed.name],
     );
     final List<DownloadedManga> downloaded = <DownloadedManga>[];
     for (final Map<String, Object?> row in downloadedRows) {
-      final String mangaId = row['manga_id']! as String;
-      String title = mangaId;
+      final String sourceId = row['source_id']! as String;
+      final String localId = row['manga_id']! as String;
+      final String mangaId = _key(sourceId, localId);
+      String title = localId;
       String cover = '';
       final List<Map<String, Object?>> mangaRows = await _database.query(
         'mangas',
         columns: <String>['data', 'cover_path', 'updated_at'],
-        where: 'manga_id = ?',
-        whereArgs: <Object?>[mangaId],
+        where: 'source_id = ? AND manga_id = ?',
+        whereArgs: <Object?>[sourceId, localId],
         limit: 1,
       );
       int updated = 0;
@@ -763,7 +877,7 @@ class DownloadStore {
       'artist': details.artist,
       'publisher': details.publisher,
       'chapters': <Object?>[
-        for (final chapter in details.chapters)
+        for (final MangaChapter chapter in details.chapters)
           <String, Object?>{
             'number': chapter.number,
             'title': chapter.title,

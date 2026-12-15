@@ -15,8 +15,17 @@ final Provider<ReaderProgressRepository> readerProgressRepositoryProvider =
 /// Last reading place per manga id. Written with a short debounce.
 class ReaderProgressNotifier extends Notifier<Map<String, ReaderProgress>> {
   @override
-  Map<String, ReaderProgress> build() =>
-      ref.watch(readerProgressRepositoryProvider).read();
+  Map<String, ReaderProgress> build() {
+    final Map<String, ReaderProgress> stored = ref
+        .watch(readerProgressRepositoryProvider)
+        .read();
+    // Old installs keyed progress by the local id; that work belongs to the
+    // first source, so nothing is lost after the switch to composite keys.
+    return <String, ReaderProgress>{
+      for (final MapEntry<String, ReaderProgress> entry in stored.entries)
+        (entry.key.contains('|') ? entry.key : 'teamx|${entry.key}'): entry.value,
+    };
+  }
 
   void save(String mangaId, ReaderProgress progress) {
     final ReaderProgress? current = state[mangaId];

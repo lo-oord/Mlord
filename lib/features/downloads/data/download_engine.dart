@@ -5,6 +5,7 @@ import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../core/domain/source_ref.dart';
 import '../../../core/utils/format.dart';
 import '../domain/download_models.dart';
 import 'download_store.dart';
@@ -23,11 +24,14 @@ class JobRuntime {
 /// disk, so they continue when the screen closes or the app is killed. The
 /// engine only reacts to the plugin events and keeps the SQLite state in sync.
 class DownloadEngine {
-  DownloadEngine(this._store);
+  DownloadEngine(this._store, {this.headersOf});
 
   static const int _maxPagesAtOnce = 6;
 
   final DownloadStore _store;
+
+  /// Headers of the source that owns the work, needed by some image hosts.
+  final Map<String, String> Function(String sourceId)? headersOf;
   final FileDownloader _downloader = FileDownloader();
   final MemoryTaskQueue _queue = MemoryTaskQueue();
 
@@ -170,6 +174,7 @@ class DownloadEngine {
         retries: 3,
         allowPause: true,
         requiresWiFi: _requiresWifi,
+        headers: headersOf?.call(MangaRef.fromKey(mangaId).sourceId),
         metaData: '$mangaId|${formatChapterNumber(chapter)}|${page.index}',
         displayName: title,
         notificationConfig: _notifications ? notification : null,

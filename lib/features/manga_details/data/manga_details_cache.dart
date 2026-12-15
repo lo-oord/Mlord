@@ -34,9 +34,9 @@ class MangaDetailsCache {
     }
   }
 
-  Future<void> write(MangaDetails details) async {
+  Future<void> write(String key, MangaDetails details) async {
     await _prefs.setString(
-      '$_prefix${details.id}',
+      '$_prefix$key',
       jsonEncode(<String, Object?>{
         'at': DateTime.now().millisecondsSinceEpoch,
         'data': _toJson(details),

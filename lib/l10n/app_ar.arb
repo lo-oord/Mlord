@@ -564,5 +564,31 @@
         "type": "int"
       }
     }
-  }
+  },
+  "detailsInfoSource": "المصدر",
+  "sourcesActiveBadge": "نشط",
+  "sourcesCheck": "فحص صحة المصادر",
+  "sourcesChecking": "جارٍ الفحص…",
+  "sourcesHealthWorking": "يعمل",
+  "sourcesHealthSlow": "بطيء",
+  "sourcesHealthDown": "معطّل",
+  "sourcesHealthUnknown": "غير معروف",
+  "sourcesLatency": "{ms} م.ث",
+  "@sourcesLatency": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "sourcesSwitchTitle": "تبديل المصدر؟",
+  "sourcesSwitchMessage": "سيتوقف تصفح المصدر الحالي، وتبقى مكتبتك وتنزيلاتك كما هي.",
+  "sourcesSwitchConfirm": "تبديل",
+  "sourcesSwitchSlow": "هذا المصدر بطيء الآن. هل تريد التبديل إليه؟",
+  "sourcesSwitchDown": "هذا المصدر لا يستجيب الآن. هل تريد التبديل إليه؟",
+  "sourcesActiveHint": "مصدر واحد نشط في كل لحظة.",
+  "latestSwitchSource": "تبديل المصدر",
+  "exploreSwitchSource": "تبديل المصدر",
+  "sourcesFailuresHint": "تعذّر الجلب عدة مرات. جرّب مصدرًا آخر من الإعدادات.",
+  "sourcesUnavailable": "هذا المصدر غير متاح الآن. مكتبتك وتنزيلاتك تعمل كما هي."
 }

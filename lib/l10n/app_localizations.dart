@@ -1894,6 +1894,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count} فصل'**
   String chaptersCount(int count);
+
+  /// No description provided for @detailsInfoSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصدر'**
+  String get detailsInfoSource;
+
+  /// No description provided for @sourcesActiveBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشط'**
+  String get sourcesActiveBadge;
+
+  /// No description provided for @sourcesCheck.
+  ///
+  /// In ar, this message translates to:
+  /// **'فحص صحة المصادر'**
+  String get sourcesCheck;
+
+  /// No description provided for @sourcesChecking.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ الفحص…'**
+  String get sourcesChecking;
+
+  /// No description provided for @sourcesHealthWorking.
+  ///
+  /// In ar, this message translates to:
+  /// **'يعمل'**
+  String get sourcesHealthWorking;
+
+  /// No description provided for @sourcesHealthSlow.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطيء'**
+  String get sourcesHealthSlow;
+
+  /// No description provided for @sourcesHealthDown.
+  ///
+  /// In ar, this message translates to:
+  /// **'معطّل'**
+  String get sourcesHealthDown;
+
+  /// No description provided for @sourcesHealthUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير معروف'**
+  String get sourcesHealthUnknown;
+
+  /// No description provided for @sourcesLatency.
+  ///
+  /// In ar, this message translates to:
+  /// **'{ms} م.ث'**
+  String sourcesLatency(int ms);
+
+  /// No description provided for @sourcesSwitchTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبديل المصدر؟'**
+  String get sourcesSwitchTitle;
+
+  /// No description provided for @sourcesSwitchMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتوقف تصفح المصدر الحالي، وتبقى مكتبتك وتنزيلاتك كما هي.'**
+  String get sourcesSwitchMessage;
+
+  /// No description provided for @sourcesSwitchConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبديل'**
+  String get sourcesSwitchConfirm;
+
+  /// No description provided for @sourcesSwitchSlow.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا المصدر بطيء الآن. هل تريد التبديل إليه؟'**
+  String get sourcesSwitchSlow;
+
+  /// No description provided for @sourcesSwitchDown.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا المصدر لا يستجيب الآن. هل تريد التبديل إليه؟'**
+  String get sourcesSwitchDown;
+
+  /// No description provided for @sourcesActiveHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصدر واحد نشط في كل لحظة.'**
+  String get sourcesActiveHint;
+
+  /// No description provided for @latestSwitchSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبديل المصدر'**
+  String get latestSwitchSource;
+
+  /// No description provided for @exploreSwitchSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبديل المصدر'**
+  String get exploreSwitchSource;
+
+  /// No description provided for @sourcesFailuresHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الجلب عدة مرات. جرّب مصدرًا آخر من الإعدادات.'**
+  String get sourcesFailuresHint;
+
+  /// No description provided for @sourcesUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا المصدر غير متاح الآن. مكتبتك وتنزيلاتك تعمل كما هي.'**
+  String get sourcesUnavailable;
 }
 
 class _AppLocalizationsDelegate

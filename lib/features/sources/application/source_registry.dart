@@ -1,0 +1,29 @@
+import '../data/teamx_source.dart';
+import '../domain/manga_source.dart';
+
+/// Every source that ships with the app.
+///
+/// Add a source: create its class, then add one `register` line below.
+class SourceRegistry {
+  SourceRegistry._();
+
+  static final SourceRegistry instance = SourceRegistry._();
+
+  final Map<String, MangaSource> _sources = <String, MangaSource>{};
+
+  void register(MangaSource source) {
+    _sources[source.info.id] = source;
+  }
+
+  List<MangaSource> get all => _sources.values.toList(growable: false);
+
+  MangaSource? byId(String id) => _sources[id];
+
+  String get defaultSourceId =>
+      _sources.isEmpty ? '' : _sources.values.first.info.id;
+
+  /// Builds the built-in sources once.
+  void registerDefaults() {
+    register(TeamXSource());
+  }
+}

@@ -72,7 +72,9 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
   Future<void> _openRandom() async {
     final Manga? manga = await ref.read(mangaRepositoryProvider).fetchRandom();
     if (!mounted || manga == null) return;
-    context.push(AppRoutes.mangaDetail(manga.id));
+    context.push(
+      AppRoutes.mangaDetail(manga.id, source: manga.sourceId),
+    );
   }
 
   void _onScroll(ScrollNotification notification) {
@@ -166,11 +168,27 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                         padding: const EdgeInsets.only(
                           bottom: AppSizes.pageBottomInset,
                         ),
-                        child: AppStateView(
-                          icon: PhosphorIconsRegular.warningCircle,
-                          title: context.l10n.exploreErrorTitle,
-                          description: context.l10n.latestErrorDescription,
-                          onRetry: _retry,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            AppStateView(
+                              icon: PhosphorIconsRegular.warningCircle,
+                              title: context.l10n.exploreErrorTitle,
+                              description: context.l10n.latestErrorDescription,
+                              onRetry: _retry,
+                            ),
+                            TextButton.icon(
+                              onPressed: () =>
+                                  context.push(AppRoutes.settings),
+                              icon: const Icon(
+                                PhosphorIconsRegular.arrowsLeftRight,
+                                size: 16,
+                              ),
+                              label: Text(
+                                context.l10n.exploreSwitchSource,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -190,11 +208,27 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                         padding: const EdgeInsets.only(
                           bottom: AppSizes.pageBottomInset,
                         ),
-                        child: AppStateView(
-                          icon: PhosphorIconsRegular.warningCircle,
-                          title: context.l10n.exploreErrorTitle,
-                          description: context.l10n.latestErrorDescription,
-                          onRetry: _retry,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            AppStateView(
+                              icon: PhosphorIconsRegular.warningCircle,
+                              title: context.l10n.exploreErrorTitle,
+                              description: context.l10n.latestErrorDescription,
+                              onRetry: _retry,
+                            ),
+                            TextButton.icon(
+                              onPressed: () =>
+                                  context.push(AppRoutes.settings),
+                              icon: const Icon(
+                                PhosphorIconsRegular.arrowsLeftRight,
+                                size: 16,
+                              ),
+                              label: Text(
+                                context.l10n.exploreSwitchSource,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -271,7 +305,9 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
             return MangaResultTile(
               key: ValueKey<String>(manga.id),
               manga: manga,
-              onTap: () => context.push(AppRoutes.mangaDetail(manga.id)),
+              onTap: () => context.push(
+                AppRoutes.mangaDetail(manga.id, source: manga.sourceId),
+              ),
             );
           },
         ),

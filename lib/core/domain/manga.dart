@@ -14,9 +14,13 @@ class Manga {
     required this.rating,
     required this.status,
     this.chapterCount = 0,
+    this.sourceId = '',
   });
 
   final String id;
+
+  /// Id of the source this work belongs to, set by the source layer.
+  final String sourceId;
   final String title;
   final String coverUrl;
   final List<String> genres;
@@ -53,6 +57,7 @@ class Manga {
     double? rating,
     MangaStatus? status,
     int? chapterCount,
+    String? sourceId,
   }) {
     return Manga(
       id: id,
@@ -67,6 +72,7 @@ class Manga {
       rating: rating ?? this.rating,
       status: status ?? this.status,
       chapterCount: chapterCount ?? this.chapterCount,
+      sourceId: sourceId ?? this.sourceId,
     );
   }
 

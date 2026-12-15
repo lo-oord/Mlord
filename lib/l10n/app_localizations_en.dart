@@ -1055,4 +1055,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String chaptersCount(int count) {
     return '$count chapters';
   }
+
+  @override
+  String get detailsInfoSource => 'Source';
+
+  @override
+  String get sourcesActiveBadge => 'Active';
+
+  @override
+  String get sourcesCheck => 'Check source health';
+
+  @override
+  String get sourcesChecking => 'Checking…';
+
+  @override
+  String get sourcesHealthWorking => 'Working';
+
+  @override
+  String get sourcesHealthSlow => 'Slow';
+
+  @override
+  String get sourcesHealthDown => 'Down';
+
+  @override
+  String get sourcesHealthUnknown => 'Unknown';
+
+  @override
+  String sourcesLatency(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get sourcesSwitchTitle => 'Switch source?';
+
+  @override
+  String get sourcesSwitchMessage =>
+      'Browsing switches to the new source. Your library and downloads stay as they are.';
+
+  @override
+  String get sourcesSwitchConfirm => 'Switch';
+
+  @override
+  String get sourcesSwitchSlow => 'This source is slow now. Switch to it?';
+
+  @override
+  String get sourcesSwitchDown =>
+      'This source is not responding now. Switch to it?';
+
+  @override
+  String get sourcesActiveHint => 'One active source at a time.';
+
+  @override
+  String get latestSwitchSource => 'Switch source';
+
+  @override
+  String get exploreSwitchSource => 'Switch source';
+
+  @override
+  String get sourcesFailuresHint =>
+      'Fetch failed several times. Try another source in Settings.';
+
+  @override
+  String get sourcesUnavailable =>
+      'This source is unavailable now. Your library and downloads still work.';
 }

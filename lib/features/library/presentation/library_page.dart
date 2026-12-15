@@ -78,6 +78,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(libraryHydrationProvider);
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final Map<LibrarySection, List<Manga>> sections = ref.watch(
       librarySectionsProvider,

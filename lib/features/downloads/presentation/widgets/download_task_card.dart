@@ -7,6 +7,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/domain/source_ref.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/size_format.dart';
@@ -56,10 +57,13 @@ class DownloadTaskCard extends ConsumerWidget {
         AppPopupAction(
           label: l10n.downloadsOpenWork,
           icon: PhosphorIconsRegular.bookOpen,
-          onSelected: () => context.push(
-            AppRoutes.mangaDetail(job.mangaId),
-            extra: job.coverPath,
-          ),
+          onSelected: () {
+            final MangaRef work = MangaRef.fromKey(job.mangaId);
+            context.push(
+              AppRoutes.mangaDetail(work.mangaId, source: work.sourceId),
+              extra: job.coverPath,
+            );
+          },
         ),
         AppPopupAction(
           label: l10n.downloadsMoveToFront,

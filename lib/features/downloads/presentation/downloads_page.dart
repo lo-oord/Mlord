@@ -5,6 +5,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/domain/source_ref.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_popup_menu.dart';
@@ -208,9 +209,13 @@ class _CompletedList extends StatelessWidget {
         return DownloadCompletedCard(
           key: ValueKey<String>(manga.mangaId),
           manga: manga,
-          onTap: () => context.push(
-            '${AppRoutes.mangaDetail(manga.mangaId)}?downloaded=1',
-          ),
+          onTap: () {
+            final MangaRef work = MangaRef.fromKey(manga.mangaId);
+            context.push(
+              AppRoutes.mangaDetail(work.mangaId, source: work.sourceId) +
+                  (work.sourceId.isEmpty ? '?downloaded=1' : '&downloaded=1'),
+            );
+          },
         );
       },
     );

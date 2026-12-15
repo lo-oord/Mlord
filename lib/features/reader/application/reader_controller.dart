@@ -8,31 +8,39 @@ import '../../sources/data/empty_source.dart';
 import '../domain/reader_repository.dart';
 import '../domain/reader_session.dart';
 
-final Provider<ReaderRepository> readerRepositoryProvider =
-    Provider<ReaderRepository>((Ref ref) {
-      final ReaderRepository source = ref.watch(activeSourceProvider) == null
-          ? const EmptyReaderRepository()
-          : ref.watch(teamXRepositoryProvider);
-      return OfflineReaderRepository(
-        store: ref.watch(downloadStoreProvider),
-        source: source,
-      );
-    });
+/// Reader data of one source. Disabled sources still serve their works.
+final readerRepositoryProvider = Provider.family<ReaderRepository, String>((
+  Ref ref,
+  String sourceId,
+) {
+  return OfflineReaderRepository(
+    store: ref.watch(downloadStoreProvider),
+    source: ref.watch(sourceByIdProvider(sourceId)) ??
+        const EmptyReaderRepository(),
+    sourceId: sourceId,
+  );
+});
 
 class ReaderArgs {
-  const ReaderArgs({required this.mangaId, required this.chapterNumber});
+  const ReaderArgs({
+    required this.sourceId,
+    required this.mangaId,
+    required this.chapterNumber,
+  });
 
+  final String sourceId;
   final String mangaId;
   final double chapterNumber;
 
   @override
   bool operator ==(Object other) =>
       other is ReaderArgs &&
+      other.sourceId == sourceId &&
       other.mangaId == mangaId &&
       other.chapterNumber == chapterNumber;
 
   @override
-  int get hashCode => Object.hash(mangaId, chapterNumber);
+  int get hashCode => Object.hash(sourceId, mangaId, chapterNumber);
 }
 
 /// Loads chapters around the current page and keeps only three of them.
@@ -65,7 +73,7 @@ class ReaderController extends Notifier<ReaderState> {
   Future<void> _start() async {
     try {
       final List<double> numbers = await ref
-          .read(readerRepositoryProvider)
+          .read(readerRepositoryProvider(args.sourceId))
           .getChapters(args.mangaId);
       if (numbers.isEmpty) {
         state = state.copyWith(ready: true, failed: true);
@@ -133,7 +141,7 @@ class ReaderController extends Notifier<ReaderState> {
     _upsert(ReaderChapter(number: number, loading: true));
     try {
       final pages = await ref
-          .read(readerRepositoryProvider)
+          .read(readerRepositoryProvider(args.sourceId))
           .getPages(args.mangaId, number);
       _upsert(ReaderChapter(number: number, pages: pages));
     } on ChapterUnavailable {
@@ -186,7 +194,9 @@ class ReaderController extends Notifier<ReaderState> {
   }
 
   void _markRead(double number) {
-    ref.read(readChaptersProvider.notifier).markRead(args.mangaId, number);
+    ref
+        .read(readChaptersProvider.notifier)
+        .markRead(args.mangaId, number, sourceId: args.sourceId);
   }
 
   void _upsert(ReaderChapter chapter) {

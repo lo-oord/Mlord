@@ -14,6 +14,8 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../../manga_details/application/manga_details_providers.dart';
+import '../../sources/application/sources_providers.dart';
+import '../../../core/domain/source_ref.dart';
 import '../../manga_details/domain/manga_details.dart';
 import '../../settings/application/settings_providers.dart';
 import '../../settings/domain/app_settings.dart';
@@ -37,10 +39,12 @@ class ReaderPageScreen extends ConsumerStatefulWidget {
   const ReaderPageScreen({
     required this.mangaId,
     required this.chapterNumber,
+    this.sourceId = '',
     super.key,
   });
 
   final String mangaId;
+  final String sourceId;
   final double chapterNumber;
 
   @override
@@ -50,9 +54,15 @@ class ReaderPageScreen extends ConsumerStatefulWidget {
 class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   late final ReaderArgs _args = ReaderArgs(
+    sourceId: _sourceId,
     mangaId: widget.mangaId,
     chapterNumber: widget.chapterNumber,
   );
+
+  late final String _sourceId = widget.sourceId.isEmpty
+      ? (ref.read(activeSourceProvider)?.info.id ?? '')
+      : widget.sourceId;
+  late final String _workKey = mangaKey(_sourceId, widget.mangaId);
 
   final GlobalKey _centerKey = GlobalKey(debugLabel: 'reader-center');
   final GlobalKey<ReaderPagedViewState> _pagedKey =
@@ -101,7 +111,7 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
 
     final ReaderProgress? saved = ref.read(
       readerProgressProvider,
-    )[widget.mangaId];
+    )[_workKey];
     _initialPage = saved != null && saved.chapter == widget.chapterNumber
         ? saved.page
         : 0;
@@ -269,7 +279,7 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
     ref
         .read(readerProgressProvider.notifier)
         .save(
-          widget.mangaId,
+          _workKey,
           ReaderProgress(
             chapter: chapter,
             page: _page.value,
@@ -385,7 +395,13 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
       current: _chapter.value,
       onSelected: (double number) {
         if (number == widget.chapterNumber) return;
-        context.pushReplacement(AppRoutes.reader(widget.mangaId, number));
+        context.pushReplacement(
+          AppRoutes.reader(
+            widget.mangaId,
+            number,
+            source: _sourceId,
+          ),
+        );
       },
     );
     _sheetOpen = false;
@@ -400,7 +416,9 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
   }
 
   void _backToDetails() {
-    context.pushReplacement(AppRoutes.mangaDetail(widget.mangaId));
+    context.pushReplacement(
+      AppRoutes.mangaDetail(widget.mangaId, source: _sourceId),
+    );
   }
 
   void _retry() {
@@ -441,7 +459,7 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
 
     final ReaderChapter? anchorChapter = state.chapter(state.anchorChapter);
     final MangaDetails? details = ref
-        .watch(mangaDetailsProvider(widget.mangaId))
+        .watch(mangaDetailsProvider(_workKey))
         .value;
 
     return PopScope(
@@ -502,6 +520,7 @@ class _ReaderPageScreenState extends ConsumerState<ReaderPageScreen>
                             (BuildContext context, double chapter, Widget? _) {
                               return ReaderTopBar(
                                 mangaId: widget.mangaId,
+                                sourceId: _sourceId,
                                 title: details?.title ?? '',
                                 coverUrl: details?.coverUrl ?? '',
                                 chapter: chapter,

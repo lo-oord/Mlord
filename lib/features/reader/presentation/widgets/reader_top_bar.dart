@@ -14,6 +14,7 @@ import '../../../library/presentation/widgets/library_action_button.dart';
 class ReaderTopBar extends StatelessWidget {
   const ReaderTopBar({
     required this.mangaId,
+    required this.sourceId,
     required this.title,
     required this.coverUrl,
     required this.chapter,
@@ -23,6 +24,7 @@ class ReaderTopBar extends StatelessWidget {
   });
 
   final String mangaId;
+  final String sourceId;
   final String title;
   final String coverUrl;
   final double chapter;
@@ -108,6 +110,7 @@ class ReaderTopBar extends StatelessWidget {
               ),
               LibraryActionButton(
                 mangaId: mangaId,
+                sourceId: sourceId,
                 idleIcon: PhosphorIconsRegular.bookmarkSimple,
                 savedIcon: PhosphorIconsFill.bookmarkSimple,
                 size: 40,

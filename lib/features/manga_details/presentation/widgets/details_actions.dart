@@ -7,6 +7,8 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/format.dart';
+import '../../../../core/domain/manga.dart';
+import '../../../../core/domain/source_ref.dart';
 import '../../../../core/utils/snackbars.dart';
 import '../../../library/application/reading_providers.dart';
 import '../../../library/presentation/widgets/library_action_button.dart';
@@ -18,19 +20,23 @@ import 'circle_icon_button.dart';
 class DetailsActions extends ConsumerWidget {
   const DetailsActions({
     required this.details,
+    required this.sourceId,
     required this.onRead,
     required this.onDownload,
     super.key,
   });
 
   final MangaDetails details;
+  final String sourceId;
   final VoidCallback onRead;
   final VoidCallback onDownload;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final Set<double> read = ref.watch(readChaptersForProvider(details.id));
+    final Set<double> read = ref.watch(
+      readChaptersForProvider(mangaKey(sourceId, details.id)),
+    );
 
     final List<double> numbers = details.chapters
         .map((MangaChapter chapter) => chapter.number)
@@ -82,6 +88,23 @@ class DetailsActions extends ConsumerWidget {
           ),
           const SizedBox(width: AppSizes.sm),
           LibraryActionButton(
+        snapshot: Manga(
+          id: details.id,
+          sourceId: sourceId,
+          title: details.title,
+          coverUrl: details.coverUrl,
+          genres: details.genres,
+          latestChapter: details.chapters.isEmpty
+              ? 0
+              : details.chapters.last.number,
+          updatedAt: null,
+          isNew: false,
+          description: details.description,
+          releaseYear: details.releaseYear > 0 ? details.releaseYear : null,
+          rating: details.rating,
+          status: details.status,
+        ),
+        sourceId: sourceId,
             mangaId: details.id,
             idleIcon: PhosphorIconsRegular.bookmarkSimple,
             savedIcon: PhosphorIconsFill.bookmarkSimple,

@@ -6,6 +6,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../core/l10n/l10n.dart';
 
 import '../../../core/domain/manga.dart';
+import '../../../core/domain/source_ref.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/utils/snackbars.dart';
 import '../../../core/widgets/app_popup_menu.dart';
@@ -19,7 +20,7 @@ IconData _sectionIcon(LibrarySection section) => section.icon;
 List<AppPopupAction> _sectionActions({
   required BuildContext context,
   required WidgetRef ref,
-  required String mangaId,
+  required Manga manga,
   LibrarySection? exclude,
 }) {
   return <AppPopupAction>[
@@ -31,7 +32,7 @@ List<AppPopupAction> _sectionActions({
           onSelected: () => addMangaToLibrary(
             context: context,
             ref: ref,
-            mangaId: mangaId,
+            manga: manga,
             section: section,
           ),
         ),
@@ -42,10 +43,12 @@ List<AppPopupAction> _sectionActions({
 void addMangaToLibrary({
   required BuildContext context,
   required WidgetRef ref,
-  required String mangaId,
+  required Manga manga,
   required LibrarySection section,
 }) {
-  ref.read(libraryProvider.notifier).addTo(mangaId, section);
+  ref
+      .read(libraryProvider.notifier)
+      .addTo(manga.id, section, sourceId: manga.sourceId, snapshot: manga);
   showMessageSnackBar(
     context,
     context.l10n.libraryAddedTo(section.label(context.l10n)),
@@ -56,18 +59,24 @@ void addMangaToLibrary({
 void removeMangaFromLibrary({
   required BuildContext context,
   required WidgetRef ref,
-  required String mangaId,
+  required Manga manga,
 }) {
-  final LibrarySection? section = ref.read(libraryProvider).containsKey(mangaId)
-      ? ref.read(libraryProvider)[mangaId]?.section
-      : null;
-  ref.read(libraryProvider.notifier).remove(mangaId);
+  final String key = mangaKey(manga.sourceId, manga.id);
+  final LibrarySection? section = ref.read(libraryProvider)[key]?.section;
+  ref.read(libraryProvider.notifier).remove(key);
   showUndoSnackBar(
     context,
     message: context.l10n.libraryRemoved,
     onUndo: () {
       if (section != null) {
-        ref.read(libraryProvider.notifier).addTo(mangaId, section);
+        ref
+            .read(libraryProvider.notifier)
+            .addTo(
+              manga.id,
+              section,
+              sourceId: manga.sourceId,
+              snapshot: manga,
+            );
       }
     },
   );
@@ -77,19 +86,21 @@ void removeMangaFromLibrary({
 Future<void> showLibrarySectionMenu({
   required BuildContext context,
   required WidgetRef ref,
-  required String mangaId,
+  required Manga manga,
   required Rect anchor,
 }) {
   return showAppPopupMenu(
     context: context,
     anchor: anchor,
     title: context.l10n.menuAddToLibrary,
-    actions: _sectionActions(context: context, ref: ref, mangaId: mangaId),
+    actions: _sectionActions(context: context, ref: ref, manga: manga),
   );
 }
 
 void _openDetails(BuildContext context, Manga manga) {
-  context.push(AppRoutes.mangaDetail(manga.id));
+  context.push(
+    AppRoutes.mangaDetail(manga.id, source: manga.sourceId),
+  );
 }
 
 void _openReader(
@@ -98,8 +109,12 @@ void _openReader(
   Manga manga,
   double chapter,
 ) {
-  ref.read(readChaptersProvider.notifier).markRead(manga.id, chapter);
-  context.push(AppRoutes.reader(manga.id, chapter));
+  ref
+      .read(readChaptersProvider.notifier)
+      .markRead(manga.id, chapter, sourceId: manga.sourceId);
+  context.push(
+    AppRoutes.reader(manga.id, chapter, source: manga.sourceId),
+  );
 }
 
 Future<void> showLatestMangaActions({
@@ -108,7 +123,9 @@ Future<void> showLatestMangaActions({
   required Manga manga,
   required Rect anchor,
 }) async {
-  final bool saved = ref.read(libraryProvider).containsKey(manga.id);
+  final bool saved = ref
+      .read(libraryProvider)
+      .containsKey(mangaKey(manga.sourceId, manga.id));
 
   final List<AppPopupAction> actions = <AppPopupAction>[
     if (saved)
@@ -119,7 +136,7 @@ Future<void> showLatestMangaActions({
         onSelected: () => removeMangaFromLibrary(
           context: context,
           ref: ref,
-          mangaId: manga.id,
+          manga: manga,
         ),
       )
     else
@@ -129,7 +146,7 @@ Future<void> showLatestMangaActions({
         children: _sectionActions(
           context: context,
           ref: ref,
-          mangaId: manga.id,
+          manga: manga,
         ),
       ),
     AppPopupAction(
@@ -159,7 +176,8 @@ Future<void> showLibraryMangaActions({
   required LibrarySection section,
   required Rect anchor,
 }) async {
-  final Set<double> read = ref.read(readChaptersForProvider(manga.id));
+  final String workKey = mangaKey(manga.sourceId, manga.id);
+  final Set<double> read = ref.read(readChaptersForProvider(workKey));
   final double? lastRead = read.isEmpty
       ? null
       : read.reduce((double a, double b) => a > b ? a : b);
@@ -175,7 +193,7 @@ Future<void> showLibraryMangaActions({
               label: target.label(context.l10n),
               icon: target.icon,
               onSelected: () {
-                ref.read(libraryProvider.notifier).moveTo(manga.id, target);
+                ref.read(libraryProvider.notifier).moveTo(workKey, target);
               },
             ),
       ],
@@ -199,10 +217,14 @@ Future<void> showLibraryMangaActions({
         onSelected: () {
           ref
               .read(readChaptersProvider.notifier)
-              .markRead(manga.id, manga.latestChapter);
+              .markRead(
+              manga.id,
+              manga.latestChapter,
+              sourceId: manga.sourceId,
+            );
           ref
               .read(libraryProvider.notifier)
-              .moveTo(manga.id, LibrarySection.completed);
+              .moveTo(workKey, LibrarySection.completed);
         },
       ),
     ],
@@ -211,10 +233,10 @@ Future<void> showLibraryMangaActions({
         label: context.l10n.menuReread,
         icon: PhosphorIconsRegular.arrowCounterClockwise,
         onSelected: () {
-          ref.read(readChaptersProvider.notifier).clear(manga.id);
+          ref.read(readChaptersProvider.notifier).clear(workKey);
           ref
               .read(libraryProvider.notifier)
-              .moveTo(manga.id, LibrarySection.reading);
+              .moveTo(workKey, LibrarySection.reading);
         },
       ),
     if (section == LibrarySection.later || section == LibrarySection.planned)
@@ -233,7 +255,7 @@ Future<void> showLibraryMangaActions({
       icon: PhosphorIconsRegular.trashSimple,
       danger: true,
       onSelected: () =>
-          removeMangaFromLibrary(context: context, ref: ref, mangaId: manga.id),
+          removeMangaFromLibrary(context: context, ref: ref, manga: manga),
     ),
   ];
 

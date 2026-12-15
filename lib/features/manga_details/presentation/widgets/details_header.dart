@@ -21,11 +21,13 @@ import '../../domain/manga_details.dart';
 class DetailsHeader extends StatelessWidget {
   const DetailsHeader({
     required this.details,
+    required this.sourceId,
     this.skeleton = false,
     super.key,
   });
 
   final MangaDetails details;
+  final String sourceId;
 
   /// Draws plain boxes instead of network images for skeleton screens.
   final bool skeleton;
@@ -94,7 +96,7 @@ class DetailsHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
               Hero(
-                tag: mangaCoverHeroTag(details.id),
+                tag: mangaCoverHeroTag(sourceId, details.id),
                 child: Material(
                   type: MaterialType.transparency,
                   child: Container(

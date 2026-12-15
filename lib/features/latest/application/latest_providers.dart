@@ -4,17 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:palette_generator_plus/palette_generator_plus.dart';
 
 import '../../../core/domain/manga.dart';
+import '../../../core/domain/source_ref.dart';
+import '../../sources/application/source_health_providers.dart';
 import '../../sources/application/sources_providers.dart';
 import '../../sources/data/empty_source.dart';
 import '../domain/manga_repository.dart';
 
-/// Follows the enabled sources: Team X when it is on, empty otherwise.
+/// New browsing always talks to the active source only.
 final Provider<MangaRepository> mangaRepositoryProvider =
     Provider<MangaRepository>((Ref ref) {
-      if (ref.watch(activeSourceProvider) == null) {
-        return const EmptyMangaRepository();
-      }
-      return ref.watch(teamXRepositoryProvider);
+      return ref.watch(activeSourceProvider) ?? const EmptyMangaRepository();
     });
 
 /// One page of the latest list holds this many rows.
@@ -54,6 +53,9 @@ class LatestMangaNotifier extends AsyncNotifier<LatestState> {
 
   @override
   Future<LatestState> build() {
+    // A source switch rebuilds this provider, so the old list is never shown
+    // with the new source.
+    ref.watch(activeSourceProvider);
     _page = 1;
     return _firstPage();
   }
@@ -62,6 +64,7 @@ class LatestMangaNotifier extends AsyncNotifier<LatestState> {
     final List<Manga> items = await ref
         .watch(mangaRepositoryProvider)
         .fetchLatestManga();
+    ref.read(sourceFailuresProvider.notifier).reset();
     return LatestState(
       items: _unique(items),
       hasMore: items.length >= kLatestPageSize,
@@ -76,6 +79,7 @@ class LatestMangaNotifier extends AsyncNotifier<LatestState> {
       _page = 1;
       state = AsyncData<LatestState>(await _firstPage());
     } on Object catch (error, stackTrace) {
+      ref.read(sourceFailuresProvider.notifier).report();
       state = AsyncError<LatestState>(error, stackTrace);
     } finally {
       _fetching = false;
@@ -108,6 +112,7 @@ class LatestMangaNotifier extends AsyncNotifier<LatestState> {
         ),
       );
     } on Object {
+      ref.read(sourceFailuresProvider.notifier).report();
       state = AsyncData<LatestState>(
         current.copyWith(loadingMore: false, loadMoreFailed: true),
       );
@@ -148,18 +153,19 @@ final Provider<List<Manga>> featuredMangaProvider = Provider<List<Manga>>((
   return unique;
 });
 
-Manga? _findById(List<Manga> items, String id) {
-  for (final Manga manga in items) {
-    if (manga.id == id) return manga;
+final mangaByIdProvider = Provider.family<Manga?, String>((
+  Ref ref,
+  String key,
+) {
+  final MangaRef target = MangaRef.fromKey(key);
+  for (final Manga manga in ref.watch(latestMangaProvider).value?.items ??
+      const <Manga>[]) {
+    if (manga.id == target.mangaId &&
+        (target.sourceId.isEmpty || manga.sourceId == target.sourceId)) {
+      return manga;
+    }
   }
   return null;
-}
-
-final mangaByIdProvider = Provider.family<Manga?, String>((Ref ref, String id) {
-  return _findById(
-    ref.watch(latestMangaProvider).value?.items ?? const <Manga>[],
-    id,
-  );
 });
 
 class HeroIndexNotifier extends Notifier<int> {

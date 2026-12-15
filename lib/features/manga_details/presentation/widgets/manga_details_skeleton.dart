@@ -68,13 +68,18 @@ class MangaDetailsSkeleton extends StatelessWidget {
             surfaceTintColor: Colors.transparent,
             flexibleSpace: FlexibleSpaceBar(
               collapseMode: CollapseMode.parallax,
-              background: DetailsHeader(details: details, skeleton: true),
+              background: DetailsHeader(
+                sourceId: '',
+                details: details,
+                skeleton: true,
+              ),
             ),
           ),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.only(top: AppSizes.xxl),
               child: DetailsActions(
+                sourceId: '',
                 details: details,
                 onRead: _ignore,
                 onDownload: _ignore,
@@ -103,7 +108,7 @@ class MangaDetailsSkeleton extends StatelessWidget {
                 AppSizes.pageHorizontalPadding,
                 0,
               ),
-              child: DetailsInfoCard(details: details),
+              child: DetailsInfoCard(details: details, sourceId: ''),
             ),
           ),
           SliverToBoxAdapter(

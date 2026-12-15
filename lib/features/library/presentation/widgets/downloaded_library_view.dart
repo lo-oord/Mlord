@@ -5,6 +5,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/domain/manga.dart';
+import '../../../../core/domain/source_ref.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -61,9 +62,13 @@ class DownloadedLibraryView extends ConsumerWidget {
         return _SavedTile(
           key: ValueKey<String>(manga.mangaId),
           manga: manga,
-          onTap: () => context.push(
-            '${AppRoutes.mangaDetail(manga.mangaId)}?downloaded=1',
-          ),
+          onTap: () {
+            final MangaRef ref = MangaRef.fromKey(manga.mangaId);
+            context.push(
+              AppRoutes.mangaDetail(ref.mangaId, source: ref.sourceId) +
+                  (ref.sourceId.isEmpty ? '?downloaded=1' : '&downloaded=1'),
+            );
+          },
         );
       },
     );
@@ -80,10 +85,12 @@ class _SavedTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final AppLocalizations l10n = context.l10n;
+    final MangaRef work = MangaRef.fromKey(manga.mangaId);
     final details = ref.watch(downloadedDetailsProvider(manga.mangaId)).value;
 
     final Manga model = Manga(
-      id: manga.mangaId,
+      id: work.mangaId,
+      sourceId: work.sourceId,
       title: details?.title ?? manga.title,
       coverUrl: manga.coverPath,
       genres: details?.genres ?? const <String>[],

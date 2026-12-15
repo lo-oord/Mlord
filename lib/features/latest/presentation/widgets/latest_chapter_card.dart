@@ -7,6 +7,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/domain/manga.dart';
+import '../../../../core/domain/source_ref.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/utils/format.dart';
@@ -74,7 +75,7 @@ class _LatestChapterCardState extends ConsumerState<LatestChapterCard> {
     final Manga original = widget.manga;
     final AsyncValue<MangaMeta?> asyncMeta = widget.skeleton
         ? const AsyncValue<MangaMeta?>.data(null)
-        : ref.watch(mangaMetaProvider(original.id));
+        : ref.watch(mangaMetaProvider(mangaKey(original.sourceId, original.id)));
     final Manga manga = _merged(original, asyncMeta.value);
     final bool metaPending = asyncMeta.isLoading && !asyncMeta.hasValue;
     final ColorScheme scheme = Theme.of(context).colorScheme;

@@ -8,6 +8,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../core/l10n/l10n.dart';
 
 import '../../../core/constants/app_sizes.dart';
+import '../../../core/domain/source_ref.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/app_haptics.dart';
@@ -22,6 +23,7 @@ import '../../downloads/domain/download_models.dart';
 import '../../downloads/presentation/widgets/download_permissions_sheet.dart';
 import '../../downloads/presentation/widgets/downloaded_storage_card.dart';
 import '../../library/application/reading_providers.dart';
+import '../../sources/application/sources_providers.dart';
 import '../application/manga_details_providers.dart';
 import '../domain/manga_chapter.dart';
 import '../domain/manga_details.dart';
@@ -36,9 +38,16 @@ import 'widgets/details_info_card.dart';
 import 'widgets/manga_details_skeleton.dart';
 
 class MangaDetailsPage extends ConsumerStatefulWidget {
-  const MangaDetailsPage({required this.mangaId, super.key});
+  const MangaDetailsPage({
+    required this.mangaId,
+    this.sourceId = '',
+    super.key,
+  });
 
   final String mangaId;
+
+  /// The source that owns this work, read from the route.
+  final String sourceId;
 
   @override
   ConsumerState<MangaDetailsPage> createState() => _MangaDetailsPageState();
@@ -59,6 +68,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
   /// True when the page shows only the chapters saved on this device.
   bool _downloadedMode = false;
   bool _modeResolved = false;
+  late String _sourceId = widget.sourceId;
   bool _downloading = false;
 
   bool get _selecting => _selected.isNotEmpty;
@@ -74,8 +84,14 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
     super.didChangeDependencies();
     if (_modeResolved) return;
     _modeResolved = true;
-    _downloadedMode =
-        GoRouterState.of(context).uri.queryParameters['downloaded'] == '1';
+    final Uri uri = GoRouterState.of(context).uri;
+    _downloadedMode = uri.queryParameters['downloaded'] == '1';
+    if (_sourceId.isEmpty) {
+      _sourceId = uri.queryParameters['source'] ?? '';
+    }
+    if (_sourceId.isEmpty) {
+      _sourceId = ref.read(activeSourceProvider)?.info.id ?? '';
+    }
   }
 
   @override
@@ -98,19 +114,27 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
   void _retry() {
     setState(() => _timedOut = false);
     if (_downloadedMode) {
-      ref.invalidate(downloadedDetailsProvider(widget.mangaId));
+      ref.invalidate(downloadedDetailsProvider(_workKey));
     } else {
-      ref.invalidate(mangaDetailsProvider(widget.mangaId));
+      ref.invalidate(mangaDetailsProvider(_workKey));
     }
   }
 
+  String get _workKey => mangaKey(_sourceId, widget.mangaId);
+
   void _openChapter(MangaDetails details, double chapterNumber) {
-    ref.read(readChaptersProvider.notifier).markRead(details.id, chapterNumber);
-    context.push(AppRoutes.reader(details.id, chapterNumber));
+    ref
+        .read(readChaptersProvider.notifier)
+        .markRead(details.id, chapterNumber, sourceId: _sourceId);
+    context.push(
+      AppRoutes.reader(details.id, chapterNumber, source: _sourceId),
+    );
   }
 
   void _startReading(MangaDetails details) {
-    final Set<double> read = ref.read(readChaptersForProvider(details.id));
+    final Set<double> read = ref.read(
+      readChaptersForProvider(_workKey),
+    );
     final List<double> ascending =
         details.chapters.map((MangaChapter chapter) => chapter.number).toList()
           ..sort();
@@ -189,7 +213,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
 
   void _toggleRead(MangaDetails details) {
     final Set<double> before =
-        ref.read(readChaptersProvider)[details.id] ?? const <double>{};
+        ref.read(readChaptersProvider)[_workKey] ?? const <double>{};
     final Set<double> targets = <double>{..._selected};
     final bool allRead = targets.every(before.contains);
     final Set<double> after = <double>{...before};
@@ -210,7 +234,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
   void _markReadUpTo(MangaDetails details) {
     final double limit = _selected.reduce(math.max);
     final Set<double> before =
-        ref.read(readChaptersProvider)[details.id] ?? const <double>{};
+        ref.read(readChaptersProvider)[_workKey] ?? const <double>{};
     final Set<double> after = <double>{...before};
     int added = 0;
     for (final MangaChapter chapter in details.chapters) {
@@ -232,7 +256,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
     required bool read,
     required int count,
   }) {
-    ref.read(readChaptersProvider.notifier).setChapters(details.id, after);
+    ref.read(readChaptersProvider.notifier).setChapters(_workKey, after);
     _clearSelection();
     if (count <= 0) return;
     AppToast.info(
@@ -242,7 +266,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
           : context.l10n.detailsMarkedUnread(count),
       actionLabel: context.l10n.undo,
       onAction: () {
-        ref.read(readChaptersProvider.notifier).setChapters(details.id, before);
+        ref.read(readChaptersProvider.notifier).setChapters(_workKey, before);
       },
     );
   }
@@ -263,6 +287,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
             details: details,
             chapters: chapters,
             labels: downloadLabelsOf(l10n),
+            sourceId: _sourceId,
           );
       if (!mounted) return;
       if (outcome.noSpace) {
@@ -304,7 +329,9 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
     if (confirmed != true || !mounted) return;
     final Set<double> targets = <double>{..._selected};
     for (final double number in targets) {
-      await ref.read(downloadManagerProvider).deleteChapter(details.id, number);
+      await ref
+          .read(downloadManagerProvider)
+          .deleteChapter(_workKey, number);
     }
     if (!mounted) return;
     _clearSelection();
@@ -331,7 +358,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    await ref.read(downloadManagerProvider).deleteManga(details.id);
+    await ref.read(downloadManagerProvider).deleteManga(_workKey);
     if (!mounted) return;
     AppToast.success(context, l10n.downloadsDeleted);
     context.pop();
@@ -345,8 +372,8 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
   @override
   Widget build(BuildContext context) {
     final AsyncValue<MangaDetails?> asyncDetails = _downloadedMode
-        ? ref.watch(downloadedDetailsProvider(widget.mangaId))
-        : ref.watch(mangaDetailsProvider(widget.mangaId));
+        ? ref.watch(downloadedDetailsProvider(_workKey))
+        : ref.watch(mangaDetailsProvider(_workKey));
     final double headerHeight = _headerHeight(context);
 
     if (asyncDetails.hasValue && _timedOut) {
@@ -429,11 +456,13 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
             ? b.number.compareTo(a.number)
             : a.number.compareTo(b.number),
       );
-    final Set<double> read = ref.watch(readChaptersForProvider(details.id));
+    final Set<double> read = ref.watch(
+      readChaptersForProvider(_workKey),
+    );
     final Set<double> saved =
-        ref.watch(downloadedChaptersProvider(details.id)).value ??
+        ref.watch(downloadedChaptersProvider(_workKey)).value ??
         const <double>{};
-    final DownloadJob? job = ref.watch(jobForMangaProvider(details.id));
+    final DownloadJob? job = ref.watch(jobForMangaProvider(_workKey));
     final int chapterCount = details.chapters.length;
     final bool allSelected = _selecting && _selected.length >= chapterCount;
     final bool allRead = _selecting && _selected.every(read.contains);
@@ -520,7 +549,10 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                     ),
               flexibleSpace: FlexibleSpaceBar(
                 collapseMode: CollapseMode.parallax,
-                background: DetailsHeader(details: details),
+                background: DetailsHeader(
+                  details: details,
+                  sourceId: _sourceId,
+                ),
               ),
             ),
             SliverToBoxAdapter(
@@ -528,6 +560,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                 padding: const EdgeInsets.only(top: AppSizes.xxl),
                 child: DetailsActions(
                   details: details,
+                  sourceId: _sourceId,
                   onRead: () => _startReading(details),
                   onDownload: () =>
                       _downloadChapters(details, details.chapters),
@@ -556,7 +589,10 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                   AppSizes.pageHorizontalPadding,
                   0,
                 ),
-                child: DetailsInfoCard(details: details),
+                child: DetailsInfoCard(
+                  details: details,
+                  sourceId: _sourceId,
+                ),
               ),
             ),
             if (_downloadedMode)
