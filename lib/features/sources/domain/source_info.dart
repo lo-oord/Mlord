@@ -57,12 +57,21 @@ abstract final class AppSources {
     language: 'ar',
   );
 
+  static const SourceInfo mangatime = SourceInfo(
+    id: 'mangatime',
+    name: 'MangaTime',
+    logoAsset: 'assets/sources/mangatime.png',
+    homepage: 'https://mangatime.org',
+    language: 'ar',
+  );
+
   static const List<SourceInfo> all = <SourceInfo>[
     teamX,
     mangatek,
     azora,
     kawiimanga,
     mangaswat,
+    mangatime,
   ];
 
   static SourceInfo? byId(String id) {

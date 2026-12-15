@@ -2,6 +2,7 @@ import '../data/azora_source.dart';
 import '../data/kawiimanga_source.dart';
 import '../data/mangatek_source.dart';
 import '../data/mangaswat_source.dart';
+import '../data/mangatime_source.dart';
 import '../data/teamx_source.dart';
 import '../domain/manga_source.dart';
 
@@ -33,5 +34,6 @@ class SourceRegistry {
     register(AzoraSource());
     register(KawaiiMangaSource());
     register(MangaSwatSource());
+    register(MangaTimeSource());
   }
 }
