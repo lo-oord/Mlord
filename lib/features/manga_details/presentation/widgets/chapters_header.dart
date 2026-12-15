@@ -14,6 +14,8 @@ class ChaptersHeader extends StatelessWidget {
     required this.onToggleSort,
     required this.onDownloadOptions,
     this.job,
+    this.downloadEnabled = true,
+    this.disabledReason,
     super.key,
   });
 
@@ -26,6 +28,10 @@ class ChaptersHeader extends StatelessWidget {
 
   /// Open job of this work, shown as a small progress ring in the header.
   final DownloadJob? job;
+
+  /// False in saved mode: the header download stays in place, dimmed.
+  final bool downloadEnabled;
+  final String? disabledReason;
 
   @override
   Widget build(BuildContext context) {
@@ -76,12 +82,17 @@ class ChaptersHeader extends StatelessWidget {
               ),
             ),
             IconButton(
-              onPressed: onDownloadOptions,
-              tooltip: context.l10n.detailsDownloadAll,
-              icon: DownloadProgressIcon(
-                job: job,
-                color: scheme.onSurface,
-                activeColor: scheme.primary,
+              onPressed: downloadEnabled ? onDownloadOptions : null,
+              tooltip: downloadEnabled
+                  ? context.l10n.detailsDownloadAll
+                  : disabledReason ?? context.l10n.detailsDownloadAll,
+              icon: Opacity(
+                opacity: downloadEnabled ? 1 : 0.38,
+                child: DownloadProgressIcon(
+                  job: job,
+                  color: scheme.onSurface,
+                  activeColor: scheme.primary,
+                ),
               ),
             ),
           ],

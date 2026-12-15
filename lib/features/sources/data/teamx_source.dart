@@ -33,8 +33,8 @@ class TeamXSource implements MangaSource {
   Manga _tag(Manga manga) => manga.copyWith(sourceId: info.id);
 
   @override
-  Future<List<Manga>> fetchLatestManga({int page = 1}) async {
-    final List<Manga> items = await _repository.fetchLatestManga(page: page);
+  Future<List<Manga>> getLatest({int page = 1}) async {
+    final List<Manga> items = await _repository.getLatest(page: page);
     return <Manga>[for (final Manga manga in items) _tag(manga)];
   }
 

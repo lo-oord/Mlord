@@ -1050,6 +1050,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get downloadsSelectAll => 'تحديد الكل';
 
   @override
+  String get downloadsOfflineUnavailable => 'غير متاح في وضع المنزّل';
+
+  @override
+  String downloadsDeleteSelectedTitle(int count) {
+    return 'حذف $count من الأعمال المنزّلة؟';
+  }
+
+  @override
+  String downloadsDeleteSelectedMessage(String size) {
+    return 'ستُحذف كل الفصول المنزّلة لهذه الأعمال، بما مجموعه $size. لن تتأثر أعمال المكتبة أو التقدم أو الإشارات المرجعية.';
+  }
+
+  @override
   String downloadsChaptersRange(String first, String last) {
     return 'الفصول $first–$last';
   }

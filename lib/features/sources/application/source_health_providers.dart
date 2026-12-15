@@ -67,7 +67,7 @@ class SourceHealthNotifier extends Notifier<Map<String, SourceHealthResult>> {
     SourceHealth health = SourceHealth.working;
     try {
       final List<Object?> pages = await source
-          .fetchLatestManga(page: 1)
+          .getLatest(page: 1)
           .timeout(_timeout);
       if (pages.isEmpty) {
         health = SourceHealth.down;

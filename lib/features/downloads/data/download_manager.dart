@@ -131,6 +131,7 @@ class DownloadManager {
     }
     _locks.add(workKey);
     try {
+      await engine.ensureReady();
       final Set<double> downloaded = await store.downloadedChapters(workKey);
       final Set<double> inWork = await store.chaptersInWork(workKey);
       final List<MangaChapter> wanted = <MangaChapter>[];
@@ -171,8 +172,9 @@ class DownloadManager {
       String? firstError;
       for (final MangaChapter chapter in wanted) {
         try {
-          // The page list is fetched exactly once and reused below.
-          final List<ReaderPage> pages = await source.getPages(
+          // Always fetch a fresh page list at the start of the attempt.
+          final List<ReaderPage> pages = await _fetchPages(
+            source,
             details.id,
             chapter.number,
           );
@@ -226,25 +228,11 @@ class DownloadManager {
           in fetched.entries) {
         final MangaChapter chapter = entry.key;
         final List<ReaderPage> pages = entry.value;
-        final List<DownloadPageRow> rows = <DownloadPageRow>[];
-        for (int index = 0; index < pages.length; index++) {
-          final ReaderPage page = pages[index];
-          rows.add(
-            DownloadPageRow(
-              mangaId: workKey,
-              chapter: chapter.number,
-              index: index,
-              url: page.url,
-              path: _pagePath(
-                workKey,
-                chapter.number,
-                index,
-                page.url,
-              ),
-              bytes: 0,
-            ),
-          );
-        }
+        final List<DownloadPageRow> rows = _pageRowsFor(
+          workKey,
+          chapter.number,
+          pages,
+        );
         await store.addChapter(
           jobId: jobId,
           mangaId: workKey,
@@ -283,6 +271,87 @@ class DownloadManager {
     } finally {
       _locks.remove(workKey);
     }
+  }
+
+  static const Duration _pagesTimeout = Duration(seconds: 20);
+  static const int _pagesAttempts = 3;
+
+  /// Fetches the page list with a clear timeout and automatic retries, so a
+  /// cold start or a transient connection error never fails the first try.
+  Future<List<ReaderPage>> _fetchPages(
+    ReaderRepository source,
+    String mangaId,
+    double chapter,
+  ) async {
+    Object? lastError;
+    for (int attempt = 0; attempt < _pagesAttempts; attempt++) {
+      try {
+        final List<ReaderPage> pages = await source
+            .getPages(mangaId, chapter)
+            .timeout(_pagesTimeout);
+        if (pages.isNotEmpty) return pages;
+        lastError = 'empty page list';
+      } on Object catch (error) {
+        lastError = error;
+      }
+      if (attempt < _pagesAttempts - 1) {
+        await Future<void>.delayed(
+          Duration(milliseconds: 500 * (1 << attempt)),
+        );
+      }
+    }
+    throw lastError ?? 'empty page list';
+  }
+
+  Future<void> _refreshFailedPages(DownloadJob job) async {
+    final MangaRef ref = MangaRef.fromKey(job.mangaId);
+    final ReaderRepository source = sourceOf(ref.sourceId);
+    final List<DownloadChapter> chapters = await store.chaptersOfJob(job.id);
+    for (final DownloadChapter chapter in chapters) {
+      if (chapter.state != ChapterDownloadState.failed) continue;
+      await _refreshChapterPages(job.mangaId, chapter.number, source: source);
+    }
+  }
+
+  Future<void> _refreshChapterPages(
+    String mangaId,
+    double number, {
+    ReaderRepository? source,
+  }) async {
+    final MangaRef ref = MangaRef.fromKey(mangaId);
+    final ReaderRepository repo = source ?? sourceOf(ref.sourceId);
+    try {
+      final List<ReaderPage> pages = await _fetchPages(
+        repo,
+        ref.mangaId,
+        number,
+      );
+      await store.refreshChapterPages(
+        mangaId: mangaId,
+        chapter: number,
+        pages: _pageRowsFor(mangaId, number, pages),
+      );
+    } on Object {
+      // A retry keeps the stored page URLs when the new list cannot be fetched.
+    }
+  }
+
+  List<DownloadPageRow> _pageRowsFor(
+    String mangaId,
+    double chapter,
+    List<ReaderPage> pages,
+  ) {
+    return <DownloadPageRow>[
+      for (int index = 0; index < pages.length; index++)
+        DownloadPageRow(
+          mangaId: mangaId,
+          chapter: chapter,
+          index: index,
+          url: pages[index].url,
+          path: _pagePath(mangaId, chapter, index, pages[index].url),
+          bytes: 0,
+        ),
+    ];
   }
 
   /// Checks that the save folder exists and can be written to.
@@ -325,6 +394,7 @@ class DownloadManager {
       await store.setJobState(job.id, DownloadState.waitingNetwork);
       return;
     }
+    await _refreshFailedPages(job);
     await engine.retry(job.id);
   }
 
@@ -335,6 +405,7 @@ class DownloadManager {
 
   /// Retries one failed or partial chapter from the pages on disk.
   Future<void> retryChapter(String mangaId, double number) async {
+    await _refreshChapterPages(mangaId, number);
     await engine.retryChapter(mangaId, number);
   }
 
@@ -359,6 +430,14 @@ class DownloadManager {
     }
     await store.deleteManga(mangaId);
     await _deleteMangaFiles(mangaId);
+  }
+
+  /// Deletes every downloaded chapter of the selected works. Active jobs are
+  /// cancelled before their files are removed.
+  Future<void> deleteMangas(Iterable<String> mangaIds) async {
+    for (final String mangaId in mangaIds.toList(growable: false)) {
+      await deleteManga(mangaId);
+    }
   }
 
   Future<void> deleteAllFinished() async {

@@ -424,6 +424,23 @@
   "downloadsDownloadAll": "Download chapters",
   "downloadsDeleteSelected": "Delete saved",
   "downloadsSelectAll": "Select all",
+  "downloadsOfflineUnavailable": "Not available in saved mode",
+  "downloadsDeleteSelectedTitle": "Delete {count} downloaded works?",
+  "@downloadsDeleteSelectedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadsDeleteSelectedMessage": "All downloaded chapters of these works will be removed, freeing {size}. Library works, progress and bookmarks are not affected.",
+  "@downloadsDeleteSelectedMessage": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "@downloadsChaptersTotal": {
     "placeholders": {
       "count": {

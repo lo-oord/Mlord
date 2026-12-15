@@ -132,7 +132,7 @@ class _LatestPageState extends ConsumerState<LatestPage> {
     }
 
     return latest.when(
-      skipLoadingOnRefresh: true,
+      skipLoadingOnRefresh: false,
       loading: () => LoadingTimeout(
         key: const ValueKey<String>('latest-loading'),
         onTimeout: _onTimeout,

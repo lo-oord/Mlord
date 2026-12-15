@@ -20,6 +20,7 @@ class DownloadPageRow {
     required this.url,
     required this.path,
     required this.bytes,
+    this.state = 'queued',
   });
 
   /// Composite key: `sourceId|mangaId`.
@@ -29,6 +30,9 @@ class DownloadPageRow {
   final String url;
   final String path;
   final int bytes;
+
+  /// Row state in the local table: queued, done or failed.
+  final String state;
 }
 
 /// SQLite store for the download queue, chapters, pages and work metadata.
@@ -498,6 +502,109 @@ class DownloadStore {
     );
   }
 
+  Future<void> markPageQueued(
+    String mangaId,
+    double chapter,
+    int index,
+  ) async {
+    final (String sourceId, String localId) = _split(mangaId);
+    await _database.update(
+      'pages',
+      <String, Object?>{'state': 'queued', 'bytes': 0},
+      where: 'source_id = ? AND manga_id = ? AND chapter = ? AND idx = ?',
+      whereArgs: <Object?>[sourceId, localId, chapter, index],
+    );
+  }
+
+  Future<DownloadPageRow?> page(
+    String mangaId,
+    double chapter,
+    int index,
+  ) async {
+    final (String sourceId, String localId) = _split(mangaId);
+    final List<Map<String, Object?>> rows = await _database.query(
+      'pages',
+      where: 'source_id = ? AND manga_id = ? AND chapter = ? AND idx = ?',
+      whereArgs: <Object?>[sourceId, localId, chapter, index],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return _pageRows(rows, sourceId, localId).first;
+  }
+
+  /// Replaces the page list of a chapter with fresh URLs from the source.
+  /// Pages already on disk stay untouched so a retry never loses progress.
+  Future<void> refreshChapterPages({
+    required String mangaId,
+    required double chapter,
+    required List<DownloadPageRow> pages,
+  }) async {
+    final (String sourceId, String localId) = _split(mangaId);
+    final List<Map<String, Object?>> existing = await _database.query(
+      'pages',
+      columns: <String>['idx', 'state'],
+      where: 'source_id = ? AND manga_id = ? AND chapter = ?',
+      whereArgs: <Object?>[sourceId, localId, chapter],
+    );
+    final Set<int> existingIndexes = <int>{};
+    int doneCount = 0;
+    for (final Map<String, Object?> row in existing) {
+      final int index = (row['idx']! as num).toInt();
+      existingIndexes.add(index);
+      if (row['state'] == 'done') doneCount++;
+    }
+    final Batch batch = _database.batch();
+    final Set<int> freshIndexes = <int>{};
+    for (final DownloadPageRow page in pages) {
+      freshIndexes.add(page.index);
+      if (existingIndexes.contains(page.index)) {
+        batch.update(
+          'pages',
+          <String, Object?>{
+            'url': page.url,
+            'path': page.path,
+            'state': 'queued',
+            'bytes': 0,
+          },
+          where:
+              'source_id = ? AND manga_id = ? AND chapter = ? AND idx = ? '
+              "AND state != 'done'",
+          whereArgs: <Object?>[sourceId, localId, chapter, page.index],
+        );
+      } else {
+        batch.insert('pages', <String, Object?>{
+          'source_id': sourceId,
+          'manga_id': localId,
+          'chapter': chapter,
+          'idx': page.index,
+          'url': page.url,
+          'path': page.path,
+          'bytes': 0,
+          'state': 'queued',
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
+      }
+    }
+    for (final int index in existingIndexes) {
+      if (freshIndexes.contains(index)) continue;
+      batch.delete(
+        'pages',
+        where:
+            'source_id = ? AND manga_id = ? AND chapter = ? AND idx = ? '
+            "AND state != 'done'",
+        whereArgs: <Object?>[sourceId, localId, chapter, index],
+      );
+    }
+    final int pageCount = pages.length > doneCount ? pages.length : doneCount;
+    batch.update(
+      'chapters',
+      <String, Object?>{'page_count': pageCount},
+      where: 'source_id = ? AND manga_id = ? AND number = ?',
+      whereArgs: <Object?>[sourceId, localId, chapter],
+    );
+    await batch.commit(noResult: true);
+    await emit();
+  }
+
   Future<List<DownloadPageRow>> pagesOfChapter(
     String mangaId,
     double chapter,
@@ -526,6 +633,7 @@ class DownloadStore {
           url: row['url']! as String,
           path: row['path']! as String,
           bytes: (row['bytes']! as num).toInt(),
+          state: row['state'] as String? ?? 'queued',
         ),
     ];
   }

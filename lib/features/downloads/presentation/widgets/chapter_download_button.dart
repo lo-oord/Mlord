@@ -19,6 +19,8 @@ class ChapterDownloadButton extends ConsumerStatefulWidget {
     required this.onStart,
     required this.onRetry,
     required this.onDelete,
+    this.enabled = true,
+    this.disabledReason,
     super.key,
   });
 
@@ -28,6 +30,10 @@ class ChapterDownloadButton extends ConsumerStatefulWidget {
   final VoidCallback onStart;
   final VoidCallback onRetry;
   final Future<void> Function() onDelete;
+
+  /// False in saved mode: the control stays visible, dimmed and inert.
+  final bool enabled;
+  final String? disabledReason;
 
   @override
   ConsumerState<ChapterDownloadButton> createState() =>
@@ -106,39 +112,52 @@ class _ChapterDownloadButtonState extends ConsumerState<ChapterDownloadButton> {
       ),
     };
 
+    final String shownLabel = widget.enabled
+        ? label
+        : widget.disabledReason ?? label;
     return Tooltip(
-      message: label,
+      message: shownLabel,
       child: Semantics(
-        label: label,
+        label: shownLabel,
         button: true,
-        child: SizedBox(
-          width: 48,
-          height: 48,
-          child: InkResponse(
-            radius: 24,
-            onTap: () => _onTap(info),
-            onLongPress: info.status == ChapterDownloadStatus.failed ||
-                    info.status == ChapterDownloadStatus.partial
-                ? widget.onRetry
-                : null,
-            child: Center(
-              child: RepaintBoundary(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 220),
-                  switchInCurve: Curves.easeOut,
-                  switchOutCurve: Curves.easeIn,
-                  transitionBuilder: (Widget child, Animation<double> animation) {
-                    return FadeTransition(
-                      opacity: animation,
-                      child: ScaleTransition(
-                        scale: Tween<double>(begin: 0.8, end: 1).animate(animation),
-                        child: child,
-                      ),
-                    );
-                  },
-                  child: KeyedSubtree(
-                    key: ValueKey<String>(info.status.name),
-                    child: child,
+        enabled: widget.enabled,
+        child: Opacity(
+          opacity: widget.enabled ? 1 : 0.38,
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: InkResponse(
+              radius: 24,
+              onTap: widget.enabled ? () => _onTap(info) : null,
+              onLongPress:
+                  widget.enabled &&
+                      (info.status == ChapterDownloadStatus.failed ||
+                          info.status == ChapterDownloadStatus.partial)
+                  ? widget.onRetry
+                  : null,
+              child: Center(
+                child: RepaintBoundary(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    switchInCurve: Curves.easeOut,
+                    switchOutCurve: Curves.easeIn,
+                    transitionBuilder:
+                        (Widget child, Animation<double> animation) {
+                          return FadeTransition(
+                            opacity: animation,
+                            child: ScaleTransition(
+                              scale: Tween<double>(
+                                begin: 0.8,
+                                end: 1,
+                              ).animate(animation),
+                              child: child,
+                            ),
+                          );
+                        },
+                    child: KeyedSubtree(
+                      key: ValueKey<String>(info.status.name),
+                      child: child,
+                    ),
                   ),
                 ),
               ),

@@ -37,6 +37,7 @@ class TeamXRepository
         'text/html,application/xhtml+xml,application/xml;q=0.9,'
         'image/avif,image/webp,*/*;q=0.8',
     'Accept-Language': 'ar,en-US;q=0.9,en;q=0.8',
+    'Referer': 'https://fareeqx.com/',
   };
 
   static const Duration _timeout = Duration(seconds: 30);
@@ -88,13 +89,18 @@ class TeamXRepository
 
   // ============================== Catalogue ==============================
 
-  /// The site prints one "last chapter" grid, already in its own update
-  /// order, and exposes no order parameter (`sort`, `order`, `m_orderby`
-  /// and similar values return the same page). The items are therefore kept
-  /// exactly as parsed, and pagination only continues that order.
+  /// Returns the site's "آخر الفصول" block in the server's own order.
+  ///
+  /// Diagnosis of the live site: the block is not chronological by chapter
+  /// date and the site exposes no order parameter (`sort`, `order`, `m_orderby`
+  /// and similar values return the same page, and the same is true for
+  /// `/series`). The server order is kept exactly as parsed; the app never
+  /// sorts the list. A true newest-update order needs a server endpoint or
+  /// order parameter that fareeqx does not currently provide.
   @override
-  Future<List<Manga>> fetchLatestManga({int page = 1}) async {
-    final dom.Document document = await _page(page <= 1 ? '/' : '/?page=$page');
+  Future<List<Manga>> getLatest({int page = 1}) async {
+    final int safePage = page < 1 ? 1 : page;
+    final dom.Document document = await _page('/?page=$safePage');
     final List<Manga> items = <Manga>[];
     final Set<String> seen = <String>{};
     for (final dom.Element box in document.querySelectorAll(
@@ -239,6 +245,11 @@ class TeamXRepository
     final dom.Element? image = box.querySelector('div.imgu img');
     final dom.Element? chapterLink = _readableChapterLink(box);
     final String chapterText = chapterLink?.text.trim() ?? '';
+    final DateTime? updatedAt = _parseDateAttribute(
+      box.querySelector('time')?.attributes['datetime'] ??
+          box.attributes['data-date'] ??
+          chapterLink?.attributes['data-date'],
+    );
     return Manga(
       id: id,
       title: title,
@@ -247,7 +258,7 @@ class TeamXRepository
       ),
       genres: const <String>[],
       latestChapter: double.tryParse(_numberIn(chapterText) ?? '') ?? 0,
-      updatedAt: null,
+      updatedAt: updatedAt,
       isNew: chapterLink?.classes.contains('new') ?? false,
       description: '',
       releaseYear: null,
@@ -434,7 +445,9 @@ class TeamXRepository
       if (number == null) continue;
       final String href = card.querySelector('a')?.attributes['href'] ?? '';
       if (href.isEmpty) continue;
-      final int seconds = int.tryParse(card.attributes['data-date'] ?? '') ?? 0;
+      final DateTime? publishedAt = _parseDateAttribute(
+        card.attributes['data-date'],
+      );
       final String title =
           card
               .querySelector('div.chapter-info div.chapter-title')
@@ -450,9 +463,7 @@ class TeamXRepository
       yield MangaChapter(
         number: number,
         title: redundant ? null : _cleanText(title),
-        publishedAt: seconds > 0
-            ? DateTime.fromMillisecondsSinceEpoch(seconds * 1000)
-            : null,
+        publishedAt: publishedAt,
       );
     }
   }
@@ -656,6 +667,23 @@ class TeamXRepository
     final double value =
         double.tryParse(match.group(1)!.replaceAll(',', '.')) ?? 0;
     return value.clamp(0, 5).toDouble();
+  }
+
+  /// Parses Unix seconds, milliseconds or an ISO-8601 string into local time.
+  DateTime? _parseDateAttribute(String? raw) {
+    final String value = raw?.trim() ?? '';
+    if (value.isEmpty) return null;
+    final int? number = int.tryParse(value);
+    if (number != null) {
+      if (number <= 0) return null;
+      final int millis = number < 100000000000 ? number * 1000 : number;
+      return DateTime.fromMillisecondsSinceEpoch(
+        millis,
+        isUtc: true,
+      ).toLocal();
+    }
+    final DateTime? parsed = DateTime.tryParse(value);
+    return parsed?.toLocal();
   }
 
   String _cleanText(String value) => value

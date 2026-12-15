@@ -279,6 +279,8 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
     MangaDetails details,
     List<MangaChapter> chapters,
   ) async {
+    // Saved mode is offline: no download action starts from here.
+    if (_downloadedMode) return;
     if (chapters.isEmpty || _downloading) return;
     _downloading = true;
     final String work = _workKey;
@@ -390,6 +392,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
     Set<double> busy, {
     Rect? anchor,
   }) async {
+    if (_downloadedMode) return;
     final Rect rect;
     if (anchor != null) {
       rect = anchor;
@@ -708,6 +711,8 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                   details: details,
                   sourceId: _sourceId,
                   job: job,
+                  downloadEnabled: !_downloadedMode,
+                  disabledReason: context.l10n.downloadsOfflineUnavailable,
                   onRead: () => _startReading(details),
                   onDownload: (Rect anchor) => _openDownloadOptions(
                     details,
@@ -770,6 +775,8 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                   count: chapterCount,
                   descending: _descending,
                   job: job,
+                  downloadEnabled: !_downloadedMode,
+                  disabledReason: context.l10n.downloadsOfflineUnavailable,
                   onToggleSort: () =>
                       setState(() => _descending = !_descending),
                   onDownloadOptions: () =>
@@ -812,6 +819,8 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                       selected: _selected.contains(chapter.number),
                       sizeLabel: size > 0 ? formatBytes(context, size) : null,
                       workKey: _workKey,
+                      downloadEnabled: !_downloadedMode,
+                      disabledReason: context.l10n.downloadsOfflineUnavailable,
                       onTap: () => _onChapterTap(details, chapter),
                       onLongPress: () => _onChapterLongPress(details, chapter),
                       onDownload: () =>
@@ -856,6 +865,8 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
               visible: _selecting,
               allRead: allRead,
               job: job,
+              downloadEnabled: !_downloadedMode,
+              disabledReason: context.l10n.downloadsOfflineUnavailable,
               onToggleRead: () => _toggleRead(details),
               onMarkReadUpTo: () => _markReadUpTo(details),
               onDownload: () => _downloadChapters(

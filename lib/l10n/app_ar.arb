@@ -472,6 +472,23 @@
   "downloadsDownloadAll": "تنزيل الفصول",
   "downloadsDeleteSelected": "حذف المنزّل",
   "downloadsSelectAll": "تحديد الكل",
+  "downloadsOfflineUnavailable": "غير متاح في وضع المنزّل",
+  "downloadsDeleteSelectedTitle": "حذف {count} من الأعمال المنزّلة؟",
+  "@downloadsDeleteSelectedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadsDeleteSelectedMessage": "ستُحذف كل الفصول المنزّلة لهذه الأعمال، بما مجموعه {size}. لن تتأثر أعمال المكتبة أو التقدم أو الإشارات المرجعية.",
+  "@downloadsDeleteSelectedMessage": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "@downloadsChaptersTotal": {
     "placeholders": {
       "count": {

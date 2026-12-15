@@ -26,6 +26,8 @@ class ChapterTile extends StatelessWidget {
     this.workKey,
     this.onRetry,
     this.onDelete,
+    this.downloadEnabled = true,
+    this.disabledReason,
     super.key,
   });
 
@@ -48,6 +50,10 @@ class ChapterTile extends StatelessWidget {
 
   /// Size of the saved chapter, shown under its number.
   final String? sizeLabel;
+
+  /// False in saved mode: the chapter download button is dimmed and inert.
+  final bool downloadEnabled;
+  final String? disabledReason;
 
   @override
   Widget build(BuildContext context) {
@@ -197,6 +203,8 @@ class ChapterTile extends StatelessWidget {
                       onStart: onDownload,
                       onRetry: onRetry ?? onDownload,
                       onDelete: onDelete ?? () async {},
+                      enabled: downloadEnabled,
+                      disabledReason: disabledReason,
                     ),
                 ],
               ),

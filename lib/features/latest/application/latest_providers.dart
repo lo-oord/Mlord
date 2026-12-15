@@ -75,7 +75,7 @@ class LatestMangaNotifier extends AsyncNotifier<LatestState> {
   }
 
   Future<List<Manga>> _fetchPage(int page) {
-    return ref.read(mangaRepositoryProvider).fetchLatestManga(page: page);
+    return ref.read(mangaRepositoryProvider).getLatest(page: page);
   }
 
   Future<LatestState> _firstPage() async {
@@ -96,6 +96,9 @@ class LatestMangaNotifier extends AsyncNotifier<LatestState> {
     _refreshing = true;
     final int id = ++_requestId;
     _page = 1;
+    // Clear the list completely so the fresh first page never mixes with the
+    // old one, and a late answer from the old generation is dropped.
+    state = const AsyncLoading<LatestState>();
     try {
       final LatestState fresh = await _firstPage();
       if (id != _requestId) return;
@@ -145,8 +148,8 @@ class LatestMangaNotifier extends AsyncNotifier<LatestState> {
     final Set<String> seen = <String>{};
     final List<Manga> result = <Manga>[];
     for (final Manga manga in input) {
-      final String key =
-          '${manga.sourceId}|${manga.id}#${manga.latestChapter}';
+      // One row per work, keeping the first position the source returned.
+      final String key = '${manga.sourceId}|${manga.id}';
       if (seen.add(key)) result.add(manga);
     }
     return result;
@@ -162,12 +165,13 @@ latestMangaProvider = AsyncNotifierProvider<LatestMangaNotifier, LatestState>(
 final Provider<List<Manga>> featuredMangaProvider = Provider<List<Manga>>((
   Ref ref,
 ) {
-  final List<Manga>? items = ref.watch(latestMangaProvider).value?.items;
-  if (items == null) return const <Manga>[];
+  final AsyncValue<LatestState> latest = ref.watch(latestMangaProvider);
+  // While a refresh or a source switch loads, show nothing from the old list.
+  if (latest.isLoading || !latest.hasValue) return const <Manga>[];
   final List<Manga> unique = <Manga>[];
   final Set<String> seen = <String>{};
-  for (final Manga manga in items) {
-    if (seen.add(manga.id)) unique.add(manga);
+  for (final Manga manga in latest.value!.items) {
+    if (seen.add('${manga.sourceId}|${manga.id}')) unique.add(manga);
     if (unique.length == 7) break;
   }
   return unique;
@@ -177,9 +181,10 @@ final mangaByIdProvider = Provider.family<Manga?, String>((
   Ref ref,
   String key,
 ) {
+  final AsyncValue<LatestState> latest = ref.watch(latestMangaProvider);
+  if (latest.isLoading || !latest.hasValue) return null;
   final MangaRef target = MangaRef.fromKey(key);
-  for (final Manga manga in ref.watch(latestMangaProvider).value?.items ??
-      const <Manga>[]) {
+  for (final Manga manga in latest.value!.items) {
     if (manga.id == target.mangaId &&
         (target.sourceId.isEmpty || manga.sourceId == target.sourceId)) {
       return manga;

@@ -239,8 +239,11 @@ final FutureProvider<void> libraryHydrationProvider = FutureProvider<void>((
 final Provider<Map<LibrarySection, List<Manga>>> librarySectionsProvider =
     Provider<Map<LibrarySection, List<Manga>>>((Ref ref) {
   final Map<String, LibraryEntry> entries = ref.watch(libraryProvider);
-  final List<Manga> catalogue =
-      ref.watch(latestMangaProvider).value?.items ?? const <Manga>[];
+  final AsyncValue<LatestState> latest = ref.watch(latestMangaProvider);
+  // A loading refresh or source switch must not fill cards from the old list.
+  final List<Manga> catalogue = latest.isLoading || !latest.hasValue
+      ? const <Manga>[]
+      : latest.value!.items;
   final Map<String, Manga> byId = <String, Manga>{
     for (final Manga manga in catalogue)
       mangaKey(manga.sourceId, manga.id): manga,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:background_downloader/background_downloader.dart';
@@ -29,8 +30,13 @@ class DownloadEngine {
 
   static const int _maxPagesAtOnce = 6;
   static const Duration _notifyInterval = Duration(milliseconds: 450);
-  static const Duration _stallTimeout = Duration(seconds: 30);
+  static const Duration _stallTimeout = Duration(seconds: 20);
   static const Duration _watchdogTick = Duration(seconds: 5);
+  static const List<Duration> _retryDelays = <Duration>[
+    Duration(seconds: 1),
+    Duration(seconds: 2),
+    Duration(seconds: 4),
+  ];
 
   final DownloadStore _store;
 
@@ -52,6 +58,11 @@ class DownloadEngine {
   final Map<String, DateTime> _lastActivity = <String, DateTime>{};
   final Set<String> _registeredGroups = <String>{};
   final Map<String, String> _currentChapter = <String, String>{};
+  final Map<String, Future<void>> _jobOps = <String, Future<void>>{};
+  final Map<String, int> _pageRetries = <String, int>{};
+  final Map<String, Timer> _retryTimers = <String, Timer>{};
+  final Set<String> _retryWaiting = <String>{};
+  final Set<String> _watchdogRecovered = <String>{};
   int _attempt = 0;
 
   bool _started = false;
@@ -61,6 +72,7 @@ class DownloadEngine {
   bool _notifications = true;
   int _chaptersAtOnce = 2;
   VoidCallback? onNotificationTap;
+  DownloadNotifications? _notifier;
 
   bool get requiresWifi => _requiresWifi;
   bool get notifications => _notifications;
@@ -77,9 +89,10 @@ class DownloadEngine {
     _chaptersAtOnce = chaptersAtOnce.clamp(1, 2);
     onNotificationTap = onTap;
     if (notifier != null) _notifier = notifier;
-    if (_started) {
-      final Future<void>? existing = _startFuture;
-      if (existing != null) await existing;
+    final Future<void>? existing = _startFuture;
+    if (existing != null) {
+      await existing;
+      if (notifier != null) unawaited(notifier.init());
       return;
     }
     _started = true;
@@ -98,6 +111,22 @@ class DownloadEngine {
     await _startFuture;
   }
 
+  /// One readiness future that every enqueue path waits for. Calling it before
+  /// [start] is safe: it starts the engine once with the current settings.
+  Future<void> ensureReady() {
+    if (_startFuture == null) {
+      final Future<void> started = start(
+        requiresWifi: _requiresWifi,
+        chaptersAtOnce: _chaptersAtOnce,
+        notifications: _notifications,
+        notifier: _notifier,
+        onTap: onNotificationTap,
+      );
+      unawaited(started.catchError((Object _) {}));
+    }
+    return _pluginReady.future;
+  }
+
   Future<void> _startInternal(DownloadNotifications? notifier) async {
     try {
       // Activate the plugin database tracking before any task is enqueued.
@@ -110,10 +139,12 @@ class DownloadEngine {
       // Notifications initialize in the background and never block downloads.
       unawaited(notifier.init());
     }
-    await _adoptPersistedTasks();
+    try {
+      await _adoptPersistedTasks();
+    } on Object {
+      // One broken stored job must not stop the rest of the queue.
+    }
   }
-
-  DownloadNotifications? _notifier;
 
   void updateSettings({
     required bool requiresWifi,
@@ -130,6 +161,17 @@ class DownloadEngine {
     unawaited(notifier.init());
   }
 
+  void _ensureGroup(String jobId) {
+    final String group = groupOf(jobId);
+    if (!_registeredGroups.add(group)) return;
+    // Callbacks are keyed by group, so each job group must register once.
+    _downloader.registerCallbacks(
+      group: group,
+      taskStatusCallback: _onStatus,
+      taskProgressCallback: _onProgress,
+    );
+  }
+
   /// Tasks that survived a kill are already on disk. Count their files as done
   /// and enqueue the rest.
   Future<void> _adoptPersistedTasks() async {
@@ -137,6 +179,7 @@ class DownloadEngine {
     for (final DownloadJob job in snapshot.jobs) {
       // A job the user paused stays paused after a restart.
       if (!job.state.isActive || job.state == DownloadState.paused) continue;
+      _ensureGroup(job.id);
       for (final DownloadChapter chapter in job.chapters) {
         if (chapter.state == ChapterDownloadState.completed) continue;
         await _reconcileChapterFiles(job.mangaId, chapter.number);
@@ -152,15 +195,54 @@ class DownloadEngine {
       chapter,
     );
     for (final DownloadPageRow page in pages) {
-      if (page.bytes > 0) continue;
       final File file = File(page.path);
-      if (!await file.exists()) continue;
-      final int size = await file.length();
-      if (size == 0) {
+      if (await file.exists()) {
+        final int size = await file.length();
+        if (size > 0) {
+          if (page.state != 'done' || page.bytes != size) {
+            await _store.markPageDone(
+              mangaId,
+              chapter,
+              page.index,
+              size,
+            );
+          }
+          continue;
+        }
         await file.delete();
-        continue;
       }
-      await _store.markPageDone(mangaId, chapter, page.index, size);
+      if (page.state == 'done' || page.bytes > 0) {
+        await _store.markPageQueued(mangaId, chapter, page.index);
+      }
+    }
+  }
+
+  Future<void> _reconcileJobFiles(String jobId) async {
+    final List<DownloadChapter> chapters = await _store.chaptersOfJob(jobId);
+    for (final DownloadChapter chapter in chapters) {
+      if (chapter.state == ChapterDownloadState.completed) continue;
+      await _reconcileChapterFiles(chapter.mangaId, chapter.number);
+      final (int done, int bytes) = await _store.chapterBytes(
+        chapter.mangaId,
+        chapter.number,
+      );
+      final List<DownloadPageRow> pages = await _store.pagesOfChapter(
+        chapter.mangaId,
+        chapter.number,
+      );
+      await _store.markChapterProgress(
+        chapter.mangaId,
+        chapter.number,
+        donePages: done,
+        bytes: bytes,
+      );
+      if (pages.isNotEmpty && done >= pages.length) {
+        await _store.setChapterState(
+          chapter.mangaId,
+          chapter.number,
+          ChapterDownloadState.completed,
+        );
+      }
     }
   }
 
@@ -174,6 +256,7 @@ class DownloadEngine {
     required double chapter,
     required String title,
   }) async {
+    await ensureReady();
     await _reconcileChapterFiles(mangaId, chapter);
     final List<DownloadPageRow> pages = await _store.queuedPages(
       mangaId,
@@ -183,83 +266,202 @@ class DownloadEngine {
       await _completeChapter(jobId, mangaId, chapter);
       return;
     }
-    final String group = groupOf(jobId);
-    if (_registeredGroups.add(group)) {
-      // Callbacks are keyed by group, so each job group must register once.
-      _downloader.registerCallbacks(
-        group: group,
-        taskStatusCallback: _onStatus,
-        taskProgressCallback: _onProgress,
+    _ensureGroup(jobId);
+    final Set<String> flight = _inFlight.putIfAbsent(
+      jobId,
+      () => <String>{},
+    );
+    for (final DownloadPageRow page in pages) {
+      _addPageTask(
+        jobId: jobId,
+        mangaId: mangaId,
+        chapter: chapter,
+        title: title,
+        page: page,
+        flight: flight,
       );
     }
-    final Set<String> flight = _inFlight.putIfAbsent(jobId, () => <String>{});
+  }
+
+  void _addPageTask({
+    required String jobId,
+    required String mangaId,
+    required double chapter,
+    required String title,
+    required DownloadPageRow page,
+    required Set<String> flight,
+  }) {
+    final String prefix = _taskId(mangaId, chapter, page.index);
+    if (flight.any((String id) => id.startsWith(prefix))) return;
     final int attempt = ++_attempt;
+    final String taskId = '${prefix}_$attempt';
     final String sourceId = MangaRef.fromKey(mangaId).sourceId;
     final Map<String, String> headers =
         headersOf?.call(sourceId) ?? const <String, String>{};
-    for (final DownloadPageRow page in pages) {
-      final String taskId =
-          '${_taskId(mangaId, chapter, page.index)}_$attempt';
-      if (flight.contains(taskId)) continue;
-      final String folder = _folderOf(mangaId, chapter);
-      final String filename = _filenameOf(page.url, page.index);
-      final DownloadTask task = DownloadTask(
-        taskId: taskId,
-        url: page.url,
-        filename: filename,
-        directory: folder,
-        baseDirectory: BaseDirectory.applicationSupport,
-        group: group,
-        updates: Updates.statusAndProgress,
-        retries: 3,
-        allowPause: true,
-        requiresWiFi: _requiresWifi,
-        headers: headers.isEmpty ? null : headers,
-        metaData: '$mangaId|${formatChapterNumber(chapter)}|${page.index}',
-        displayName: title,
-        // This class draws the notifications, so the plugin one would double
-        // them and it has no large icon support.
-        notificationConfig: null,
-      );
-      _queue.add(task);
-      flight.add(taskId);
-    }
+    final DownloadTask task = DownloadTask(
+      taskId: taskId,
+      url: page.url,
+      filename: _filenameOf(page.url, page.index),
+      directory: _folderOf(mangaId, chapter),
+      baseDirectory: BaseDirectory.applicationSupport,
+      group: groupOf(jobId),
+      updates: Updates.statusAndProgress,
+      // Retries are handled here with explicit 1s / 2s / 4s delays.
+      retries: 0,
+      allowPause: true,
+      requiresWiFi: _requiresWifi,
+      headers: headers.isEmpty ? null : headers,
+      metaData: jsonEncode(<String, Object>{
+        'm': mangaId,
+        'c': chapter,
+        'i': page.index,
+      }),
+      displayName: title,
+      // This class draws the notifications, so the plugin one would double
+      // them and it has no large icon support.
+      notificationConfig: null,
+    );
+    _queue.add(task);
+    flight.add(taskId);
+  }
+
+  Future<void> _enqueuePage(String jobId, _TaskMeta meta) async {
+    await ensureReady();
+    final Map<String, Object?>? row = await _store.job(jobId);
+    if (row == null) return;
+    final DownloadPageRow? page = await _store.page(
+      meta.mangaId,
+      meta.chapter,
+      meta.index,
+    );
+    if (page == null) return;
+    final Set<String> flight = _inFlight.putIfAbsent(
+      jobId,
+      () => <String>{},
+    );
+    _ensureGroup(jobId);
+    _addPageTask(
+      jobId: jobId,
+      mangaId: meta.mangaId,
+      chapter: meta.chapter,
+      title: row['title'] as String? ?? '',
+      page: page,
+      flight: flight,
+    );
   }
 
   // ============================== Events ==============================
 
   Future<void> _onStatus(TaskStatusUpdate update) async {
-    final Task task = update.task;
-    if (task is! DownloadTask) return;
-    final _TaskMeta meta = _metaOf(task);
-    final String? jobId = _jobIdOf(task.group);
-    if (jobId == null) return;
-    _touch(jobId);
-    final Set<String>? flight = _inFlight[jobId];
+    try {
+      final Task task = update.task;
+      if (task is! DownloadTask) return;
+      final _TaskMeta meta = _metaOf(task);
+      final String? jobId = _jobIdOf(task.group);
+      if (jobId == null) return;
+      _touch(jobId);
+      final Set<String>? flight = _inFlight[jobId];
 
-    switch (update.status) {
-      case TaskStatus.complete:
-        flight?.remove(task.taskId);
-        final int size = await _sizeOf(task, meta);
-        await _store.markPageDone(meta.mangaId, meta.chapter, meta.index, size);
-        _speedByJob[jobId] = 0;
-        await _afterPage(jobId, meta);
-      case TaskStatus.failed || TaskStatus.notFound:
-        flight?.remove(task.taskId);
-        await _store.markPageFailed(meta.mangaId, meta.chapter, meta.index);
-        _speedByJob[jobId] = 0;
-        await _afterPage(jobId, meta);
-      case TaskStatus.canceled:
-        flight?.remove(task.taskId);
-      case TaskStatus.paused ||
-          TaskStatus.enqueued ||
-          TaskStatus.waitingToRetry:
-        break;
-      case TaskStatus.running:
-        break;
+      switch (update.status) {
+        case TaskStatus.complete:
+          flight?.remove(task.taskId);
+          _speedByJob[jobId] = 0;
+          await _onPageComplete(jobId, meta, task);
+        case TaskStatus.failed || TaskStatus.notFound:
+          flight?.remove(task.taskId);
+          _speedByJob[jobId] = 0;
+          await _handlePageFailure(jobId, meta);
+        case TaskStatus.canceled:
+          flight?.remove(task.taskId);
+        case TaskStatus.paused ||
+            TaskStatus.enqueued ||
+            TaskStatus.waitingToRetry ||
+            TaskStatus.running:
+          break;
+      }
+      _publishRuntime(jobId);
+      _scheduleNotify(jobId);
+    } on Object {
+      // A plugin callback error must not stop the other page updates.
     }
-    _publishRuntime(jobId);
-    _scheduleNotify(jobId);
+  }
+
+  Future<void> _onPageComplete(
+    String jobId,
+    _TaskMeta meta,
+    DownloadTask task,
+  ) async {
+    final int size = await _sizeOf(task, meta);
+    if (size <= 0) {
+      await _handlePageFailure(jobId, meta);
+      return;
+    }
+    _clearPageRetry(jobId, meta);
+    await _store.markPageDone(meta.mangaId, meta.chapter, meta.index, size);
+    await _afterPage(jobId, meta);
+  }
+
+  Future<void> _handlePageFailure(String jobId, _TaskMeta meta) async {
+    final String key = _pageKey(jobId, meta.chapter, meta.index);
+    final DownloadPageRow? page = await _store.page(
+      meta.mangaId,
+      meta.chapter,
+      meta.index,
+    );
+    if (page != null) {
+      final File file = File(page.path);
+      if (await file.exists()) {
+        final int size = await file.length();
+        if (size > 0) {
+          // The file reached the disk even when the event reported a failure.
+          _clearPageRetry(jobId, meta);
+          await _store.markPageDone(
+            meta.mangaId,
+            meta.chapter,
+            meta.index,
+            size,
+          );
+          await _afterPage(jobId, meta);
+          return;
+        }
+        await file.delete();
+      }
+    }
+    final int retries = _pageRetries[key] ?? 0;
+    if (retries < _retryDelays.length) {
+      _pageRetries[key] = retries + 1;
+      _retryWaiting.add(key);
+      _retryTimers.remove(key)?.cancel();
+      _touch(jobId);
+      _retryTimers[key] = Timer(_retryDelays[retries], () {
+        _retryTimers.remove(key);
+        unawaited(_retryPage(jobId, meta));
+      });
+      return;
+    }
+    _clearPageRetry(jobId, meta);
+    await _store.markPageFailed(meta.mangaId, meta.chapter, meta.index);
+    await _afterPage(jobId, meta);
+  }
+
+  Future<void> _retryPage(String jobId, _TaskMeta meta) async {
+    final String key = _pageKey(jobId, meta.chapter, meta.index);
+    try {
+      final Map<String, Object?>? row = await _store.job(jobId);
+      if (row == null) return;
+      final DownloadState state = DownloadState.values.firstWhere(
+        (DownloadState value) => value.name == row['state'],
+        orElse: () => DownloadState.queued,
+      );
+      if (state != DownloadState.running && state != DownloadState.queued) {
+        return;
+      }
+      await _enqueuePage(jobId, meta);
+    } on Object {
+      // The watchdog reconciles and fails the job if the page stays missing.
+    } finally {
+      _retryWaiting.remove(key);
+    }
   }
 
   void _onProgress(TaskProgressUpdate update) {
@@ -298,12 +500,11 @@ class DownloadEngine {
       return;
     }
     if (DateTime.now().difference(last) < _stallTimeout) return;
-    await _failStuckJob(jobId);
+    await _serialize(jobId, () => _recoverStuck(jobId));
   }
 
-  Future<void> _failStuckJob(String jobId) async {
+  Future<void> _recoverStuck(String jobId) async {
     if (!_watchdogs.containsKey(jobId)) return;
-    _cancelWatchdog(jobId);
     final Map<String, Object?>? row = await _store.job(jobId);
     if (row == null) return;
     final DownloadState state = DownloadState.values.firstWhere(
@@ -311,11 +512,53 @@ class DownloadEngine {
       orElse: () => DownloadState.queued,
     );
     if (state != DownloadState.running) return;
+
+    await _reconcileJobFiles(jobId);
+    final List<DownloadChapter> chapters = await _store.chaptersOfJob(jobId);
+    if (chapters.isNotEmpty &&
+        chapters.every((DownloadChapter chapter) => chapter.isDone)) {
+      await _pumpJob(jobId);
+      return;
+    }
+
+    // Redeliver once automatically before giving up.
+    if (_watchdogRecovered.add(jobId)) {
+      await _downloader.cancelAll(group: groupOf(jobId));
+      _queue.removeTasksWithGroup(groupOf(jobId));
+      _clearJobRetries(jobId);
+      _inFlight.remove(jobId);
+      for (final DownloadChapter chapter in chapters) {
+        if (chapter.state == ChapterDownloadState.queued ||
+            chapter.state == ChapterDownloadState.running) {
+          await _store.setChapterState(
+            chapter.mangaId,
+            chapter.number,
+            ChapterDownloadState.queued,
+          );
+        }
+      }
+      _touch(jobId);
+      await _pumpJob(jobId);
+      return;
+    }
+
+    await _failStuckJob(jobId);
+  }
+
+  Future<void> _failStuckJob(String jobId) async {
+    await _reconcileJobFiles(jobId);
+    final List<DownloadChapter> chapters = await _store.chaptersOfJob(jobId);
+    if (chapters.isNotEmpty &&
+        chapters.every((DownloadChapter chapter) => chapter.isDone)) {
+      await _pumpJob(jobId);
+      return;
+    }
+    _cancelWatchdog(jobId);
     await _downloader.cancelAll(group: groupOf(jobId));
     _queue.removeTasksWithGroup(groupOf(jobId));
+    _clearJobRetries(jobId);
     _inFlight.remove(jobId);
     _speedByJob.remove(jobId);
-    final List<DownloadChapter> chapters = await _store.chaptersOfJob(jobId);
     for (final DownloadChapter chapter in chapters) {
       if (chapter.state == ChapterDownloadState.completed) continue;
       await _store.setChapterState(
@@ -371,21 +614,47 @@ class DownloadEngine {
       await _completeChapter(jobId, meta.mangaId, meta.chapter);
     } else {
       await _failChapterIfStuck(jobId, meta);
-      await pump(jobId);
     }
+    await pump(jobId);
   }
 
   Future<void> _failChapterIfStuck(String jobId, _TaskMeta meta) async {
+    await _reconcileChapterFiles(meta.mangaId, meta.chapter);
     final List<DownloadPageRow> pages = await _store.pagesOfChapter(
       meta.mangaId,
       meta.chapter,
     );
+    if (pages.isEmpty) return;
+    final (int done, int bytes) = await _store.chapterBytes(
+      meta.mangaId,
+      meta.chapter,
+    );
+    if (done >= pages.length) {
+      await _store.markChapterProgress(
+        meta.mangaId,
+        meta.chapter,
+        donePages: done,
+        bytes: bytes,
+      );
+      await _completeChapter(jobId, meta.mangaId, meta.chapter);
+      return;
+    }
+    final List<DownloadChapter> chapters = await _store.chaptersOfJob(jobId);
+    final bool chapterDone = chapters.any(
+      (DownloadChapter chapter) =>
+          chapter.mangaId == meta.mangaId &&
+          chapter.number == meta.chapter &&
+          chapter.state == ChapterDownloadState.completed,
+    );
+    if (chapterDone) return;
     final Set<String> flight = _inFlight[jobId] ?? <String>{};
-    // Only a task that is still in flight keeps the chapter open. Pages
-    // already on disk are not a reason to wait.
+    // Only a task that is still in flight or waiting for a retry keeps the
+    // chapter open. Pages already on disk are not a reason to wait.
     final bool waiting = pages.any((DownloadPageRow page) {
       final String prefix = _taskId(meta.mangaId, meta.chapter, page.index);
-      return flight.any((String id) => id.startsWith(prefix));
+      final String key = _pageKey(jobId, meta.chapter, page.index);
+      return _retryWaiting.contains(key) ||
+          flight.any((String id) => id.startsWith(prefix));
     });
     if (waiting) return;
     await _store.setChapterState(
@@ -393,14 +662,32 @@ class DownloadEngine {
       meta.chapter,
       ChapterDownloadState.failed,
     );
-    await pump(jobId);
   }
 
   // ============================== Pump ==============================
 
-  Future<void> pump(String jobId) async {
-    if (!_started) return;
-    if (!_pluginReady.isCompleted) await _pluginReady.future;
+  Future<void> _serialize(String jobId, Future<void> Function() action) {
+    final Future<void>? previous = _jobOps[jobId];
+    final Future<void> run = () async {
+      if (previous != null) {
+        try {
+          await previous;
+        } on Object {
+          // The next step still runs after a failed earlier operation.
+        }
+      }
+      await action();
+    }();
+    _jobOps[jobId] = run;
+    return run.whenComplete(() {
+      if (identical(_jobOps[jobId], run)) _jobOps.remove(jobId);
+    });
+  }
+
+  Future<void> pump(String jobId) => _serialize(jobId, () => _pumpJob(jobId));
+
+  Future<void> _pumpJob(String jobId) async {
+    await ensureReady();
     final Map<String, Object?>? row = await _store.job(jobId);
     if (row == null) return;
     DownloadState state = DownloadState.values.firstWhere(
@@ -417,15 +704,18 @@ class DownloadEngine {
       state = DownloadState.running;
       await _store.setJobState(jobId, state);
     }
+    if (state != DownloadState.running) return;
     _armWatchdog(jobId);
 
-    List<DownloadChapter> chapters = await _store.activeChapters(jobId);
-    int running = chapters
-        .where((DownloadChapter c) => c.state == ChapterDownloadState.running)
-        .length;
-    _inFlight[jobId] ??= <String>{};
-
-    while (running < _chaptersAtOnce) {
+    while (true) {
+      final List<DownloadChapter> active = await _store.activeChapters(jobId);
+      final int running = active
+          .where(
+            (DownloadChapter chapter) =>
+                chapter.state == ChapterDownloadState.running,
+          )
+          .length;
+      if (running >= _chaptersAtOnce) break;
       final DownloadChapter? next = await _store.startNextChapter(jobId);
       if (next == null) break;
       await enqueueChapter(
@@ -434,12 +724,20 @@ class DownloadEngine {
         chapter: next.number,
         title: row['title']! as String,
       );
-      running++;
-      chapters = await _store.activeChapters(jobId);
     }
 
-    if (chapters.isEmpty) await _finishJob(jobId);
-    _scheduleNotify(jobId);
+    final List<DownloadChapter> chapters = await _store.chaptersOfJob(jobId);
+    if (chapters.isEmpty) return;
+    final bool hasActive = chapters.any(
+      (DownloadChapter chapter) =>
+          chapter.state == ChapterDownloadState.queued ||
+          chapter.state == ChapterDownloadState.running,
+    );
+    if (!hasActive) {
+      await _finishJob(jobId);
+    } else {
+      _scheduleNotify(jobId);
+    }
   }
 
   Future<void> _completeChapter(
@@ -459,7 +757,6 @@ class DownloadEngine {
       chapter,
       ChapterDownloadState.completed,
     );
-    await pump(jobId);
   }
 
   Future<void> _finishJob(String jobId) async {
@@ -480,6 +777,8 @@ class DownloadEngine {
       error: allDone ? null : 'chapter_failed',
     );
     _cancelWatchdog(jobId);
+    _clearJobRetries(jobId);
+    _watchdogRecovered.remove(jobId);
     _inFlight.remove(jobId);
     _speedByJob.remove(jobId);
     _notifyTimers.remove(jobId)?.cancel();
@@ -487,37 +786,84 @@ class DownloadEngine {
     await _showResult(jobId, allDone: allDone, chapters: chapters);
   }
 
+  // ============================== Retry state ==============================
+
+  String _pageKey(String jobId, double chapter, int index) =>
+      '$jobId|${chapter.toStringAsFixed(3)}|$index';
+
+  void _clearPageRetry(String jobId, _TaskMeta meta) {
+    final String key = _pageKey(jobId, meta.chapter, meta.index);
+    _retryTimers.remove(key)?.cancel();
+    _retryWaiting.remove(key);
+    _pageRetries.remove(key);
+  }
+
+  void _clearJobRetries(String jobId) {
+    final String prefix = '$jobId|';
+    _pageRetries.removeWhere((String key, int _) => key.startsWith(prefix));
+    _retryWaiting.removeWhere((String key) => key.startsWith(prefix));
+    for (final String key in _retryTimers.keys
+        .where((String key) => key.startsWith(prefix))
+        .toList(growable: false)) {
+      _retryTimers.remove(key)?.cancel();
+    }
+  }
+
   // ============================== Control ==============================
 
-  Future<void> pause(String jobId) async {
-    await _downloader.pauseAll(group: groupOf(jobId));
-    _cancelWatchdog(jobId);
-    await _store.setJobState(jobId, DownloadState.paused);
-    _scheduleNotify(jobId);
+  Future<void> pause(String jobId) {
+    return _serialize(jobId, () async {
+      await _downloader.pauseAll(group: groupOf(jobId));
+      _cancelWatchdog(jobId);
+      await _store.setJobState(jobId, DownloadState.paused);
+      _scheduleNotify(jobId);
+    });
   }
 
   Future<void> resume(String jobId) async {
     await _store.setJobState(jobId, DownloadState.queued);
-    await _downloader.resumeAll(group: groupOf(jobId));
-    await pump(jobId);
+    await _serialize(jobId, () async {
+      await _downloader.resumeAll(group: groupOf(jobId));
+      final Map<String, Object?>? row = await _store.job(jobId);
+      if (row == null) return;
+      await _pumpJob(jobId);
+      // A retry that was waiting when the job was paused is picked up here.
+      final List<DownloadChapter> active = await _store.activeChapters(jobId);
+      for (final DownloadChapter chapter in active) {
+        if (chapter.state != ChapterDownloadState.running) continue;
+        await enqueueChapter(
+          jobId: jobId,
+          mangaId: chapter.mangaId,
+          chapter: chapter.number,
+          title: row['title'] as String? ?? '',
+        );
+      }
+    });
   }
 
-  Future<void> cancel(String jobId) async {
-    await _downloader.cancelAll(group: groupOf(jobId));
-    _queue.removeTasksWithGroup(groupOf(jobId));
-    _cancelWatchdog(jobId);
-    _inFlight.remove(jobId);
-    _speedByJob.remove(jobId);
-    _notifyTimers.remove(jobId)?.cancel();
-    await _store.setJobState(jobId, DownloadState.canceled);
-    await _notifier?.cancel(jobId);
-    _publishRuntime(jobId);
+  Future<void> cancel(String jobId) {
+    return _serialize(jobId, () async {
+      await _downloader.cancelAll(group: groupOf(jobId));
+      _queue.removeTasksWithGroup(groupOf(jobId));
+      _cancelWatchdog(jobId);
+      _clearJobRetries(jobId);
+      _watchdogRecovered.remove(jobId);
+      _inFlight.remove(jobId);
+      _speedByJob.remove(jobId);
+      _notifyTimers.remove(jobId)?.cancel();
+      await _store.setJobState(jobId, DownloadState.canceled);
+      await _notifier?.cancel(jobId);
+      _publishRuntime(jobId);
+    });
   }
 
-  Future<void> retry(String jobId) async {
-    final List<DownloadChapter> chapters = await _store.chaptersOfJob(jobId);
-    for (final DownloadChapter chapter in chapters) {
-      if (chapter.state == ChapterDownloadState.failed) {
+  Future<void> retry(String jobId) {
+    return _serialize(jobId, () async {
+      _clearJobRetries(jobId);
+      _watchdogRecovered.remove(jobId);
+      final List<DownloadChapter> chapters = await _store.chaptersOfJob(jobId);
+      for (final DownloadChapter chapter in chapters) {
+        if (chapter.state != ChapterDownloadState.failed) continue;
         await _store.resetFailedPages(chapter.mangaId, chapter.number);
         await _store.setChapterState(
           chapter.mangaId,
@@ -525,9 +871,9 @@ class DownloadEngine {
           ChapterDownloadState.queued,
         );
       }
-    }
-    await _store.setJobState(jobId, DownloadState.queued);
-    await pump(jobId);
+      await _store.setJobState(jobId, DownloadState.queued);
+      await _pumpJob(jobId);
+    });
   }
 
   /// Retries one chapter from the pages that are not on disk yet.
@@ -546,10 +892,14 @@ class DownloadEngine {
           job.state == DownloadState.failed ||
           job.state == DownloadState.partial;
       if (!relevant) continue;
-      if (!job.state.isActive) {
-        await _store.setJobState(job.id, DownloadState.queued);
-      }
-      await pump(job.id);
+      await _serialize(job.id, () async {
+        _clearJobRetries(job.id);
+        _watchdogRecovered.remove(job.id);
+        if (job.state != DownloadState.running) {
+          await _store.setJobState(job.id, DownloadState.queued);
+        }
+        await _pumpJob(job.id);
+      });
       return;
     }
   }
@@ -667,12 +1017,30 @@ class DownloadEngine {
   }
 
   _TaskMeta _metaOf(DownloadTask task) {
-    final List<String> parts = task.metaData.split('|');
-    return _TaskMeta(
-      mangaId: parts.first,
-      chapter: double.tryParse(parts.length > 1 ? parts[1] : '') ?? 0,
-      index: int.tryParse(parts.length > 2 ? parts[2] : '') ?? 0,
-    );
+    final String raw = task.metaData;
+    if (raw.startsWith('{')) {
+      try {
+        final Map<String, Object?> json =
+            (jsonDecode(raw) as Map<String, dynamic>).cast<String, Object?>();
+        return _TaskMeta(
+          mangaId: json['m'] as String? ?? '',
+          chapter: (json['c'] as num?)?.toDouble() ?? 0.0,
+          index: (json['i'] as num?)?.toInt() ?? 0,
+        );
+      } on Object {
+        // Fall through to the legacy format.
+      }
+    }
+    // Legacy tasks used '|' as separator, which collides with a composite key.
+    final List<String> parts = raw.split('|');
+    if (parts.length >= 4) {
+      return _TaskMeta(
+        mangaId: '${parts[0]}|${parts[1]}',
+        chapter: double.tryParse(parts[2]) ?? 0,
+        index: int.tryParse(parts[3]) ?? 0,
+      );
+    }
+    return const _TaskMeta(mangaId: '', chapter: 0.0, index: 0);
   }
 
   String? _jobIdOf(String group) {
@@ -706,6 +1074,12 @@ class DownloadEngine {
       timer.cancel();
     }
     _watchdogs.clear();
+    for (final Timer timer in _retryTimers.values) {
+      timer.cancel();
+    }
+    _retryTimers.clear();
+    _retryWaiting.clear();
+    _pageRetries.clear();
     _lastActivity.clear();
     _downloader.removeTaskQueue(_queue);
     await _runtimeStream.close();

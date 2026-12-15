@@ -26,6 +26,8 @@ class DetailsActions extends ConsumerStatefulWidget {
     required this.onRead,
     required this.onDownload,
     this.job,
+    this.downloadEnabled = true,
+    this.disabledReason,
     super.key,
   });
 
@@ -38,6 +40,10 @@ class DetailsActions extends ConsumerStatefulWidget {
 
   /// Open job of this work, shown as a progress ring on the button.
   final DownloadJob? job;
+
+  /// False in saved mode: the button stays in place, dimmed and disabled.
+  final bool downloadEnabled;
+  final String? disabledReason;
 
   @override
   ConsumerState<DetailsActions> createState() => _DetailsActionsState();
@@ -134,24 +140,37 @@ class _DetailsActionsState extends ConsumerState<DetailsActions> {
             savedIcon: PhosphorIconsFill.bookmarkSimple,
           ),
           const SizedBox(width: AppSizes.sm),
-          Semantics(
-            button: true,
-            label: context.l10n.detailsDownloadAll,
-            child: SizedBox(
-              key: _downloadKey,
-              width: 48,
-              height: 48,
-              child: Material(
-                color: scheme.onSurface.withValues(alpha: 0.08),
-                shape: const CircleBorder(),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: _openDownloadOptions,
-                  child: Center(
-                    child: DownloadProgressIcon(
-                      job: widget.job,
-                      color: scheme.onSurface,
-                      activeColor: scheme.primary,
+          Tooltip(
+            message: widget.downloadEnabled
+                ? context.l10n.detailsDownloadAll
+                : widget.disabledReason ?? context.l10n.detailsDownloadAll,
+            child: Semantics(
+              button: true,
+              enabled: widget.downloadEnabled,
+              label: widget.downloadEnabled
+                  ? context.l10n.detailsDownloadAll
+                  : widget.disabledReason ?? context.l10n.detailsDownloadAll,
+              child: Opacity(
+                opacity: widget.downloadEnabled ? 1 : 0.38,
+                child: SizedBox(
+                  key: _downloadKey,
+                  width: 48,
+                  height: 48,
+                  child: Material(
+                    color: scheme.onSurface.withValues(alpha: 0.08),
+                    shape: const CircleBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: widget.downloadEnabled
+                          ? _openDownloadOptions
+                          : null,
+                      child: Center(
+                        child: DownloadProgressIcon(
+                          job: widget.job,
+                          color: scheme.onSurface,
+                          activeColor: scheme.primary,
+                        ),
+                      ),
                     ),
                   ),
                 ),

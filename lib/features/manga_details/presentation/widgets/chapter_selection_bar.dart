@@ -17,6 +17,8 @@ class ChapterSelectionBar extends StatefulWidget {
     required this.onDownload,
     this.onDelete,
     this.job,
+    this.downloadEnabled = true,
+    this.disabledReason,
     super.key,
   });
 
@@ -34,6 +36,10 @@ class ChapterSelectionBar extends StatefulWidget {
 
   /// The open job of this work, shown as a progress ring on the action.
   final DownloadJob? job;
+
+  /// False in saved mode: the download action is dimmed and inert.
+  final bool downloadEnabled;
+  final String? disabledReason;
 
   @override
   State<ChapterSelectionBar> createState() => _ChapterSelectionBarState();
@@ -129,18 +135,19 @@ class _ChapterSelectionBarState extends State<ChapterSelectionBar>
                     label: context.l10n.detailsMarkUpTo,
                     onTap: widget.onMarkReadUpTo,
                   ),
+                  _BarAction(
+                    icon: PhosphorIconsRegular.downloadSimple,
+                    label: context.l10n.detailsDownloadShort,
+                    onTap: widget.onDownload,
+                    progress: widget.job?.progress,
+                    enabled: widget.downloadEnabled,
+                    disabledReason: widget.disabledReason,
+                  ),
                   if (widget.onDelete != null)
                     _BarAction(
                       icon: PhosphorIconsRegular.trashSimple,
                       label: context.l10n.downloadsDeleteSelected,
                       onTap: widget.onDelete!,
-                    )
-                  else
-                    _BarAction(
-                      icon: PhosphorIconsRegular.downloadSimple,
-                      label: context.l10n.detailsDownloadShort,
-                      onTap: widget.onDownload,
-                      progress: widget.job?.progress,
                     ),
                 ],
               ),
@@ -158,70 +165,82 @@ class _BarAction extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.progress,
+    this.enabled = true,
+    this.disabledReason,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   final double? progress;
+  final bool enabled;
+  final String? disabledReason;
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
+    final String shownLabel = enabled ? label : disabledReason ?? label;
 
-    return Semantics(
-      button: true,
-      label: label,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSizes.radiusPill),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSizes.md,
-            vertical: AppSizes.sm,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (progress == null)
-                Icon(icon, size: 18, color: scheme.onSurface)
-              else
-                SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: <Widget>[
-                      CircularProgressIndicator(
-                        value: progress!.clamp(0, 1),
-                        strokeWidth: 2,
-                        color: scheme.primary,
-                        backgroundColor: scheme.onSurface.withValues(
-                          alpha: 0.12,
-                        ),
-                      ),
-                      Text(
-                        '${(progress! * 100).clamp(0, 100).round()}',
-                        style: AppTextStyles.label.copyWith(
-                          fontSize: 6.5,
-                          height: 1,
-                          color: scheme.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              const SizedBox(height: AppSizes.xs),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.label.copyWith(
-                  fontSize: 10.5,
-                  color: scheme.onSurfaceVariant,
-                ),
+    return Tooltip(
+      message: shownLabel,
+      child: Semantics(
+        button: true,
+        enabled: enabled,
+        label: shownLabel,
+        child: Opacity(
+          opacity: enabled ? 1 : 0.38,
+          child: InkWell(
+            onTap: enabled ? onTap : null,
+            borderRadius: BorderRadius.circular(AppSizes.radiusPill),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSizes.md,
+                vertical: AppSizes.sm,
               ),
-            ],
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  if (progress == null)
+                    Icon(icon, size: 18, color: scheme.onSurface)
+                  else
+                    SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: <Widget>[
+                          CircularProgressIndicator(
+                            value: progress!.clamp(0, 1),
+                            strokeWidth: 2,
+                            color: scheme.primary,
+                            backgroundColor: scheme.onSurface.withValues(
+                              alpha: 0.12,
+                            ),
+                          ),
+                          Text(
+                            '${(progress! * 100).clamp(0, 100).round()}',
+                            style: AppTextStyles.label.copyWith(
+                              fontSize: 6.5,
+                              height: 1,
+                              color: scheme.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: AppSizes.xs),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.label.copyWith(
+                      fontSize: 10.5,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

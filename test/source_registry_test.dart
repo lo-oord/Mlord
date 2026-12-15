@@ -29,7 +29,7 @@ class _FakeSource implements MangaSource {
   Map<String, String> get imageHeaders => const <String, String>{};
 
   @override
-  Future<List<Manga>> fetchLatestManga({int page = 1}) async => const <Manga>[];
+  Future<List<Manga>> getLatest({int page = 1}) async => const <Manga>[];
 
   @override
   Future<MangaMeta?> fetchMeta(String mangaId) async => null;

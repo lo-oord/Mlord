@@ -7,12 +7,13 @@ import 'manga_meta.dart';
 /// Replace the mock implementation with a real API client later without
 /// touching the presentation layer.
 abstract interface class MangaRepository {
-  /// One page of the latest chapter list, in the source's own order.
+  /// Latest chapter list, ordered by the source from newest update to oldest.
   ///
-  /// The contract: page 1 is the newest update and later pages continue the
-  /// same list, so the app can append page n+1 after page n and never sort.
-  /// A source that cannot order by update must say so in its own docs.
-  Future<List<Manga>> fetchLatestManga({int page = 1});
+  /// This is the source contract (getLatest): page 1 is the newest update and
+  /// later pages continue the same list. The app appends page n+1 after page n
+  /// and never sorts. A source that cannot order by update must say so in its
+  /// own documentation.
+  Future<List<Manga>> getLatest({int page = 1});
 
   /// The facts of one work that the list cards need, fetched on demand.
   Future<MangaMeta?> fetchMeta(String mangaId);

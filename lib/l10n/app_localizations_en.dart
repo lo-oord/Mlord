@@ -1031,6 +1031,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downloadsSelectAll => 'Select all';
 
   @override
+  String get downloadsOfflineUnavailable => 'Not available in saved mode';
+
+  @override
+  String downloadsDeleteSelectedTitle(int count) {
+    return 'Delete $count downloaded works?';
+  }
+
+  @override
+  String downloadsDeleteSelectedMessage(String size) {
+    return 'All downloaded chapters of these works will be removed, freeing $size. Library works, progress and bookmarks are not affected.';
+  }
+
+  @override
   String downloadsChaptersRange(String first, String last) {
     return 'Chapters $first–$last';
   }

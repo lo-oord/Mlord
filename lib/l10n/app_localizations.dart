@@ -1847,6 +1847,24 @@ abstract class AppLocalizations {
   /// **'تحديد الكل'**
   String get downloadsSelectAll;
 
+  /// No description provided for @downloadsOfflineUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متاح في وضع المنزّل'**
+  String get downloadsOfflineUnavailable;
+
+  /// No description provided for @downloadsDeleteSelectedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف {count} من الأعمال المنزّلة؟'**
+  String downloadsDeleteSelectedTitle(int count);
+
+  /// No description provided for @downloadsDeleteSelectedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف كل الفصول المنزّلة لهذه الأعمال، بما مجموعه {size}. لن تتأثر أعمال المكتبة أو التقدم أو الإشارات المرجعية.'**
+  String downloadsDeleteSelectedMessage(String size);
+
   /// No description provided for @downloadsChaptersRange.
   ///
   /// In ar, this message translates to:
