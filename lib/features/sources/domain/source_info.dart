@@ -41,10 +41,19 @@ abstract final class AppSources {
     language: 'ar',
   );
 
+  static const SourceInfo kawiimanga = SourceInfo(
+    id: 'kawiimanga',
+    name: 'Kawii Manga',
+    logoAsset: 'assets/sources/kawiimanga.png',
+    homepage: 'https://kawaiimanga.org',
+    language: 'ar',
+  );
+
   static const List<SourceInfo> all = <SourceInfo>[
     teamX,
     mangatek,
     azora,
+    kawiimanga,
   ];
 
   static SourceInfo? byId(String id) {
