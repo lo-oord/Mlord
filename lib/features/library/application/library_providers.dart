@@ -116,29 +116,45 @@ class LibraryNotifier extends Notifier<Map<String, LibraryEntry>> {
         entry.releaseYear != null &&
         entry.chapterCount > 0;
     if (complete) return;
-    _save(<String, LibraryEntry>{
-      ...state,
-      key: LibraryEntry(
-        mangaId: entry.mangaId,
-        sourceId: entry.sourceId,
-        title: entry.title.isEmpty ? meta.title ?? '' : entry.title,
-        coverUrl: entry.coverUrl.isEmpty
-            ? meta.coverUrl ?? ''
-            : entry.coverUrl,
-        latestChapter: entry.latestChapter > 0
-            ? entry.latestChapter
-            : meta.latestChapter ?? 0,
-        rating: entry.rating > 0 ? entry.rating : meta.rating,
-        genres: entry.genres.isEmpty ? meta.genres : entry.genres,
-        status: entry.status ?? meta.status,
-        releaseYear: entry.releaseYear ?? meta.releaseYear,
-        chapterCount: entry.chapterCount > 0
-            ? entry.chapterCount
-            : meta.chapterCount ?? 0,
-        section: entry.section,
-        addedAt: entry.addedAt,
-      ),
-    });
+    final LibraryEntry filled = LibraryEntry(
+      mangaId: entry.mangaId,
+      sourceId: entry.sourceId,
+      title: entry.title.isEmpty ? meta.title ?? '' : entry.title,
+      coverUrl: entry.coverUrl.isEmpty ? meta.coverUrl ?? '' : entry.coverUrl,
+      latestChapter: entry.latestChapter > 0
+          ? entry.latestChapter
+          : meta.latestChapter ?? 0,
+      rating: entry.rating > 0 ? entry.rating : meta.rating,
+      genres: entry.genres.isEmpty ? meta.genres : entry.genres,
+      status: entry.status ?? meta.status,
+      releaseYear: entry.releaseYear ?? meta.releaseYear,
+      chapterCount: entry.chapterCount > 0
+          ? entry.chapterCount
+          : meta.chapterCount ?? 0,
+      section: entry.section,
+      addedAt: entry.addedAt,
+    );
+    // A source without a total chapter count leaves the entry unclear; write
+    // only a real improvement so the lazy fill cannot run in a circle.
+    if (_sameSnapshot(entry, filled)) return;
+    _save(<String, LibraryEntry>{...state, key: filled});
+  }
+
+  bool _sameSnapshot(LibraryEntry a, LibraryEntry b) {
+    if (a.title != b.title ||
+        a.coverUrl != b.coverUrl ||
+        a.latestChapter != b.latestChapter ||
+        a.rating != b.rating ||
+        a.status != b.status ||
+        a.releaseYear != b.releaseYear ||
+        a.chapterCount != b.chapterCount) {
+      return false;
+    }
+    if (a.genres.length != b.genres.length) return false;
+    for (int i = 0; i < a.genres.length; i++) {
+      if (a.genres[i] != b.genres[i]) return false;
+    }
+    return true;
   }
 
   void _save(Map<String, LibraryEntry> entries) {
