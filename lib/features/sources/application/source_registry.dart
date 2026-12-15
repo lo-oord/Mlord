@@ -1,3 +1,4 @@
+import '../data/mangatek_source.dart';
 import '../data/teamx_source.dart';
 import '../domain/manga_source.dart';
 
@@ -25,5 +26,6 @@ class SourceRegistry {
   /// Builds the built-in sources once.
   void registerDefaults() {
     register(TeamXSource());
+    register(MangaTekSource());
   }
 }

@@ -25,7 +25,18 @@ abstract final class AppSources {
     language: 'ar',
   );
 
-  static const List<SourceInfo> all = <SourceInfo>[teamX];
+  static const SourceInfo mangatek = SourceInfo(
+    id: 'mangatek',
+    name: 'MangaTek',
+    logoAsset: 'assets/sources/mangatek.png',
+    homepage: 'https://mangatek.com',
+    language: 'ar',
+  );
+
+  static const List<SourceInfo> all = <SourceInfo>[
+    teamX,
+    mangatek,
+  ];
 
   static SourceInfo? byId(String id) {
     for (final SourceInfo source in all) {
