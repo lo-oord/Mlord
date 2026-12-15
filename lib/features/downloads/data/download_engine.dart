@@ -65,7 +65,6 @@ class DownloadEngine {
   final Set<String> _watchdogRecovered = <String>{};
   int _attempt = 0;
 
-  bool _started = false;
   final Completer<void> _pluginReady = Completer<void>();
   Future<void>? _startFuture;
   bool _requiresWifi = false;
@@ -95,8 +94,6 @@ class DownloadEngine {
       if (notifier != null) unawaited(notifier.init());
       return;
     }
-    _started = true;
-
     _queue
       ..maxConcurrent = _maxPagesAtOnce
       ..maxConcurrentByHost = _maxPagesAtOnce
