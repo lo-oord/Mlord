@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import '../../../core/domain/source_ref.dart';
 import '../../../core/utils/format.dart';
 import '../domain/download_models.dart';
+import 'download_notifications.dart';
 import 'download_store.dart';
 
 /// Live speed and time left of one running job.
@@ -27,6 +28,7 @@ class DownloadEngine {
   DownloadEngine(this._store, {this.headersOf});
 
   static const int _maxPagesAtOnce = 6;
+  static const Duration _notifyInterval = Duration(milliseconds: 450);
 
   final DownloadStore _store;
 
@@ -43,6 +45,9 @@ class DownloadEngine {
   Stream<Map<String, JobRuntime>> get runtimeStream => _runtimeStream.stream;
   final Map<String, Set<String>> _inFlight = <String, Set<String>>{};
   final Map<String, int> _speedByJob = <String, int>{};
+  final Map<String, Timer> _notifyTimers = <String, Timer>{};
+  final Map<String, String> _currentChapter = <String, String>{};
+  int _attempt = 0;
 
   bool _started = false;
   bool _requiresWifi = false;
@@ -51,17 +56,28 @@ class DownloadEngine {
   VoidCallback? onNotificationTap;
 
   bool get requiresWifi => _requiresWifi;
+  bool get notifications => _notifications;
 
   Future<void> start({
     required bool requiresWifi,
     required int chaptersAtOnce,
     bool notifications = true,
+    DownloadNotifications? notifier,
     VoidCallback? onTap,
   }) async {
     _requiresWifi = requiresWifi;
     _notifications = notifications;
     _chaptersAtOnce = chaptersAtOnce.clamp(1, 2);
     onNotificationTap = onTap;
+    _notifications = notifications;
+    if (notifier != null) {
+      _notifier = notifier;
+      try {
+        await notifier.init();
+      } on Object {
+        // A notification failure must never stop the download itself.
+      }
+    }
     if (_started) return;
     _started = true;
 
@@ -70,7 +86,8 @@ class DownloadEngine {
       ..maxConcurrentByHost = _maxPagesAtOnce;
     _downloader.taskQueues.add(_queue);
     // No group filter: every job has its own group, and all of them must
-    // reach the same callbacks.
+    // reach the same callbacks. The callbacks are registered before any task
+    // exists, so no early event is lost.
     _downloader.registerCallbacks(
       taskStatusCallback: _onStatus,
       taskProgressCallback: _onProgress,
@@ -80,6 +97,8 @@ class DownloadEngine {
     );
     await _adoptPersistedTasks();
   }
+
+  DownloadNotifications? _notifier;
 
   void updateSettings({
     required bool requiresWifi,
@@ -91,12 +110,18 @@ class DownloadEngine {
     _chaptersAtOnce = chaptersAtOnce.clamp(1, 2);
   }
 
+  void attachNotifier(DownloadNotifications notifier) {
+    _notifier = notifier;
+    unawaited(notifier.init());
+  }
+
   /// Tasks that survived a kill are already on disk. Count their files as done
   /// and enqueue the rest.
   Future<void> _adoptPersistedTasks() async {
     final DownloadSnapshot snapshot = await _store.snapshot();
     for (final DownloadJob job in snapshot.jobs) {
-      if (!job.state.isActive) continue;
+      // A job the user paused stays paused after a restart.
+      if (!job.state.isActive || job.state == DownloadState.paused) continue;
       for (final DownloadChapter chapter in job.chapters) {
         if (chapter.state == ChapterDownloadState.completed) continue;
         await _reconcileChapterFiles(job.mangaId, chapter.number);
@@ -133,9 +158,6 @@ class DownloadEngine {
     required String mangaId,
     required double chapter,
     required String title,
-    required String notifRunning,
-    required String notifComplete,
-    required String notifError,
   }) async {
     await _reconcileChapterFiles(mangaId, chapter);
     final List<DownloadPageRow> pages = await _store.queuedPages(
@@ -147,19 +169,11 @@ class DownloadEngine {
       return;
     }
     final String group = groupOf(jobId);
-    final TaskNotificationConfig notification = TaskNotificationConfig(
-      taskOrGroup: group,
-      running: TaskNotification(title, notifRunning),
-      complete: TaskNotification(title, notifComplete),
-      error: TaskNotification(title, notifError),
-      paused: TaskNotification(title, notifComplete),
-      canceled: TaskNotification(title, notifError),
-      progressBar: true,
-      groupNotificationId: group,
-    );
     final Set<String> flight = _inFlight.putIfAbsent(jobId, () => <String>{});
+    final int attempt = ++_attempt;
     for (final DownloadPageRow page in pages) {
-      final String taskId = _taskId(mangaId, chapter, page.index);
+      final String taskId =
+          '${_taskId(mangaId, chapter, page.index)}_$attempt';
       if (flight.contains(taskId)) continue;
       final String folder = _folderOf(mangaId, chapter);
       final String filename = _filenameOf(page.url, page.index);
@@ -177,9 +191,16 @@ class DownloadEngine {
         headers: headersOf?.call(MangaRef.fromKey(mangaId).sourceId),
         metaData: '$mangaId|${formatChapterNumber(chapter)}|${page.index}',
         displayName: title,
-        notificationConfig: _notifications ? notification : null,
+        // This class draws the notifications, so the plugin one would double
+        // them and it has no large icon support.
+        notificationConfig: null,
       );
-      final bool added = await _downloader.enqueue(task);
+      bool added = await _downloader.enqueue(task);
+      if (!added) {
+        // A completed task with the same id can survive in the plugin store.
+        await _downloader.cancelTaskWithId(taskId);
+        added = await _downloader.enqueue(task);
+      }
       if (added) flight.add(taskId);
     }
   }
@@ -216,15 +237,17 @@ class DownloadEngine {
         break;
     }
     _publishRuntime(jobId);
+    _scheduleNotify(jobId);
   }
 
   void _onProgress(TaskProgressUpdate update) {
     final String? jobId = _jobIdOf(update.task.group);
     if (jobId == null) return;
+    // The plugin reports the current speed, not a running total.
     final double speedMb = update.hasNetworkSpeed ? update.networkSpeed : 0;
-    _speedByJob[jobId] =
-        (_speedByJob[jobId] ?? 0) + (speedMb * 1024 * 1024).round();
+    _speedByJob[jobId] = (speedMb * 1024 * 1024).round();
     _publishRuntime(jobId);
+    _scheduleNotify(jobId);
   }
 
   Future<int> _sizeOf(DownloadTask task, _TaskMeta meta) async {
@@ -270,9 +293,11 @@ class DownloadEngine {
       meta.chapter,
     );
     final Set<String> flight = _inFlight[jobId] ?? <String>{};
+    // Only a task that is still in flight keeps the chapter open. Pages
+    // already on disk are not a reason to wait.
     final bool waiting = pages.any((DownloadPageRow page) {
-      final String id = _taskId(meta.mangaId, meta.chapter, page.index);
-      return flight.contains(id) || page.bytes > 0;
+      final String prefix = _taskId(meta.mangaId, meta.chapter, page.index);
+      return flight.any((String id) => id.startsWith(prefix));
     });
     if (waiting) return;
     await _store.setChapterState(
@@ -296,7 +321,9 @@ class DownloadEngine {
       return;
     }
     if (state == DownloadState.queued ||
-        state == DownloadState.waitingNetwork) {
+        state == DownloadState.waitingNetwork ||
+        state == DownloadState.failed ||
+        state == DownloadState.partial) {
       state = DownloadState.running;
       await _store.setJobState(jobId, state);
     }
@@ -315,15 +342,13 @@ class DownloadEngine {
         mangaId: next.mangaId,
         chapter: next.number,
         title: row['title']! as String,
-        notifRunning: row['notif_running'] as String? ?? '',
-        notifComplete: row['notif_complete'] as String? ?? '',
-        notifError: row['notif_error'] as String? ?? '',
       );
       running++;
       chapters = await _store.activeChapters(jobId);
     }
 
     if (chapters.isEmpty) await _finishJob(jobId);
+    _scheduleNotify(jobId);
   }
 
   Future<void> _completeChapter(
@@ -365,7 +390,9 @@ class DownloadEngine {
     );
     _inFlight.remove(jobId);
     _speedByJob.remove(jobId);
+    _notifyTimers.remove(jobId)?.cancel();
     _publishRuntime(jobId);
+    await _showResult(jobId, allDone: allDone, chapters: chapters);
   }
 
   // ============================== Control ==============================
@@ -373,6 +400,7 @@ class DownloadEngine {
   Future<void> pause(String jobId) async {
     await _downloader.pauseAll(group: groupOf(jobId));
     await _store.setJobState(jobId, DownloadState.paused);
+    _scheduleNotify(jobId);
   }
 
   Future<void> resume(String jobId) async {
@@ -385,7 +413,9 @@ class DownloadEngine {
     await _downloader.cancelAll(group: groupOf(jobId));
     _inFlight.remove(jobId);
     _speedByJob.remove(jobId);
+    _notifyTimers.remove(jobId)?.cancel();
     await _store.setJobState(jobId, DownloadState.canceled);
+    await _notifier?.cancel(jobId);
     _publishRuntime(jobId);
   }
 
@@ -403,6 +433,124 @@ class DownloadEngine {
     }
     await _store.setJobState(jobId, DownloadState.queued);
     await pump(jobId);
+  }
+
+  /// Retries one chapter from the pages that are not on disk yet.
+  Future<void> retryChapter(String mangaId, double chapter) async {
+    await _store.resetFailedPages(mangaId, chapter);
+    await _store.setChapterState(
+      mangaId,
+      chapter,
+      ChapterDownloadState.queued,
+    );
+    final DownloadSnapshot snapshot = await _store.snapshot();
+    for (final DownloadJob job in snapshot.jobs) {
+      if (job.mangaId == mangaId && job.state.isActive) {
+        await pump(job.id);
+        return;
+      }
+    }
+  }
+
+  // ============================== Notifications ==============================
+
+  void _scheduleNotify(String jobId) {
+    if (!_notifications || _notifier == null) return;
+    _notifyTimers[jobId]?.cancel();
+    _notifyTimers[jobId] = Timer(_notifyInterval, () {
+      _notifyTimers.remove(jobId);
+      unawaited(_showProgress(jobId));
+    });
+  }
+
+  Future<void> _showProgress(String jobId) async {
+    final DownloadNotifications? notifier = _notifier;
+    if (notifier == null || !_notifications) return;
+    final Map<String, Object?>? row = await _store.job(jobId);
+    if (row == null) return;
+    final List<DownloadChapter> chapters = await _store.chaptersOfJob(jobId);
+    if (chapters.isEmpty) return;
+    final DownloadState state = DownloadState.values.firstWhere(
+      (DownloadState value) => value.name == row['state'],
+      orElse: () => DownloadState.queued,
+    );
+    if (!state.isActive) return;
+    final int totalPages = chapters.fold<int>(
+      0,
+      (int sum, DownloadChapter c) => sum + c.pageCount,
+    );
+    final int donePages = chapters.fold<int>(
+      0,
+      (int sum, DownloadChapter c) => sum + c.donePages,
+    );
+    final double progress = totalPages == 0 ? 0 : donePages / totalPages;
+    final int percent = (progress * 100).clamp(0, 100).round();
+    final int completed = chapters.where((DownloadChapter c) => c.isDone).length;
+    final DownloadChapter? running = chapters
+        .where((DownloadChapter c) => c.state == ChapterDownloadState.running)
+        .firstOrNull;
+    if (running != null) {
+      _currentChapter[jobId] = formatChapterNumber(running.number);
+    }
+    final String template = (row['notif_running'] as String?) ?? '';
+    final String body = _fill(template, <String, String>{
+      'done': '$completed',
+      'total': '${chapters.length}',
+      'percent': '$percent',
+      'chapter': _currentChapter[jobId] ?? '',
+    });
+    final DownloadNotifyTexts texts = DownloadNotifyTexts(
+      running: template,
+      complete: (row['notif_complete'] as String?) ?? '',
+      error: (row['notif_error'] as String?) ?? '',
+      pause: (row['notif_pause'] as String?) ?? '',
+      resume: (row['notif_resume'] as String?) ?? '',
+      cancel: (row['notif_cancel'] as String?) ?? '',
+    );
+    await notifier.showProgress(
+      jobId: jobId,
+      title: (row['title'] as String?) ?? '',
+      body: body,
+      progress: progress,
+      texts: texts,
+      paused: state == DownloadState.paused,
+      coverPath: row['cover_path'] as String?,
+      trailing: '$completed/${chapters.length} • $percent%',
+    );
+  }
+
+  Future<void> _showResult(
+    String jobId, {
+    required bool allDone,
+    required List<DownloadChapter> chapters,
+  }) async {
+    final DownloadNotifications? notifier = _notifier;
+    if (notifier == null || !_notifications) return;
+    final Map<String, Object?>? row = await _store.job(jobId);
+    if (row == null) return;
+    await notifier.showResult(
+      jobId: jobId,
+      title: (row['title'] as String?) ?? '',
+      body: allDone
+          ? (row['notif_complete'] as String? ?? '')
+          : (row['notif_error'] as String? ?? ''),
+      error: !allDone,
+      coverPath: row['cover_path'] as String?,
+      workKey: _workKeyOf(row),
+    );
+  }
+
+  String _workKeyOf(Map<String, Object?> row) => mangaKey(
+    row['source_id'] as String? ?? '',
+    row['manga_id'] as String? ?? '',
+  );
+
+  String _fill(String template, Map<String, String> values) {
+    String result = template;
+    for (final MapEntry<String, String> entry in values.entries) {
+      result = result.replaceAll('{${entry.key}}', entry.value);
+    }
+    return result;
   }
 
   // ============================== Helpers ==============================
@@ -448,6 +596,10 @@ class DownloadEngine {
       value.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
 
   Future<void> dispose() async {
+    for (final Timer timer in _notifyTimers.values) {
+      timer.cancel();
+    }
+    _notifyTimers.clear();
     await _runtimeStream.close();
     runtime.dispose();
   }

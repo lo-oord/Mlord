@@ -361,7 +361,7 @@
   "readerProgressPercent": "{percent}%",
   "downloadsStatusQueued": "Queued",
   "downloadsStatusWaitingNetwork": "Waiting for network",
-  "downloadsStatusPartial": "Partly complete",
+  "downloadsStatusPartial": "Partial",
   "downloadsStatusCanceled": "Canceled",
   "downloadsRetry": "Retry",
   "downloadsOpenWork": "Open work",
@@ -542,5 +542,80 @@
   "latestSwitchSource": "Switch source",
   "exploreSwitchSource": "Switch source",
   "sourcesFailuresHint": "Fetch failed several times. Try another source in Settings.",
-  "sourcesUnavailable": "This source is unavailable now. Your library and downloads still work."
+  "sourcesUnavailable": "This source is unavailable now. Your library and downloads still work.",
+  "downloadsNotifyProgress": "Downloading • {done} of {total} • {percent}%",
+  "@downloadsNotifyProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsNotifyPause": "Pause",
+  "downloadsNotifyResume": "Resume",
+  "downloadsNotifyCancel": "Cancel",
+  "downloadsNotifyChapter": "Chapter {chapter}",
+  "@downloadsNotifyChapter": {
+    "placeholders": {
+      "chapter": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsOptionsTitle": "Download options",
+  "downloadsOptionAll": "Download all chapters not saved",
+  "downloadsOptionUnread": "Download all unread chapters",
+  "downloadsOptionRange": "Choose a range",
+  "downloadsRangeFrom": "From chapter",
+  "downloadsRangeTo": "To chapter",
+  "downloadsRangeAvailable": "Available: {from} – {to}",
+  "@downloadsRangeAvailable": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsRangeCount": "{count} chapters will be downloaded",
+  "@downloadsRangeCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsRangeStart": "Start download",
+  "downloadsRangeInvalid": "Enter a valid chapter from ≤ to inside the range",
+  "downloadsExcluded": "{count} chapters were already downloaded",
+  "@downloadsExcluded": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsConfirmMany": "{count} chapters will be downloaded. Continue?",
+  "@downloadsConfirmMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsStart": "Download started",
+  "downloadsView": "View",
+  "downloadsDeleteDownload": "Delete download",
+  "downloadsRetryHint": "Retry keeps the pages already saved",
+  "downloadsPermissionNever": "Do not ask again",
+  "downloadsPermissionAlertHint": "Progress notifications need notification permission.",
+  "downloadsStatusRunning": "Downloading"
 }

@@ -20,11 +20,22 @@ class DownloadLabels {
     required this.running,
     required this.complete,
     required this.error,
+    this.pause = '',
+    this.resume = '',
+    this.cancel = '',
+    this.chapterTemplate = '',
   });
 
+  /// Template with `{done}`, `{total}` and `{percent}` placeholders.
   final String running;
   final String complete;
   final String error;
+  final String pause;
+  final String resume;
+  final String cancel;
+
+  /// Template with a `{chapter}` placeholder.
+  final String chapterTemplate;
 }
 
 /// Result of one download request, used by the toast messages.
@@ -54,6 +65,7 @@ class DownloadManager {
     required this.store,
     required this.engine,
     required this.sourceOf,
+    this.headersOf,
   });
 
   final DownloadStore store;
@@ -61,6 +73,9 @@ class DownloadManager {
 
   /// Resolves any registered source by id, even when it is disabled.
   final ReaderRepository Function(String sourceId) sourceOf;
+
+  /// Image headers of the source, used for the cover too.
+  final Map<String, String> Function(String sourceId)? headersOf;
 
   static const int _minFreeBytes = 200 * 1024 * 1024;
 
@@ -133,17 +148,28 @@ class DownloadManager {
         return const EnqueueOutcome(noSpace: true);
       }
 
-      final List<MangaChapter> ready = <MangaChapter>[];
+      wanted.sort((MangaChapter a, MangaChapter b) =>
+          a.number.compareTo(b.number));
+      final Map<MangaChapter, List<ReaderPage>> fetched =
+          <MangaChapter, List<ReaderPage>>{};
       int failed = 0;
       for (final MangaChapter chapter in wanted) {
         try {
-          await source.getPages(details.id, chapter.number);
-          ready.add(chapter);
+          // The page list is fetched exactly once and reused below.
+          final List<ReaderPage> pages = await source.getPages(
+            details.id,
+            chapter.number,
+          );
+          if (pages.isEmpty) {
+            failed++;
+            continue;
+          }
+          fetched[chapter] = pages;
         } on Object {
           failed++;
         }
       }
-      if (ready.isEmpty) {
+      if (fetched.isEmpty) {
         return EnqueueOutcome(skipped: skipped, failed: failed);
       }
 
@@ -161,21 +187,21 @@ class DownloadManager {
             mangaId: workKey,
             title: details.title,
             coverPath: coverPath,
-            notifRunning: '${labels.running} • {progress}',
+            notifRunning:
+                '${labels.running} • '
+                '${labels.chapterTemplate}',
             notifComplete: labels.complete,
             notifError: labels.error,
+            notifPause: labels.pause,
+            notifResume: labels.resume,
+            notifCancel: labels.cancel,
           );
 
       int added = 0;
-      for (final MangaChapter chapter in ready) {
-        final List<ReaderPage> pages = await source.getPages(
-          details.id,
-          chapter.number,
-        );
-        if (pages.isEmpty) {
-          failed++;
-          continue;
-        }
+      for (final MapEntry<MangaChapter, List<ReaderPage>> entry
+          in fetched.entries) {
+        final MangaChapter chapter = entry.key;
+        final List<ReaderPage> pages = entry.value;
         final List<DownloadPageRow> rows = <DownloadPageRow>[];
         for (int index = 0; index < pages.length; index++) {
           final ReaderPage page = pages[index];
@@ -262,6 +288,11 @@ class DownloadManager {
     if (canDownloadNow) await engine.pump(job.id);
   }
 
+  /// Retries one failed or partial chapter from the pages on disk.
+  Future<void> retryChapter(String mangaId, double number) async {
+    await engine.retryChapter(mangaId, number);
+  }
+
   Future<void> deleteChapter(String mangaId, double number) async {
     final DownloadSnapshot snapshot = await store.snapshot();
     for (final DownloadJob job in snapshot.jobs) {
@@ -286,11 +317,25 @@ class DownloadManager {
   }
 
   Future<void> deleteAllFinished() async {
-    await store.deleteAllFinished();
-    final Directory images = Directory(p.join(store.root.path, 'images'));
-    if (await images.exists()) await images.delete(recursive: true);
-    final Directory covers = Directory(p.join(store.root.path, 'covers'));
-    if (await covers.exists()) await covers.delete(recursive: true);
+    final List<String> paths = await store.deleteAllFinished();
+    for (final String path in paths) {
+      final File file = File(path);
+      if (await file.exists()) {
+        await file.delete();
+        continue;
+      }
+      // A directory entry is the cover folder of one work. Its files are
+      // removed below, so running jobs keep their covers.
+      final Directory folder = Directory(path);
+      if (await folder.exists()) {
+        await for (final FileSystemEntity entity in folder.list()) {
+          if (entity is File && p.basename(entity.path).startsWith('notif_')) {
+            continue;
+          }
+          if (entity is File) await entity.delete();
+        }
+      }
+    }
   }
 
   // ============================== Files ==============================
@@ -309,8 +354,10 @@ class DownloadManager {
     );
     final File temp = File('${target.path}.part');
     try {
+      final Map<String, String> headers =
+          headersOf?.call(sourceId) ?? const <String, String>{};
       final http.Response response = await http
-          .get(Uri.parse(details.coverUrl))
+          .get(Uri.parse(details.coverUrl), headers: headers)
           .timeout(const Duration(seconds: 40));
       if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
         return existing;

@@ -5,6 +5,7 @@ import '../../../../core/l10n/l10n.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../downloads/domain/download_models.dart';
 
 /// Small floating action bar shown while chapters are selected.
 class ChapterSelectionBar extends StatefulWidget {
@@ -15,6 +16,7 @@ class ChapterSelectionBar extends StatefulWidget {
     required this.onMarkReadUpTo,
     required this.onDownload,
     this.onDelete,
+    this.job,
     super.key,
   });
 
@@ -29,6 +31,9 @@ class ChapterSelectionBar extends StatefulWidget {
 
   /// Extra action of the saved mode, hidden when null.
   final VoidCallback? onDelete;
+
+  /// The open job of this work, shown as a progress ring on the action.
+  final DownloadJob? job;
 
   @override
   State<ChapterSelectionBar> createState() => _ChapterSelectionBarState();
@@ -135,6 +140,7 @@ class _ChapterSelectionBarState extends State<ChapterSelectionBar>
                       icon: PhosphorIconsRegular.downloadSimple,
                       label: context.l10n.detailsDownloadShort,
                       onTap: widget.onDownload,
+                      progress: widget.job?.progress,
                     ),
                 ],
               ),
@@ -151,11 +157,13 @@ class _BarAction extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.progress,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final double? progress;
 
   @override
   Widget build(BuildContext context) {
@@ -175,7 +183,34 @@ class _BarAction extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(icon, size: 18, color: scheme.onSurface),
+              if (progress == null)
+                Icon(icon, size: 18, color: scheme.onSurface)
+              else
+                SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: <Widget>[
+                      CircularProgressIndicator(
+                        value: progress!.clamp(0, 1),
+                        strokeWidth: 2,
+                        color: scheme.primary,
+                        backgroundColor: scheme.onSurface.withValues(
+                          alpha: 0.12,
+                        ),
+                      ),
+                      Text(
+                        '${(progress! * 100).clamp(0, 100).round()}',
+                        style: AppTextStyles.label.copyWith(
+                          fontSize: 6.5,
+                          height: 1,
+                          color: scheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               const SizedBox(height: AppSizes.xs),
               Text(
                 label,

@@ -1190,13 +1190,13 @@ abstract class AppLocalizations {
   /// No description provided for @downloadsStatusPaused.
   ///
   /// In ar, this message translates to:
-  /// **'متوقف'**
+  /// **'متوقف مؤقتًا'**
   String get downloadsStatusPaused;
 
   /// No description provided for @downloadsStatusCompleted.
   ///
   /// In ar, this message translates to:
-  /// **'مكتمل'**
+  /// **'اكتمل'**
   String get downloadsStatusCompleted;
 
   /// No description provided for @downloadsStatusFailed.
@@ -1508,7 +1508,7 @@ abstract class AppLocalizations {
   /// No description provided for @downloadsStatusPartial.
   ///
   /// In ar, this message translates to:
-  /// **'مكتملة جزئيًا'**
+  /// **'جزئي'**
   String get downloadsStatusPartial;
 
   /// No description provided for @downloadsStatusCanceled.
@@ -2008,6 +2008,150 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'هذا المصدر غير متاح الآن. مكتبتك وتنزيلاتك تعمل كما هي.'**
   String get sourcesUnavailable;
+
+  /// No description provided for @downloadsNotifyProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التنزيل • {done} من {total} • {percent}%'**
+  String downloadsNotifyProgress(String done, String total, String percent);
+
+  /// No description provided for @downloadsNotifyPause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get downloadsNotifyPause;
+
+  /// No description provided for @downloadsNotifyResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'استئناف'**
+  String get downloadsNotifyResume;
+
+  /// No description provided for @downloadsNotifyCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get downloadsNotifyCancel;
+
+  /// No description provided for @downloadsNotifyChapter.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفصل {chapter}'**
+  String downloadsNotifyChapter(String chapter);
+
+  /// No description provided for @downloadsOptionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات التنزيل'**
+  String get downloadsOptionsTitle;
+
+  /// No description provided for @downloadsOptionAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل جميع الفصول غير المنزَّلة'**
+  String get downloadsOptionAll;
+
+  /// No description provided for @downloadsOptionUnread.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل جميع الفصول غير المقروءة'**
+  String get downloadsOptionUnread;
+
+  /// No description provided for @downloadsOptionRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد مدى'**
+  String get downloadsOptionRange;
+
+  /// No description provided for @downloadsRangeFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الفصل'**
+  String get downloadsRangeFrom;
+
+  /// No description provided for @downloadsRangeTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى الفصل'**
+  String get downloadsRangeTo;
+
+  /// No description provided for @downloadsRangeAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح: {from} – {to}'**
+  String downloadsRangeAvailable(String from, String to);
+
+  /// No description provided for @downloadsRangeCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم تنزيل {count} فصل'**
+  String downloadsRangeCount(String count);
+
+  /// No description provided for @downloadsRangeStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ التنزيل'**
+  String get downloadsRangeStart;
+
+  /// No description provided for @downloadsRangeInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم فصل صحيحًا، من ≤ إلى وضمن النطاق المتاح'**
+  String get downloadsRangeInvalid;
+
+  /// No description provided for @downloadsExcluded.
+  ///
+  /// In ar, this message translates to:
+  /// **'استُبعدت {count} فصول منزّلة بالفعل'**
+  String downloadsExcluded(String count);
+
+  /// No description provided for @downloadsConfirmMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم تنزيل {count} فصل. هل تريد المتابعة؟'**
+  String downloadsConfirmMany(String count);
+
+  /// No description provided for @downloadsStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأ التنزيل'**
+  String get downloadsStart;
+
+  /// No description provided for @downloadsView.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض'**
+  String get downloadsView;
+
+  /// No description provided for @downloadsDeleteDownload.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف التنزيل'**
+  String get downloadsDeleteDownload;
+
+  /// No description provided for @downloadsRetryHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة تحفظ الصور المكتملة'**
+  String get downloadsRetryHint;
+
+  /// No description provided for @downloadsPermissionNever.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تذكرني'**
+  String get downloadsPermissionNever;
+
+  /// No description provided for @downloadsPermissionAlertHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن تظهر إشعارات التقدم بدون إذن الإشعارات.'**
+  String get downloadsPermissionAlertHint;
+
+  /// No description provided for @downloadsStatusRunning.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد التنزيل'**
+  String get downloadsStatusRunning;
 }
 
 class _AppLocalizationsDelegate

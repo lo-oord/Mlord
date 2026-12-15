@@ -658,10 +658,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get downloadsStatusDownloading => 'جارٍ التنزيل';
 
   @override
-  String get downloadsStatusPaused => 'متوقف';
+  String get downloadsStatusPaused => 'متوقف مؤقتًا';
 
   @override
-  String get downloadsStatusCompleted => 'مكتمل';
+  String get downloadsStatusCompleted => 'اكتمل';
 
   @override
   String get downloadsStatusFailed => 'فشل';
@@ -850,7 +850,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get downloadsStatusWaitingNetwork => 'في انتظار الشبكة';
 
   @override
-  String get downloadsStatusPartial => 'مكتملة جزئيًا';
+  String get downloadsStatusPartial => 'جزئي';
 
   @override
   String get downloadsStatusCanceled => 'ملغاة';
@@ -1136,4 +1136,90 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sourcesUnavailable =>
       'هذا المصدر غير متاح الآن. مكتبتك وتنزيلاتك تعمل كما هي.';
+
+  @override
+  String downloadsNotifyProgress(String done, String total, String percent) {
+    return 'جارٍ التنزيل • $done من $total • $percent%';
+  }
+
+  @override
+  String get downloadsNotifyPause => 'إيقاف مؤقت';
+
+  @override
+  String get downloadsNotifyResume => 'استئناف';
+
+  @override
+  String get downloadsNotifyCancel => 'إلغاء';
+
+  @override
+  String downloadsNotifyChapter(String chapter) {
+    return 'الفصل $chapter';
+  }
+
+  @override
+  String get downloadsOptionsTitle => 'خيارات التنزيل';
+
+  @override
+  String get downloadsOptionAll => 'تنزيل جميع الفصول غير المنزَّلة';
+
+  @override
+  String get downloadsOptionUnread => 'تنزيل جميع الفصول غير المقروءة';
+
+  @override
+  String get downloadsOptionRange => 'تحديد مدى';
+
+  @override
+  String get downloadsRangeFrom => 'من الفصل';
+
+  @override
+  String get downloadsRangeTo => 'إلى الفصل';
+
+  @override
+  String downloadsRangeAvailable(String from, String to) {
+    return 'المتاح: $from – $to';
+  }
+
+  @override
+  String downloadsRangeCount(String count) {
+    return 'سيتم تنزيل $count فصل';
+  }
+
+  @override
+  String get downloadsRangeStart => 'ابدأ التنزيل';
+
+  @override
+  String get downloadsRangeInvalid =>
+      'أدخل رقم فصل صحيحًا، من ≤ إلى وضمن النطاق المتاح';
+
+  @override
+  String downloadsExcluded(String count) {
+    return 'استُبعدت $count فصول منزّلة بالفعل';
+  }
+
+  @override
+  String downloadsConfirmMany(String count) {
+    return 'سيتم تنزيل $count فصل. هل تريد المتابعة؟';
+  }
+
+  @override
+  String get downloadsStart => 'بدأ التنزيل';
+
+  @override
+  String get downloadsView => 'عرض';
+
+  @override
+  String get downloadsDeleteDownload => 'حذف التنزيل';
+
+  @override
+  String get downloadsRetryHint => 'إعادة المحاولة تحفظ الصور المكتملة';
+
+  @override
+  String get downloadsPermissionNever => 'لا تذكرني';
+
+  @override
+  String get downloadsPermissionAlertHint =>
+      'لن تظهر إشعارات التقدم بدون إذن الإشعارات.';
+
+  @override
+  String get downloadsStatusRunning => 'قيد التنزيل';
 }

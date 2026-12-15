@@ -8,6 +8,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/format.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/app_network_image.dart';
+import '../../../../features/downloads/presentation/widgets/chapter_download_button.dart';
 import '../../domain/manga_chapter.dart';
 
 class ChapterTile extends StatelessWidget {
@@ -21,9 +22,10 @@ class ChapterTile extends StatelessWidget {
     this.selectionMode = false,
     this.selected = false,
     this.skeleton = false,
-    this.isDownloaded = false,
-    this.downloadProgress,
     this.sizeLabel,
+    this.workKey,
+    this.onRetry,
+    this.onDelete,
     super.key,
   });
 
@@ -39,11 +41,10 @@ class ChapterTile extends StatelessWidget {
   /// Draws a plain thumbnail box instead of a network image.
   final bool skeleton;
 
-  /// Shows the saved mark instead of the download button.
-  final bool isDownloaded;
-
-  /// 0..1 while this chapter is being downloaded, null when idle.
-  final double? downloadProgress;
+  /// Composite key of the work. Required outside the skeleton.
+  final String? workKey;
+  final VoidCallback? onRetry;
+  final Future<void> Function()? onDelete;
 
   /// Size of the saved chapter, shown under its number.
   final String? sizeLabel;
@@ -173,47 +174,28 @@ class ChapterTile extends StatelessWidget {
                       height: 48,
                       child: Center(child: _SelectionCheck(selected: selected)),
                     )
-                  else if (downloadProgress != null)
-                    SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: Center(
-                        child: SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            value: downloadProgress == 0
-                                ? null
-                                : downloadProgress!.clamp(0.0, 1.0),
-                            strokeWidth: 2.4,
-                            color: scheme.primary,
-                          ),
-                        ),
-                      ),
-                    )
-                  else if (isDownloaded)
+                  else if (skeleton || workKey == null)
                     SizedBox(
                       width: 48,
                       height: 48,
                       child: Center(
                         child: Icon(
-                          PhosphorIconsRegular.checkCircle,
-                          size: 21,
-                          color: scheme.primary,
+                          PhosphorIconsRegular.downloadSimple,
+                          size: 20,
+                          color: scheme.onSurfaceVariant,
                         ),
                       ),
                     )
                   else
-                    IconButton(
-                      onPressed: onDownload,
-                      tooltip: context.l10n.detailsDownloadChapter(
-                        formatChapterNumber(chapter.number),
+                    ChapterDownloadButton(
+                      key: ValueKey<String>(
+                        'download-${chapter.number}',
                       ),
-                      icon: Icon(
-                        PhosphorIconsRegular.downloadSimple,
-                        size: 20,
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      workKey: workKey!,
+                      chapterNumber: chapter.number,
+                      onStart: onDownload,
+                      onRetry: onRetry ?? onDownload,
+                      onDelete: onDelete ?? () async {},
                     ),
                 ],
               ),

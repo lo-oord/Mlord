@@ -38,7 +38,7 @@ class DownloadPageRow {
 class DownloadStore {
   DownloadStore();
 
-  static const int _version = 2;
+  static const int _version = 3;
   static const String _legacySource = 'teamx';
 
   Database? _db;
@@ -66,6 +66,7 @@ class DownloadStore {
       },
       onUpgrade: (Database db, int oldVersion, int newVersion) async {
         if (oldVersion < 2) await _migrateToSources(db);
+        if (oldVersion == 2) await _addActionLabels(db);
       },
     );
     await emit();
@@ -84,7 +85,10 @@ class DownloadStore {
         created_at INTEGER NOT NULL,
         notif_running TEXT NOT NULL DEFAULT '',
         notif_complete TEXT NOT NULL DEFAULT '',
-        notif_error TEXT NOT NULL DEFAULT ''
+        notif_error TEXT NOT NULL DEFAULT '',
+        notif_pause TEXT NOT NULL DEFAULT '',
+        notif_resume TEXT NOT NULL DEFAULT '',
+        notif_cancel TEXT NOT NULL DEFAULT ''
       )
     ''');
     await db.execute('''
@@ -171,6 +175,19 @@ class DownloadStore {
     });
   }
 
+  /// Version 3 adds the localized notification action labels.
+  Future<void> _addActionLabels(Database db) async {
+    for (final String column in <String>[
+      'notif_pause',
+      'notif_resume',
+      'notif_cancel',
+    ]) {
+      await db.execute(
+        "ALTER TABLE jobs ADD COLUMN $column TEXT NOT NULL DEFAULT ''",
+      );
+    }
+  }
+
   Database get _database {
     final Database? db = _db;
     if (db == null) throw StateError('Download store is not open');
@@ -193,6 +210,9 @@ class DownloadStore {
     required String notifRunning,
     required String notifComplete,
     required String notifError,
+    String notifPause = '',
+    String notifResume = '',
+    String notifCancel = '',
   }) async {
     final (String sourceId, String localId) = _split(mangaId);
     final String id =
@@ -208,6 +228,9 @@ class DownloadStore {
       'notif_running': notifRunning,
       'notif_complete': notifComplete,
       'notif_error': notifError,
+      'notif_pause': notifPause,
+      'notif_resume': notifResume,
+      'notif_cancel': notifCancel,
     });
     await emit();
     return id;

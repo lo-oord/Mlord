@@ -24,3 +24,13 @@
 
 # Silent warnings from optional AndroidX classes that the app never uses.
 -dontwarn androidx.**
+
+# background_downloader keeps task state in its own classes and restores it
+# after a process restart.
+-keep class com.bbflight.background_downloader.** { *; }
+-dontwarn com.bbflight.background_downloader.**
+
+# flutter_local_notifications reads the action and channel models by name.
+-keep class com.dexterous.flutterlocalnotifications.** { *; }
+-keep class com.google.gson.** { *; }
+-dontwarn com.google.gson.**

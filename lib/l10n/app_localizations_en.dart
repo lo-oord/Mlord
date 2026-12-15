@@ -831,7 +831,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downloadsStatusWaitingNetwork => 'Waiting for network';
 
   @override
-  String get downloadsStatusPartial => 'Partly complete';
+  String get downloadsStatusPartial => 'Partial';
 
   @override
   String get downloadsStatusCanceled => 'Canceled';
@@ -1118,4 +1118,90 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sourcesUnavailable =>
       'This source is unavailable now. Your library and downloads still work.';
+
+  @override
+  String downloadsNotifyProgress(String done, String total, String percent) {
+    return 'Downloading • $done of $total • $percent%';
+  }
+
+  @override
+  String get downloadsNotifyPause => 'Pause';
+
+  @override
+  String get downloadsNotifyResume => 'Resume';
+
+  @override
+  String get downloadsNotifyCancel => 'Cancel';
+
+  @override
+  String downloadsNotifyChapter(String chapter) {
+    return 'Chapter $chapter';
+  }
+
+  @override
+  String get downloadsOptionsTitle => 'Download options';
+
+  @override
+  String get downloadsOptionAll => 'Download all chapters not saved';
+
+  @override
+  String get downloadsOptionUnread => 'Download all unread chapters';
+
+  @override
+  String get downloadsOptionRange => 'Choose a range';
+
+  @override
+  String get downloadsRangeFrom => 'From chapter';
+
+  @override
+  String get downloadsRangeTo => 'To chapter';
+
+  @override
+  String downloadsRangeAvailable(String from, String to) {
+    return 'Available: $from – $to';
+  }
+
+  @override
+  String downloadsRangeCount(String count) {
+    return '$count chapters will be downloaded';
+  }
+
+  @override
+  String get downloadsRangeStart => 'Start download';
+
+  @override
+  String get downloadsRangeInvalid =>
+      'Enter a valid chapter from ≤ to inside the range';
+
+  @override
+  String downloadsExcluded(String count) {
+    return '$count chapters were already downloaded';
+  }
+
+  @override
+  String downloadsConfirmMany(String count) {
+    return '$count chapters will be downloaded. Continue?';
+  }
+
+  @override
+  String get downloadsStart => 'Download started';
+
+  @override
+  String get downloadsView => 'View';
+
+  @override
+  String get downloadsDeleteDownload => 'Delete download';
+
+  @override
+  String get downloadsRetryHint => 'Retry keeps the pages already saved';
+
+  @override
+  String get downloadsPermissionNever => 'Do not ask again';
+
+  @override
+  String get downloadsPermissionAlertHint =>
+      'Progress notifications need notification permission.';
+
+  @override
+  String get downloadsStatusRunning => 'Downloading';
 }

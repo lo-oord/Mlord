@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -5,19 +6,32 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../application/downloads_providers.dart';
+import '../../data/download_permission_store.dart';
 
 /// Floating sheet that asks for the permissions a background download needs.
 ///
 /// It never blocks a download: refusing simply leaves the best-effort path.
-class DownloadPermissionsSheet extends StatefulWidget {
+class DownloadPermissionsSheet extends ConsumerStatefulWidget {
   const DownloadPermissionsSheet({super.key});
 
-  static bool _shownThisSession = false;
-
-  /// Shows the sheet once per app session unless [force] is true.
+  /// Shows the sheet once in the app's life unless [force] is true.
+  ///
+  /// The caller must not wait for the sheet before starting the download.
   static Future<void> show(BuildContext context, {bool force = false}) async {
-    if (_shownThisSession && !force) return;
-    _shownThisSession = true;
+    final ProviderContainer container = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
+    final DownloadPermissionStore store = container.read(
+      downloadPermissionStoreProvider,
+    );
+    if (!force && !store.shouldShow) return;
+    await store.markSeen();
+    if (!context.mounted) return;
+    // One real Android prompt, also when the user keeps the sheet open.
+    await container.read(downloadNotificationsProvider).requestPermission();
+    if (!context.mounted) return;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -27,11 +41,12 @@ class DownloadPermissionsSheet extends StatefulWidget {
   }
 
   @override
-  State<DownloadPermissionsSheet> createState() =>
+  ConsumerState<DownloadPermissionsSheet> createState() =>
       _DownloadPermissionsSheetState();
 }
 
-class _DownloadPermissionsSheetState extends State<DownloadPermissionsSheet>
+class _DownloadPermissionsSheetState
+    extends ConsumerState<DownloadPermissionsSheet>
     with WidgetsBindingObserver {
   bool _notifications = false;
   bool _battery = false;
@@ -122,7 +137,9 @@ class _DownloadPermissionsSheetState extends State<DownloadPermissionsSheet>
               body: l10n.downloadsPermissionNotificationsBody,
               granted: _notifications,
               onAllow: () async {
-                await Permission.notification.request();
+                await ref
+                    .read(downloadNotificationsProvider)
+                    .requestPermission();
                 await _refresh();
               },
             ),
@@ -147,20 +164,38 @@ class _DownloadPermissionsSheetState extends State<DownloadPermissionsSheet>
             ),
             const SizedBox(height: AppSizes.md),
             Text(
-              l10n.downloadsPermissionNote,
+              _notifications
+                  ? l10n.downloadsPermissionNote
+                  : l10n.downloadsPermissionAlertHint,
               style: AppTextStyles.label.copyWith(
                 fontSize: 11.5,
                 color: scheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: AppSizes.sm),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                style: TextButton.styleFrom(foregroundColor: scheme.primary),
-                child: Text(l10n.downloadsPermissionLater),
-              ),
+            Row(
+              children: <Widget>[
+                TextButton(
+                  onPressed: () async {
+                    await ref
+                        .read(downloadPermissionStoreProvider)
+                        .setNever(true);
+                    if (context.mounted) Navigator.of(context).pop();
+                  },
+                  style: TextButton.styleFrom(
+                    foregroundColor: scheme.onSurfaceVariant,
+                  ),
+                  child: Text(l10n.downloadsPermissionNever),
+                ),
+                const Spacer(),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  style: TextButton.styleFrom(
+                    foregroundColor: scheme.primary,
+                  ),
+                  child: Text(l10n.downloadsPermissionLater),
+                ),
+              ],
             ),
           ],
         ),

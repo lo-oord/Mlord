@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +21,7 @@ import '../../../core/widgets/app_toast.dart';
 import '../../downloads/application/downloads_providers.dart';
 import '../../downloads/data/download_manager.dart';
 import '../../downloads/domain/download_models.dart';
+import '../../downloads/presentation/widgets/download_options_popup.dart';
 import '../../downloads/presentation/widgets/download_permissions_sheet.dart';
 import '../../downloads/presentation/widgets/downloaded_storage_card.dart';
 import '../../library/application/reading_providers.dart';
@@ -63,6 +65,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
 
   /// Selected chapter numbers, not positions, so sorting never breaks them.
   final Set<double> _selected = <double>{};
+  final GlobalKey _chaptersKey = GlobalKey();
   double? _rangeAnchor;
 
   /// True when the page shows only the chapters saved on this device.
@@ -70,6 +73,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
   bool _modeResolved = false;
   late String _sourceId = widget.sourceId;
   bool _downloading = false;
+  bool _permissionHintShown = false;
 
   bool get _selecting => _selected.isNotEmpty;
 
@@ -279,8 +283,8 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
     _downloading = true;
     try {
       final AppLocalizations l10n = context.l10n;
-      await DownloadPermissionsSheet.show(context);
-      if (!mounted) return;
+      // The sheet never blocks the download; it is shown over the progress.
+      unawaited(DownloadPermissionsSheet.show(context));
       final EnqueueOutcome outcome = await ref
           .read(downloadManagerProvider)
           .enqueue(
@@ -295,16 +299,83 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
       } else if (outcome.busy) {
         AppToast.info(context, l10n.downloadsBusy);
       } else if (outcome.added > 0) {
-        AppToast.success(context, l10n.downloadsAdded(outcome.added));
+        AppToast.success(
+          context,
+          l10n.downloadsStart,
+          actionLabel: l10n.downloadsView,
+          onAction: () => context.push(AppRoutes.downloads),
+        );
       } else if (outcome.skipped > 0) {
-        AppToast.info(context, l10n.downloadsSkipped(outcome.skipped));
+        AppToast.info(context, l10n.downloadsExcluded('${outcome.skipped}'));
       }
-      if (outcome.failed > 0 && mounted) {
+      if (outcome.added > 0 && outcome.skipped > 0) {
+        AppToast.info(context, l10n.downloadsExcluded('${outcome.skipped}'));
+      }
+      if (outcome.failed > 0 && outcome.added == 0) {
         AppToast.warning(context, l10n.downloadsFailedSome);
+      }
+      if (!_permissionHintShown) {
+        final bool canNotify = await ref
+            .read(downloadNotificationsProvider)
+            .canNotify();
+        if (!canNotify && mounted) {
+          _permissionHintShown = true;
+          AppToast.info(context, l10n.downloadsPermissionAlertHint);
+        }
       }
     } finally {
       _downloading = false;
     }
+  }
+
+  Future<void> _openDownloadOptions(
+    MangaDetails details,
+    Set<double> saved,
+    Set<double> read,
+  ) async {
+    final RenderBox? box =
+        _chaptersKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    final Rect rect = box.localToGlobal(Offset.zero) & box.size;
+    await showDownloadOptions(
+      context: context,
+      anchor: Rect.fromLTWH(rect.right - 48, rect.top, 48, rect.height),
+      chapters: details.chapters,
+      saved: saved,
+      read: read,
+      onStart: (List<MangaChapter> picked) =>
+          _downloadChapters(details, picked),
+    );
+  }
+
+  Future<void> _confirmDeleteChapter(
+    MangaDetails details,
+    double number,
+  ) async {
+    final AppLocalizations l10n = context.l10n;
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text(l10n.downloadsDeleteChapterTitle),
+        content: Text(l10n.downloadsDeleteChapterMessage),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await ref
+        .read(downloadManagerProvider)
+        .deleteChapter(_workKey, number);
+    if (!mounted) return;
+    AppToast.success(context, l10n.downloadsDeleted);
   }
 
   Future<void> _deleteSelected(MangaDetails details) async {
@@ -614,12 +685,16 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
               child: Padding(
                 padding: const EdgeInsets.only(top: AppSizes.xxl),
                 child: ChaptersHeader(
+                  key: _chaptersKey,
                   count: chapterCount,
                   descending: _descending,
+                  job: job,
                   onToggleSort: () =>
                       setState(() => _descending = !_descending),
                   onDownloadAll: () =>
                       _downloadChapters(details, details.chapters),
+                  onDownloadOptions: () =>
+                      _openDownloadOptions(details, saved, read),
                 ),
               ),
             ),
@@ -636,20 +711,6 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                     const SizedBox(height: AppSizes.sm),
                 itemBuilder: (BuildContext context, int index) {
                   final MangaChapter chapter = chapters[index];
-                  DownloadChapter? active;
-                  if (job != null) {
-                    for (final DownloadChapter item in job.chapters) {
-                      if (item.number == chapter.number) {
-                        active = item;
-                        break;
-                      }
-                    }
-                  }
-                  final bool running =
-                      active != null &&
-                      !active.isDone &&
-                      (active.state == ChapterDownloadState.running ||
-                          active.state == ChapterDownloadState.queued);
                   final int size = _downloadedMode
                       ? ref
                                 .watch(
@@ -670,13 +731,23 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                       isRead: read.contains(chapter.number),
                       selectionMode: _selecting,
                       selected: _selected.contains(chapter.number),
-                      isDownloaded: saved.contains(chapter.number),
-                      downloadProgress: running ? active.progress : null,
                       sizeLabel: size > 0 ? formatBytes(context, size) : null,
+                      workKey: _workKey,
                       onTap: () => _onChapterTap(details, chapter),
                       onLongPress: () => _onChapterLongPress(details, chapter),
                       onDownload: () =>
                           _downloadChapters(details, <MangaChapter>[chapter]),
+                      onRetry: () {
+                        if (job != null) {
+                          ref
+                              .read(downloadManagerProvider)
+                              .retryChapter(_workKey, chapter.number);
+                        } else {
+                          _downloadChapters(details, <MangaChapter>[chapter]);
+                        }
+                      },
+                      onDelete: () =>
+                          _confirmDeleteChapter(details, chapter.number),
                     ),
                   );
                 },
@@ -695,6 +766,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
             child: ChapterSelectionBar(
               visible: _selecting,
               allRead: allRead,
+              job: job,
               onToggleRead: () => _toggleRead(details),
               onMarkReadUpTo: () => _markReadUpTo(details),
               onDownload: () => _downloadChapters(
@@ -702,8 +774,7 @@ class _MangaDetailsPageState extends ConsumerState<MangaDetailsPage> {
                 chapters
                     .where(
                       (MangaChapter chapter) =>
-                          _selected.contains(chapter.number) &&
-                          !saved.contains(chapter.number),
+                          _selected.contains(chapter.number),
                     )
                     .toList(growable: false),
               ),

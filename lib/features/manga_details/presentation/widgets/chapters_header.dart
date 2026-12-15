@@ -5,6 +5,7 @@ import '../../../../core/l10n/l10n.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../downloads/domain/download_models.dart';
 
 class ChaptersHeader extends StatelessWidget {
   const ChaptersHeader({
@@ -12,6 +13,8 @@ class ChaptersHeader extends StatelessWidget {
     required this.descending,
     required this.onToggleSort,
     required this.onDownloadAll,
+    this.onDownloadOptions,
+    this.job,
     super.key,
   });
 
@@ -19,6 +22,13 @@ class ChaptersHeader extends StatelessWidget {
   final bool descending;
   final VoidCallback onToggleSort;
   final VoidCallback onDownloadAll;
+
+  /// Opens the floating options. The plain download button is kept for the
+  /// skeleton, which passes null.
+  final VoidCallback? onDownloadOptions;
+
+  /// Open job of this work, shown as a small progress ring in the header.
+  final DownloadJob? job;
 
   @override
   Widget build(BuildContext context) {
@@ -69,16 +79,70 @@ class ChaptersHeader extends StatelessWidget {
               ),
             ),
             IconButton(
-              onPressed: onDownloadAll,
+              onPressed: onDownloadOptions ?? onDownloadAll,
               tooltip: context.l10n.detailsDownloadAll,
-              icon: Icon(
-                PhosphorIconsRegular.downloadSimple,
-                size: 20,
+              icon: _HeaderDownloadIcon(
+                job: job,
                 color: scheme.onSurface,
+                activeColor: scheme.primary,
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _HeaderDownloadIcon extends StatelessWidget {
+  const _HeaderDownloadIcon({
+    required this.job,
+    required this.color,
+    required this.activeColor,
+  });
+
+  final DownloadJob? job;
+  final Color color;
+  final Color activeColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final DownloadJob? value = job;
+    if (value == null) {
+      return Icon(PhosphorIconsRegular.downloadSimple, size: 20, color: color);
+    }
+    final int percent = (value.progress * 100).clamp(0, 100).round();
+    return SizedBox(
+      width: 26,
+      height: 26,
+      child: Stack(
+        alignment: Alignment.center,
+        children: <Widget>[
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0, end: value.progress),
+            duration: const Duration(milliseconds: 380),
+            curve: Curves.easeOut,
+            builder: (BuildContext context, double progress, Widget? child) {
+              return SizedBox.expand(
+                child: CircularProgressIndicator(
+                  value: progress,
+                  strokeWidth: 2.2,
+                  color: activeColor,
+                  backgroundColor: color.withValues(alpha: 0.15),
+                ),
+              );
+            },
+          ),
+          Text(
+            '$percent%',
+            style: AppTextStyles.label.copyWith(
+              fontSize: 7.5,
+              height: 1,
+              color: activeColor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }

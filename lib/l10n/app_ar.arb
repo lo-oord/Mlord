@@ -304,8 +304,8 @@
   },
   "downloadsStatusPending": "في الانتظار",
   "downloadsStatusDownloading": "جارٍ التنزيل",
-  "downloadsStatusPaused": "متوقف",
-  "downloadsStatusCompleted": "مكتمل",
+  "downloadsStatusPaused": "متوقف مؤقتًا",
+  "downloadsStatusCompleted": "اكتمل",
   "downloadsStatusFailed": "فشل",
   "sizeMb": "{value} ميجابايت",
   "@sizeMb": {
@@ -409,7 +409,7 @@
   },
   "downloadsStatusQueued": "في الانتظار",
   "downloadsStatusWaitingNetwork": "في انتظار الشبكة",
-  "downloadsStatusPartial": "مكتملة جزئيًا",
+  "downloadsStatusPartial": "جزئي",
   "downloadsStatusCanceled": "ملغاة",
   "downloadsRetry": "إعادة المحاولة",
   "downloadsOpenWork": "فتح العمل",
@@ -590,5 +590,80 @@
   "latestSwitchSource": "تبديل المصدر",
   "exploreSwitchSource": "تبديل المصدر",
   "sourcesFailuresHint": "تعذّر الجلب عدة مرات. جرّب مصدرًا آخر من الإعدادات.",
-  "sourcesUnavailable": "هذا المصدر غير متاح الآن. مكتبتك وتنزيلاتك تعمل كما هي."
+  "sourcesUnavailable": "هذا المصدر غير متاح الآن. مكتبتك وتنزيلاتك تعمل كما هي.",
+  "downloadsNotifyProgress": "جارٍ التنزيل • {done} من {total} • {percent}%",
+  "@downloadsNotifyProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsNotifyPause": "إيقاف مؤقت",
+  "downloadsNotifyResume": "استئناف",
+  "downloadsNotifyCancel": "إلغاء",
+  "downloadsNotifyChapter": "الفصل {chapter}",
+  "@downloadsNotifyChapter": {
+    "placeholders": {
+      "chapter": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsOptionsTitle": "خيارات التنزيل",
+  "downloadsOptionAll": "تنزيل جميع الفصول غير المنزَّلة",
+  "downloadsOptionUnread": "تنزيل جميع الفصول غير المقروءة",
+  "downloadsOptionRange": "تحديد مدى",
+  "downloadsRangeFrom": "من الفصل",
+  "downloadsRangeTo": "إلى الفصل",
+  "downloadsRangeAvailable": "المتاح: {from} – {to}",
+  "@downloadsRangeAvailable": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsRangeCount": "سيتم تنزيل {count} فصل",
+  "@downloadsRangeCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsRangeStart": "ابدأ التنزيل",
+  "downloadsRangeInvalid": "أدخل رقم فصل صحيحًا، من ≤ إلى وضمن النطاق المتاح",
+  "downloadsExcluded": "استُبعدت {count} فصول منزّلة بالفعل",
+  "@downloadsExcluded": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsConfirmMany": "سيتم تنزيل {count} فصل. هل تريد المتابعة؟",
+  "@downloadsConfirmMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsStart": "بدأ التنزيل",
+  "downloadsView": "عرض",
+  "downloadsDeleteDownload": "حذف التنزيل",
+  "downloadsRetryHint": "إعادة المحاولة تحفظ الصور المكتملة",
+  "downloadsPermissionNever": "لا تذكرني",
+  "downloadsPermissionAlertHint": "لن تظهر إشعارات التقدم بدون إذن الإشعارات.",
+  "downloadsStatusRunning": "قيد التنزيل"
 }
