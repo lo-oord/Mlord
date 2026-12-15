@@ -7,6 +7,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/storage/source_image_provider.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../application/reader_aspect_cache.dart';
 import '../../domain/reader_page.dart';
@@ -55,9 +56,10 @@ class _ReaderPageImageState extends ConsumerState<ReaderPageImage> {
   /// Same resized provider the page widget uses, so watching the size is a
   /// cache hit after the prefetch instead of a second download.
   ImageProvider<Object> get _provider {
-    final ImageProvider<Object> base = _local
-        ? FileImage(File(_url))
-        : CachedNetworkImageProvider(_url);
+    final ImageProvider<Object> base = sourcePageProvider(
+      url: _url,
+      headers: widget.page.headers,
+    );
     return ResizeImage.resizeIfNeeded(
       widget.metrics.memCacheWidth(widget.page),
       null,
@@ -122,7 +124,38 @@ class _ReaderPageImageState extends ConsumerState<ReaderPageImage> {
       );
     }
 
-    final Widget picture = _local
+    final bool overlay = hasOverlayUrl(_url);
+    final Widget picture = overlay
+        ? Image(
+            image: _provider,
+            key: ValueKey<String>('$_url#$_attempt'),
+            fit: fit,
+            alignment: Alignment.topCenter,
+            width: double.infinity,
+            height: height,
+            gaplessPlayback: true,
+            frameBuilder:
+                (
+                  BuildContext context,
+                  Widget child,
+                  int? frame,
+                  bool synchronous,
+                ) {
+                  if (frame == null) return loader;
+                  return AnimatedOpacity(
+                    opacity: 1,
+                    duration: const Duration(milliseconds: 180),
+                    child: child,
+                  );
+                },
+            errorBuilder:
+                (BuildContext context, Object error, StackTrace? stack) =>
+                    _PageError(
+                      palette: widget.palette,
+                      onRetry: () => setState(() => _attempt++),
+                    ),
+          )
+        : _local
         ? Image.file(
             File(_url),
             key: ValueKey<String>('$_url#$_attempt'),
@@ -154,6 +187,7 @@ class _ReaderPageImageState extends ConsumerState<ReaderPageImage> {
         : CachedNetworkImage(
             key: ValueKey<String>('$_url#$_attempt'),
             imageUrl: _url,
+            httpHeaders: widget.page.headers,
             fit: fit,
             alignment: Alignment.topCenter,
             memCacheWidth: memWidth,

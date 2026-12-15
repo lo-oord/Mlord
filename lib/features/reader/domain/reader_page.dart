@@ -1,8 +1,16 @@
 /// One page image of a chapter.
 class ReaderPage {
-  const ReaderPage({required this.url, this.width, this.height});
+  const ReaderPage({
+    required this.url,
+    this.width,
+    this.height,
+    this.headers,
+  });
 
   final String url;
+
+  /// Headers the image host needs, from the source that owns the work.
+  final Map<String, String>? headers;
 
   /// Pixel size when the source knows it. Used to reserve the page height.
   final int? width;

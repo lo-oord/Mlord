@@ -1,10 +1,9 @@
 import 'dart:async';
-import 'dart:io';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/storage/source_image_provider.dart';
 import '../domain/reader_page.dart';
 import 'reader_aspect_cache.dart';
 
@@ -65,6 +64,7 @@ class ReaderPrefetch {
       waiting.add(url);
       final _Job job = _Job(
         url: url,
+        headers: page.headers,
         context: context,
         configuration: configuration,
         memWidth: memWidthOf(page),
@@ -90,9 +90,10 @@ class ReaderPrefetch {
   }
 
   ImageProvider<Object> _providerFor(_Job job) {
-    final ImageProvider<Object> base = job.url.startsWith('/')
-        ? FileImage(File(job.url))
-        : CachedNetworkImageProvider(job.url);
+    final ImageProvider<Object> base = sourcePageProvider(
+      url: job.url,
+      headers: job.headers,
+    );
     return ResizeImage.resizeIfNeeded(job.memWidth, null, base);
   }
 
@@ -170,6 +171,7 @@ class ReaderPrefetch {
 class _Job {
   _Job({
     required this.url,
+    this.headers,
     required this.context,
     required this.configuration,
     required this.memWidth,
@@ -177,6 +179,7 @@ class _Job {
   });
 
   final String url;
+  final Map<String, String>? headers;
   final BuildContext context;
   final ImageConfiguration configuration;
   final int memWidth;

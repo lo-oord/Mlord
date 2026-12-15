@@ -104,3 +104,47 @@ jobs:
           name: Mlord-x86_64.apk
           path: dist/Mlord-x86_64.apk
           if-no-files-found: error
+
+  source-smoke:
+    name: Source smoke (${{ matrix.source }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [mangatek, azora, kawiimanga, mangaswat, mangatime]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2.24.0
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run ${{ matrix.source }} live smoke test
+        run: flutter test test/sources/${{ matrix.source }}_smoke_test.dart --reporter expanded
+
+  source-behavior:
+    name: Source switching behavior
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2.24.0
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run source switching test
+        run: flutter test test/source_switching_test.dart --reporter expanded
