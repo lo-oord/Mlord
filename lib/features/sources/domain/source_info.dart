@@ -33,9 +33,18 @@ abstract final class AppSources {
     language: 'ar',
   );
 
+  static const SourceInfo azora = SourceInfo(
+    id: 'azora',
+    name: 'Azora',
+    logoAsset: 'assets/sources/azora.png',
+    homepage: 'https://azorafly.com',
+    language: 'ar',
+  );
+
   static const List<SourceInfo> all = <SourceInfo>[
     teamX,
     mangatek,
+    azora,
   ];
 
   static SourceInfo? byId(String id) {
