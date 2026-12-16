@@ -34,9 +34,9 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::warning::Signing secrets are missing. Building with the debug key."
-            exit 0
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Signing secrets are missing. The release APK must be signed with the fixed key."
+            exit 1
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/mlord-release.jks
           cat > android/key.properties <<EOF
@@ -87,6 +87,19 @@ jobs:
           name: build-log
           path: build.log
           if-no-files-found: ignore
+
+      - name: Verify fixed signing certificate
+        run: |
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          EXPECTED_SHA256="271955d0dfd90461b87a1e04d15a0f73957daa200b8f6ef5b8ad779eb68b9fe3"
+          EXPECTED_SHA1="f83a8646bcd28c658fa3b4e80b0646dc5f91a4c3"
+          for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
+            certs="$("$APKSIGNER" verify --print-certs "$apk")"
+            echo "$apk"
+            echo "$certs"
+            echo "$certs" | grep -qi "SHA-256 digest: $EXPECTED_SHA256" || { echo "::error::$apk is not signed with the fixed key (SHA-256 mismatch)"; exit 1; }
+            echo "$certs" | grep -qi "SHA-1 digest: $EXPECTED_SHA1" || { echo "::error::$apk is not signed with the fixed key (SHA-1 mismatch)"; exit 1; }
+          done
 
       - name: Collect APKs
         run: |
