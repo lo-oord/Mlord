@@ -39,6 +39,13 @@ dependencies:
   workmanager: 0.10.10
   share_plus: 13.3.1
 
+# Patched copy of flutter_avif_android 3.1.0. The upstream plugin has duplicate
+# Java and Kotlin plugin classes, so the release Kotlin compile fails. The copy
+# keeps only the prebuilt libflutter_avif.so files and a minimal Java plugin.
+dependency_overrides:
+  flutter_avif_android:
+    path: third_party/flutter_avif_android
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
