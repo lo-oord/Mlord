@@ -1,12 +1,14 @@
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_avif/flutter_avif.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../features/library/presentation/widgets/library_badge.dart';
 import '../constants/app_sizes.dart';
 import '../storage/app_image_cache.dart';
+import '../storage/source_image_provider.dart';
 import 'app_shimmer.dart';
 
 /// Cover image with a shimmer placeholder, fade-in and a quiet error state.
@@ -42,6 +44,27 @@ class AppNetworkImage extends StatelessWidget {
               Object error,
               StackTrace? stack,
             ) => const _ImageError(),
+          )
+        : isAvifUrl(url)
+        ? Image(
+            image: NetworkAvifImage(url),
+            fit: BoxFit.cover,
+            frameBuilder:
+                (
+                  BuildContext context,
+                  Widget child,
+                  int? frame,
+                  bool synchronous,
+                ) {
+                  if (frame == null && !synchronous) return const _Placeholder();
+                  return child;
+                },
+            errorBuilder:
+                (
+                  BuildContext context,
+                  Object error,
+                  StackTrace? stack,
+                ) => const _ImageError(),
           )
         : CachedNetworkImage(
             imageUrl: url,

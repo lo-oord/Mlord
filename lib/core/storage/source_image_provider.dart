@@ -5,8 +5,18 @@ import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_avif/flutter_avif.dart';
 import 'package:flutter/painting.dart';
 import 'package:http/http.dart' as http;
+
+/// True when the URL points to an AVIF image, which Flutter only decodes on
+/// some Android versions, so the bundled libavif decoder is used instead.
+bool isAvifUrl(String url) {
+  if (url.startsWith('/')) return false;
+  final Uri? uri = Uri.tryParse(url);
+  if (uri == null) return false;
+  return uri.path.toLowerCase().endsWith('.avif');
+}
 
 /// True when a page URL carries a translated text overlay in its fragment.
 bool hasOverlayUrl(String url) {
@@ -25,6 +35,9 @@ ImageProvider<Object> sourcePageProvider({
   if (url.startsWith('/')) return FileImage(File(url));
   if (hasOverlayUrl(url)) {
     return OverlayImageProvider(url: url, headers: headers);
+  }
+  if (isAvifUrl(url)) {
+    return NetworkAvifImage(url, headers: headers);
   }
   return CachedNetworkImageProvider(url, headers: headers);
 }

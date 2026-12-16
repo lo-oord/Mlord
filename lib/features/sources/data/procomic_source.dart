@@ -57,26 +57,56 @@ class ProComicSource implements MangaSource {
     );
   }
 
+  /// Covers on app.prochan.net answer 403, while the same paths on
+  /// app.procomic.pro are public.
+  String _fixImageHost(String raw) {
+    final String url = raw.trim();
+    if (url.isEmpty) return '';
+    final Uri? uri = Uri.tryParse(url);
+    if (uri != null && uri.host.toLowerCase().endsWith('prochan.net')) {
+      return uri.replace(host: 'app.procomic.pro').toString();
+    }
+    return url;
+  }
+
+  String _appCoverValue(Object? value) {
+    if (value is Map) {
+      final Map<String, Object?> map = asMap(value)!;
+      final Object? card = map['card'];
+      if (card != null) {
+        final String fromCard = _appCoverValue(card);
+        if (fromCard.isNotEmpty) return fromCard;
+      }
+      for (final String key in const <String>['desktop', 'mobile', 'url']) {
+        final String direct = asString(map[key]).trim();
+        if (direct.isNotEmpty) return direct;
+      }
+      return '';
+    }
+    return asString(value).trim();
+  }
+
   String _cover(Map<String, Object?> json) {
     final Map<String, Object?>? meta = asMap(json['metadata']);
-    final String cover = asString(json['coverImage']).trim();
-    if (cover.isNotEmpty) {
-      final String resolved = resolveUrl(_apiBase, cover);
+    // Prefer the WebP app covers; the plain cover URLs are AVIF.
+    final List<Object?> candidates = <Object?>[
+      json['coverImageApp'],
+      json['appCoverImage'],
+      json['appCardImage'],
+      meta?['appCoverImage'],
+      meta?['appCardImage'],
+      json['coverImage'],
+      meta?['coverImage'],
+      json['thumbnail'],
+    ];
+    for (final Object? candidate in candidates) {
+      final String raw = _appCoverValue(candidate);
+      if (raw.isEmpty) continue;
+      final String resolved = resolveUrl(
+        _apiBase,
+        _fixImageHost(raw),
+      );
       if (resolved.isNotEmpty) return resolved;
-    }
-    final String metaCover = asString(meta?['coverImage']).trim();
-    if (metaCover.isNotEmpty) {
-      final String resolved = resolveUrl(_apiBase, metaCover);
-      if (resolved.isNotEmpty) return resolved;
-    }
-    final String thumb = asString(json['thumbnail']).trim();
-    if (thumb.isNotEmpty) {
-      if (thumb.startsWith('http')) return resolveUrl(_apiBase, thumb);
-      final String cdn = asString(json['cdn_path']).trim();
-      if (thumb.startsWith('/') && cdn.isNotEmpty) {
-        return 'https://$cdn.procomic.net$thumb';
-      }
-      return resolveUrl(_apiBase, thumb);
     }
     return '';
   }

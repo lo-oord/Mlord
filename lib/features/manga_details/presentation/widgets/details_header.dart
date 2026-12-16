@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_avif/flutter_avif.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -11,6 +12,7 @@ import '../../../../core/utils/format.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/storage/app_image_cache.dart';
+import '../../../../core/storage/source_image_provider.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -62,6 +64,16 @@ class DetailsHeader extends StatelessWidget {
                 : details.backgroundUrl.startsWith('/')
                 ? Image.file(
                     File(details.backgroundUrl),
+                    fit: BoxFit.cover,
+                    errorBuilder: (
+                      BuildContext context,
+                      Object error,
+                      StackTrace? stack,
+                    ) => ColoredBox(color: scheme.surfaceContainerHigh),
+                  )
+                : isAvifUrl(details.backgroundUrl)
+                ? Image(
+                    image: NetworkAvifImage(details.backgroundUrl),
                     fit: BoxFit.cover,
                     errorBuilder: (
                       BuildContext context,
