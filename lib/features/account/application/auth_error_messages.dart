@@ -23,6 +23,8 @@ String authErrorMessage(AppLocalizations l10n, Object error) {
         return l10n.authErrorWrongPassword;
       case 'google_unavailable':
         return l10n.authErrorGoogleUnavailable;
+      case 'google_config':
+        return l10n.authErrorGoogleConfig;
       case 'cancelled':
         return l10n.authErrorCancelled;
       case 'unavailable':

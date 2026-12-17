@@ -1552,6 +1552,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authErrorSignInRequired => 'سجّل الدخول أولًا.';
 
   @override
+  String get authNext => 'التالي';
+
+  @override
+  String get authPasswordReqLength => '8 أحرف أو أكثر';
+
+  @override
+  String get authPasswordReqNumber => 'رقم';
+
+  @override
+  String get authPasswordMatch => 'كلمتا المرور متطابقتان';
+
+  @override
+  String authEmailSuggestion(String email) {
+    return 'هل تقصد $email؟';
+  }
+
+  @override
+  String get authGoogleNotConfigured => 'إعداد الدخول عبر Google غير مكتمل.';
+
+  @override
+  String get authErrorGoogleConfig => 'إعداد الدخول عبر Google غير صحيح.';
+
+  @override
   String get authCompleteTitle => 'أكمل ملفك الشخصي';
 
   @override

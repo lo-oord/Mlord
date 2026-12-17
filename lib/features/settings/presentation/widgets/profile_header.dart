@@ -199,24 +199,14 @@ class _GuestCard extends StatelessWidget {
               ),
               const SizedBox(width: AppSizes.md),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      l10n.accountGuestTitle,
-                      style: AppTextStyles.title.copyWith(
-                        fontSize: 15,
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      l10n.accountGuestSubtitle,
-                      style: AppTextStyles.label.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  l10n.accountGuestTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.title.copyWith(
+                    fontSize: 15,
+                    color: scheme.onSurface,
+                  ),
                 ),
               ),
             ],

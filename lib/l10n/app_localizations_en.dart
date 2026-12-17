@@ -1533,6 +1533,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authErrorSignInRequired => 'Sign in first.';
 
   @override
+  String get authNext => 'Next';
+
+  @override
+  String get authPasswordReqLength => '8+ characters';
+
+  @override
+  String get authPasswordReqNumber => 'Number';
+
+  @override
+  String get authPasswordMatch => 'Passwords match';
+
+  @override
+  String authEmailSuggestion(String email) {
+    return 'Did you mean $email?';
+  }
+
+  @override
+  String get authGoogleNotConfigured => 'Google sign-in is not set up.';
+
+  @override
+  String get authErrorGoogleConfig => 'Google sign-in is not set up correctly.';
+
+  @override
   String get authCompleteTitle => 'Complete your profile';
 
   @override

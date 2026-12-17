@@ -861,6 +861,20 @@
   "authErrorLastIdentity": "لا يمكن فك ربط Google لأنه طريقة الدخول الوحيدة.",
   "authErrorDeleteFailed": "تعذر حذف الحساب. حاول مرة أخرى.",
   "authErrorSignInRequired": "سجّل الدخول أولًا.",
+  "authNext": "التالي",
+  "authPasswordReqLength": "8 أحرف أو أكثر",
+  "authPasswordReqNumber": "رقم",
+  "authPasswordMatch": "كلمتا المرور متطابقتان",
+  "authEmailSuggestion": "هل تقصد {email}؟",
+  "@authEmailSuggestion": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authGoogleNotConfigured": "إعداد الدخول عبر Google غير مكتمل.",
+  "authErrorGoogleConfig": "إعداد الدخول عبر Google غير صحيح.",
   "authCompleteTitle": "أكمل ملفك الشخصي",
   "authCompleteSubtitle": "اختر اسم مستخدم واسم عرض لإتمام حساب Google.",
   "authCompleteSubmit": "إتمام",

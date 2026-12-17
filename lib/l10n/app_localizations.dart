@@ -2405,6 +2405,20 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
 
   String get authErrorSignInRequired;
 
+  String get authNext;
+
+  String get authPasswordReqLength;
+
+  String get authPasswordReqNumber;
+
+  String get authPasswordMatch;
+
+  String authEmailSuggestion(String email);
+
+  String get authGoogleNotConfigured;
+
+  String get authErrorGoogleConfig;
+
   String get authCompleteTitle;
 
   String get authCompleteSubtitle;

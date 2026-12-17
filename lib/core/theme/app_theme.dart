@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'app_colors.dart';
+import 'app_semantic_colors.dart';
 import 'app_text_styles.dart';
 
 abstract final class AppTheme {
@@ -17,7 +18,10 @@ abstract final class AppTheme {
       text: AppColors.darkText,
       muted: AppColors.darkTextMuted,
     );
-    return _base(scheme);
+    return _base(
+      scheme,
+      amoled ? AppSemanticColors.amoled : AppSemanticColors.dark,
+    );
   }
 
   static ThemeData get light {
@@ -30,7 +34,7 @@ abstract final class AppTheme {
       text: AppColors.lightText,
       muted: AppColors.lightTextMuted,
     );
-    return _base(scheme);
+    return _base(scheme, AppSemanticColors.light);
   }
 
   static SystemUiOverlayStyle overlayStyle({required bool isDark}) =>
@@ -77,7 +81,7 @@ abstract final class AppTheme {
     );
   }
 
-  static ThemeData _base(ColorScheme scheme) {
+  static ThemeData _base(ColorScheme scheme, AppSemanticColors semantic) {
     final ThemeData base = ThemeData(
       useMaterial3: true,
       brightness: scheme.brightness,
@@ -86,6 +90,7 @@ abstract final class AppTheme {
       textTheme:
           AppTextStyles.textTheme(scheme.onSurface, scheme.onSurfaceVariant),
       splashFactory: InkSparkle.splashFactory,
+      extensions: <ThemeExtension<dynamic>>[semantic],
     );
 
     return base.copyWith(

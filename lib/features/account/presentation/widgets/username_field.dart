@@ -6,6 +6,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/app_semantic_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../application/account_providers.dart';
 import '../../application/username_messages.dart';
@@ -23,6 +24,10 @@ class UsernameField extends ConsumerStatefulWidget {
     this.enabled = true,
     this.autofocus = false,
     this.checkInitial = true,
+    this.textInputAction = TextInputAction.next,
+    this.onSubmitted,
+    this.focusNode,
+    this.shakeCount = 0,
     super.key,
   });
 
@@ -31,6 +36,10 @@ class UsernameField extends ConsumerStatefulWidget {
   final bool enabled;
   final bool autofocus;
   final bool checkInitial;
+  final TextInputAction textInputAction;
+  final ValueChanged<String>? onSubmitted;
+  final FocusNode? focusNode;
+  final int shakeCount;
 
   @override
   ConsumerState<UsernameField> createState() => _UsernameFieldState();
@@ -93,8 +102,12 @@ class _UsernameFieldState extends ConsumerState<UsernameField> {
     final String name = sanitizeUsername(value);
     if (!mounted) return;
     if (name.isEmpty) {
-      setState(() => _suggestions = <String>[]);
-      _apply(UsernameCheckState.invalid, issue: UsernameIssue.empty);
+      setState(() {
+        _suggestions = <String>[];
+        _state = UsernameCheckState.idle;
+        _issue = null;
+      });
+      widget.onStateChanged(UsernameCheckState.idle);
       return;
     }
     final UsernameIssue? issue = usernameIssue(name);
@@ -157,113 +170,126 @@ class _UsernameFieldState extends ConsumerState<UsernameField> {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
+    final AppSemanticColors semantic = AppSemanticColors.of(context);
     final AppLocalizations l10n = context.l10n;
     final String? status = _statusText(l10n);
-    final Color statusColor = switch (_state) {
-      UsernameCheckState.available => scheme.primary,
-      UsernameCheckState.taken ||
-      UsernameCheckState.error => scheme.error,
-      UsernameCheckState.invalid => scheme.error,
-      _ => scheme.onSurfaceVariant,
-    };
-    final IconData? statusIcon = switch (_state) {
-      UsernameCheckState.available => PhosphorIconsRegular.checkCircle,
+
+    final bool available = _state == UsernameCheckState.available;
+    final bool bad = _state == UsernameCheckState.taken ||
+        _state == UsernameCheckState.error ||
+        _state == UsernameCheckState.invalid;
+    final Color? accent = available
+        ? semantic.success
+        : bad
+            ? scheme.error
+            : (_state == UsernameCheckState.checking ? scheme.primary : null);
+    final Color statusColor = available
+        ? semantic.success
+        : bad
+            ? scheme.error
+            : scheme.onSurfaceVariant;
+
+    final Widget? suffix = switch (_state) {
+      UsernameCheckState.checking => SizedBox(
+          width: 16,
+          height: 16,
+          child: CircularProgressIndicator(
+            strokeWidth: 1.8,
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
+      UsernameCheckState.available => Icon(
+          PhosphorIconsRegular.checkCircle,
+          size: 20,
+          color: semantic.success,
+        ),
       UsernameCheckState.taken ||
       UsernameCheckState.error ||
-      UsernameCheckState.invalid => PhosphorIconsRegular.xCircle,
-      UsernameCheckState.checking => PhosphorIconsRegular.circleNotch,
+      UsernameCheckState.invalid => Icon(
+          PhosphorIconsRegular.xCircle,
+          size: 20,
+          color: scheme.error,
+        ),
       UsernameCheckState.idle => null,
     };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        TextField(
+        AuthTextField(
           controller: widget.controller,
+          label: l10n.authUsername,
+          prefixIcon: PhosphorIconsRegular.user,
+          prefixText: '@',
+          suffix: suffix,
           enabled: widget.enabled,
           autofocus: widget.autofocus,
-          autocorrect: false,
-          enableSuggestions: false,
+          focusNode: widget.focusNode,
+          ltr: true,
           maxLength: 20,
-          textInputAction: TextInputAction.next,
+          textInputAction: widget.textInputAction,
           keyboardType: TextInputType.text,
+          autofillHints: const <String>[AutofillHints.username],
           onChanged: _onChanged,
-          style: AppTextStyles.body,
-          decoration: authInputDecoration(
-            context,
-            label: l10n.authUsername,
-            prefixText: '@',
-            prefixIcon: const Icon(PhosphorIconsRegular.user, size: 19),
-            helperText: l10n.authUsernameHint,
-            counterText: '',
-            errorText: _state == UsernameCheckState.invalid && _issue != null
-                ? usernameIssueMessage(l10n, _issue!)
-                : null,
-            enabled: widget.enabled,
-          ),
+          onSubmitted: widget.onSubmitted,
+          shakeCount: widget.shakeCount,
+          errorText: _state == UsernameCheckState.invalid && _issue != null
+              ? usernameIssueMessage(l10n, _issue!)
+              : null,
+          statusText: status,
+          statusColor: statusColor,
+          statusIcon: switch (_state) {
+            UsernameCheckState.available => PhosphorIconsRegular.checkCircle,
+            UsernameCheckState.taken ||
+            UsernameCheckState.error ||
+            UsernameCheckState.invalid => PhosphorIconsRegular.xCircle,
+            _ => null,
+          },
+          accentColor: accent,
         ),
-        if (status != null)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(
-              top: AppSizes.xs,
-              start: AppSizes.xs,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                if (statusIcon != null) ...<Widget>[
-                  Icon(
-                    statusIcon,
-                    size: 15,
-                    color: statusColor,
-                  ),
-                  const SizedBox(width: AppSizes.xs),
-                ],
-                Expanded(
-                  child: Text(
-                    status,
-                    style: AppTextStyles.label.copyWith(
-                      fontSize: 12,
-                      color: statusColor,
+        AnimatedSize(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          alignment: Alignment.topCenter,
+          child: _suggestions.isEmpty
+              ? const SizedBox(width: double.infinity)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    const SizedBox(height: AppSizes.sm),
+                    Text(
+                      l10n.usernameSuggestionsTitle,
+                      style: AppTextStyles.label.copyWith(
+                        fontSize: 12,
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: AppSizes.xs),
+                    Wrap(
+                      spacing: AppSizes.sm,
+                      runSpacing: AppSizes.sm,
+                      children: <Widget>[
+                        for (final String suggestion in _suggestions)
+                          ActionChip(
+                            label: Text('@$suggestion'),
+                            labelStyle: AppTextStyles.label.copyWith(
+                              fontSize: 12,
+                              color: scheme.onSurface,
+                            ),
+                            backgroundColor: scheme.surfaceContainerHigh,
+                            side: BorderSide(color: scheme.outlineVariant),
+                            onPressed: widget.enabled
+                                ? () {
+                                    widget.controller.text = suggestion;
+                                    _onChanged(suggestion);
+                                  }
+                                : null,
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-        if (_suggestions.isNotEmpty) ...<Widget>[
-          const SizedBox(height: AppSizes.sm),
-          Text(
-            l10n.usernameSuggestionsTitle,
-            style: AppTextStyles.label.copyWith(
-              fontSize: 12,
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: AppSizes.xs),
-          Wrap(
-            spacing: AppSizes.sm,
-            runSpacing: AppSizes.sm,
-            children: <Widget>[
-              for (final String suggestion in _suggestions)
-                ActionChip(
-                  label: Text('@$suggestion'),
-                  labelStyle: AppTextStyles.label.copyWith(
-                    fontSize: 12,
-                    color: scheme.onSurface,
-                  ),
-                  backgroundColor: scheme.surfaceContainerHigh,
-                  side: BorderSide(color: scheme.outlineVariant),
-                  onPressed: widget.enabled
-                      ? () {
-                          widget.controller.text = suggestion;
-                          _onChanged(suggestion);
-                        }
-                      : null,
-                ),
-            ],
-          ),
-        ],
+        ),
       ],
     );
   }

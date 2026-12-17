@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,10 +10,13 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/app_haptics.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../application/account_providers.dart';
 import '../application/auth_error_messages.dart';
 import '../application/username_rules.dart';
 import '../domain/account_auth_state.dart';
+import '../domain/auth_repository.dart';
 import 'legal_page.dart';
 import 'widgets/auth_widgets.dart';
 import 'widgets/username_field.dart';
@@ -36,42 +41,97 @@ class _CompleteProfileOverlayState
   late final TextEditingController _displayName = TextEditingController(
     text: widget.state.fallbackDisplayName,
   );
+  final FocusNode _usernameFocus = FocusNode();
+  final FocusNode _displayNameFocus = FocusNode();
 
   UsernameCheckState _usernameState = UsernameCheckState.idle;
   bool _terms = false;
   bool _age = false;
   bool _busy = false;
-  String? _error;
+  bool _touchedName = false;
+  int _usernameShake = 0;
+  int _nameShake = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _displayNameFocus.addListener(_onNameFocus);
+  }
 
   @override
   void dispose() {
+    _displayNameFocus.removeListener(_onNameFocus);
+    _usernameFocus.dispose();
+    _displayNameFocus.dispose();
     _username.dispose();
     _displayName.dispose();
     super.dispose();
   }
 
+  void _onNameFocus() {
+    if (!_displayNameFocus.hasFocus && !_touchedName && mounted) {
+      setState(() => _touchedName = true);
+    }
+  }
+
   BuildContext get _overlayContext =>
       rootNavigatorKey.currentState?.overlay?.context ?? context;
 
+  bool get _nameValid {
+    final String name = _displayName.text.trim();
+    return name.isNotEmpty && name.length <= 40;
+  }
+
   bool get _canSubmit =>
       !_busy &&
-      _displayName.text.trim().isNotEmpty &&
-      _displayName.text.trim().length <= 40 &&
+      _nameValid &&
       _usernameState == UsernameCheckState.available &&
       _terms &&
       _age;
 
+  String? get _nameError {
+    if (!_touchedName && !_busy) return null;
+    final String name = _displayName.text.trim();
+    final AppLocalizations l10n = context.l10n;
+    if (name.isEmpty) return l10n.authDisplayNameRequired;
+    if (name.length > 40) return l10n.authDisplayNameTooLong;
+    return null;
+  }
+
   Future<void> _submit() async {
-    if (!_canSubmit) return;
+    if (_busy) return;
+    _touchedName = true;
+    final bool usernameOk = _usernameState == UsernameCheckState.available;
+    if (!usernameOk || !_nameValid) {
+      setState(() {
+        if (!usernameOk) _usernameShake++;
+        if (!_nameValid) _nameShake++;
+      });
+      unawaited(AppHaptics.error());
+      if (!usernameOk) {
+        _usernameFocus.requestFocus();
+      } else {
+        _displayNameFocus.requestFocus();
+      }
+      return;
+    }
+    if (!_terms || !_age) {
+      unawaited(AppHaptics.error());
+      AppToast.error(
+        context,
+        !_terms
+            ? context.l10n.authTermsRequired
+            : context.l10n.authAgeRequired,
+      );
+      return;
+    }
+    FocusScope.of(context).unfocus();
     final AppLocalizations l10n = context.l10n;
     final BuildContext? navContext = rootNavigatorKey.currentContext;
     final GoRouter? router = navContext == null ? null : GoRouter.of(navContext);
     final AccountController controller = ref.read(accountProvider.notifier);
     final String? uid = widget.state.uid;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
+    setState(() => _busy = true);
     try {
       await controller.createProfile(
         username: sanitizeUsername(_username.text),
@@ -79,6 +139,8 @@ class _CompleteProfileOverlayState
         ageConfirmed: true,
         termsAccepted: true,
       );
+      if (!mounted) return;
+      unawaited(AppHaptics.success());
       if (router != null && uid != null && !controller.isOnboarded(uid)) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           router.push(AppRoutes.onboarding);
@@ -86,7 +148,14 @@ class _CompleteProfileOverlayState
       }
     } on Object catch (error) {
       if (!mounted) return;
-      setState(() => _error = authErrorMessage(l10n, error));
+      unawaited(AppHaptics.error());
+      AppToast.error(
+        context,
+        authErrorMessage(
+          l10n,
+          error is AuthFailure ? error : const AuthFailure('unknown'),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -114,197 +183,195 @@ class _CompleteProfileOverlayState
       child: ColoredBox(
         color: Colors.black.withValues(alpha: 0.62),
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              AppSizes.xl,
-              AppSizes.xl,
-              AppSizes.xl,
-              AppSizes.xl + media.viewInsets.bottom,
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight:
-                    media.size.height -
-                    media.padding.top -
-                    media.padding.bottom -
-                    AppSizes.xxl * 2,
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: () => FocusScope.of(context).unfocus(),
+            child: SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.fromLTRB(
+                AppSizes.lg,
+                AppSizes.xl,
+                AppSizes.lg,
+                AppSizes.xl + media.viewInsets.bottom,
               ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: Material(
-                    color: scheme.surface,
-                    borderRadius: BorderRadius.circular(AppSizes.radiusXXl),
-                    child: Container(
-                      padding: const EdgeInsets.all(AppSizes.xl),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(AppSizes.radiusXXl),
-                        border: Border.all(color: scheme.outlineVariant),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          Center(
-                            child: Container(
-                              width: 60,
-                              height: 60,
-                              decoration: BoxDecoration(
-                                color: scheme.surfaceContainerHigh,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                PhosphorIconsRegular.user,
-                                size: 28,
-                                color: scheme.primary,
-                              ),
-                            ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight:
+                      media.size.height -
+                      media.padding.top -
+                      media.padding.bottom -
+                      AppSizes.xxl * 2,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Material(
+                      color: scheme.surface,
+                      borderRadius: BorderRadius.circular(AppSizes.radiusXXl),
+                      child: Container(
+                        padding: const EdgeInsets.all(AppSizes.xl),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(
+                            AppSizes.radiusXXl,
                           ),
-                          const SizedBox(height: AppSizes.md),
-                          Text(
-                            l10n.authCompleteTitle,
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.title.copyWith(
-                              fontSize: 20,
-                              color: scheme.onSurface,
-                            ),
-                          ),
-                          const SizedBox(height: AppSizes.xs),
-                          Text(
-                            l10n.authCompleteSubtitle,
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.body.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(height: AppSizes.lg),
-                          UsernameField(
-                            controller: _username,
-                            enabled: !_busy,
-                            checkInitial: true,
-                            onStateChanged: (UsernameCheckState state) {
-                              if (mounted) {
-                                setState(() => _usernameState = state);
-                              }
-                            },
-                          ),
-                          const SizedBox(height: AppSizes.md),
-                          TextField(
-                            controller: _displayName,
-                            enabled: !_busy,
-                            maxLength: 40,
-                            textCapitalization: TextCapitalization.words,
-                            style: AppTextStyles.body,
-                            onChanged: (_) => setState(() {}),
-                            decoration: authInputDecoration(
-                              context,
-                              label: l10n.authDisplayName,
-                              prefixIcon: const Icon(
-                                PhosphorIconsRegular.smiley,
-                                size: 19,
-                              ),
-                              counterText: '',
-                            ),
-                          ),
-                          const SizedBox(height: AppSizes.md),
-                          _ConsentRow(
-                            value: _terms,
-                            enabled: !_busy,
-                            onChanged: (bool value) =>
-                                setState(() => _terms = value),
-                            child: Wrap(
-                              crossAxisAlignment: WrapCrossAlignment.center,
+                          border: Border.all(color: scheme.outlineVariant),
+                        ),
+                        child: FocusTraversalGroup(
+                          child: AutofillGroup(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: <Widget>[
+                                Center(
+                                  child: Container(
+                                    width: 56,
+                                    height: 56,
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: scheme.surfaceContainerHigh,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: scheme.outlineVariant,
+                                      ),
+                                    ),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(4),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Image.asset(
+                                        'assets/icons/google_g.png',
+                                        fit: BoxFit.contain,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: AppSizes.md),
                                 Text(
-                                  l10n.authTermsPrefix,
-                                  style: AppTextStyles.body.copyWith(
+                                  l10n.authCompleteTitle,
+                                  textAlign: TextAlign.center,
+                                  style: AppTextStyles.title.copyWith(
+                                    fontSize: 20,
                                     color: scheme.onSurface,
                                   ),
                                 ),
-                                InkWell(
-                                  onTap: () => showLegalDialog(
-                                    _overlayContext,
-                                    privacy: false,
+                                const SizedBox(height: AppSizes.lg),
+                                UsernameField(
+                                  controller: _username,
+                                  enabled: !_busy,
+                                  focusNode: _usernameFocus,
+                                  shakeCount: _usernameShake,
+                                  checkInitial: true,
+                                  onStateChanged: (UsernameCheckState state) {
+                                    if (mounted) {
+                                      setState(() => _usernameState = state);
+                                    }
+                                  },
+                                  onSubmitted: (_) =>
+                                      _displayNameFocus.requestFocus(),
+                                ),
+                                const SizedBox(height: AppSizes.xs),
+                                AuthTextField(
+                                  controller: _displayName,
+                                  label: l10n.authDisplayName,
+                                  prefixIcon: PhosphorIconsRegular.smiley,
+                                  enabled: !_busy,
+                                  focusNode: _displayNameFocus,
+                                  maxLength: 40,
+                                  textCapitalization: TextCapitalization.words,
+                                  textInputAction: TextInputAction.done,
+                                  autofillHints: const <String>[
+                                    AutofillHints.name,
+                                  ],
+                                  errorText: _nameError,
+                                  shakeCount: _nameShake,
+                                  onChanged: (_) {
+                                    if (_touchedName) setState(() {});
+                                  },
+                                  onSubmitted: (_) => _submit(),
+                                ),
+                                const SizedBox(height: AppSizes.xs),
+                                AuthCheckRow(
+                                  value: _terms,
+                                  enabled: !_busy,
+                                  onChanged: (bool value) {
+                                    setState(() => _terms = value);
+                                    if (value) unawaited(AppHaptics.tap());
+                                  },
+                                  child: Wrap(
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: <Widget>[
+                                      Text(
+                                        l10n.authTermsPrefix,
+                                        style: AppTextStyles.body.copyWith(
+                                          color: scheme.onSurface,
+                                        ),
+                                      ),
+                                      _LegalLink(
+                                        text: l10n.aboutTerms,
+                                        onTap: () => showLegalDialog(
+                                          _overlayContext,
+                                          privacy: false,
+                                        ),
+                                      ),
+                                      Text(
+                                        ' • ',
+                                        style: AppTextStyles.body.copyWith(
+                                          color: scheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                      _LegalLink(
+                                        text: l10n.aboutPrivacy,
+                                        onTap: () => showLegalDialog(
+                                          _overlayContext,
+                                          privacy: true,
+                                        ),
+                                      ),
+                                    ],
                                   ),
+                                ),
+                                AuthCheckRow(
+                                  value: _age,
+                                  enabled: !_busy,
+                                  onChanged: (bool value) {
+                                    setState(() => _age = value);
+                                    if (value) unawaited(AppHaptics.tap());
+                                  },
                                   child: Text(
-                                    l10n.aboutTerms,
+                                    l10n.authAgeConfirm,
                                     style: AppTextStyles.body.copyWith(
-                                      color: scheme.primary,
-                                      fontWeight: FontWeight.w600,
-                                      decoration: TextDecoration.underline,
-                                      decorationColor: scheme.primary,
+                                      color: scheme.onSurface,
                                     ),
                                   ),
                                 ),
-                                Text(
-                                  ' • ',
-                                  style: AppTextStyles.body.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                  ),
-                                ),
-                                InkWell(
-                                  onTap: () => showLegalDialog(
-                                    _overlayContext,
-                                    privacy: true,
-                                  ),
-                                  child: Text(
-                                    l10n.aboutPrivacy,
-                                    style: AppTextStyles.body.copyWith(
-                                      color: scheme.primary,
-                                      fontWeight: FontWeight.w600,
-                                      decoration: TextDecoration.underline,
-                                      decorationColor: scheme.primary,
+                                const SizedBox(height: AppSizes.lg),
+                                Row(
+                                  children: <Widget>[
+                                    Expanded(
+                                      child: AuthButton(
+                                        label: l10n.cancel,
+                                        onPressed: _busy ? null : _cancel,
+                                        variant: AuthButtonVariant.secondary,
+                                      ),
                                     ),
-                                  ),
+                                    const SizedBox(width: AppSizes.md),
+                                    Expanded(
+                                      flex: 2,
+                                      child: AuthButton(
+                                        label: l10n.authCompleteSubmit,
+                                        onPressed: _canSubmit ? _submit : null,
+                                        loading: _busy,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(height: AppSizes.sm),
-                          _ConsentRow(
-                            value: _age,
-                            enabled: !_busy,
-                            onChanged: (bool value) =>
-                                setState(() => _age = value),
-                            child: Text(
-                              l10n.authAgeConfirm,
-                              style: AppTextStyles.body.copyWith(
-                                color: scheme.onSurface,
-                              ),
-                            ),
-                          ),
-                          if (_error != null) ...<Widget>[
-                            const SizedBox(height: AppSizes.md),
-                            Text(
-                              _error!,
-                              textAlign: TextAlign.center,
-                              style: AppTextStyles.label.copyWith(
-                                color: scheme.error,
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: AppSizes.lg),
-                          Row(
-                            children: <Widget>[
-                              Expanded(
-                                child: AuthButton(
-                                  label: l10n.cancel,
-                                  onPressed: _busy ? null : _cancel,
-                                  variant: AuthButtonVariant.secondary,
-                                ),
-                              ),
-                              const SizedBox(width: AppSizes.md),
-                              Expanded(
-                                flex: 2,
-                                child: AuthButton(
-                                  label: l10n.authCompleteSubmit,
-                                  onPressed: _canSubmit ? _submit : null,
-                                  loading: _busy,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -318,47 +385,32 @@ class _CompleteProfileOverlayState
   }
 }
 
-class _ConsentRow extends StatelessWidget {
-  const _ConsentRow({
-    required this.value,
-    required this.onChanged,
-    required this.child,
-    this.enabled = true,
-  });
+class _LegalLink extends StatelessWidget {
+  const _LegalLink({required this.text, required this.onTap});
 
-  final bool value;
-  final ValueChanged<bool> onChanged;
-  final Widget child;
-  final bool enabled;
+  final String text;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        SizedBox(
-          width: 28,
-          height: 28,
-          child: Checkbox(
-            value: value,
-            onChanged: enabled
-                ? (bool? next) => onChanged(next ?? false)
-                : null,
-            activeColor: scheme.primary,
-            checkColor: scheme.onPrimary,
-            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            visualDensity: VisualDensity.compact,
-          ),
+    return TextButton(
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+        foregroundColor: scheme.primary,
+        minimumSize: const Size(44, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      child: Text(
+        text,
+        style: AppTextStyles.body.copyWith(
+          color: scheme.primary,
+          fontWeight: FontWeight.w600,
+          decoration: TextDecoration.underline,
+          decorationColor: scheme.primary,
         ),
-        const SizedBox(width: AppSizes.sm),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(top: 3),
-            child: child,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

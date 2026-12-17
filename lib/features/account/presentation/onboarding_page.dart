@@ -228,13 +228,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                   AppSizes.xxxl,
                 ),
                 children: <Widget>[
-                  Text(
-                    l10n.onboardingSubtitle,
-                    style: AppTextStyles.body.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: AppSizes.xl),
                   Center(
                     child: AccountAvatar(profile: profile, size: 104),
                   ),
@@ -305,18 +298,14 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                     ),
                   ),
                   const SizedBox(height: AppSizes.md),
-                  TextField(
+                  AuthTextField(
                     controller: _bio,
+                    label: l10n.onboardingBio,
                     enabled: !_busy,
                     maxLength: 160,
                     maxLines: 3,
                     minLines: 2,
-                    style: AppTextStyles.body,
-                    decoration: authInputDecoration(
-                      context,
-                      label: l10n.onboardingBio,
-                      hintText: l10n.profileBioHint,
-                    ),
+                    reserveStatusSpace: false,
                   ),
                   const SizedBox(height: AppSizes.lg),
                   AuthButton(

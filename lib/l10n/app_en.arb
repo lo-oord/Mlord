@@ -813,6 +813,20 @@
   "authErrorLastIdentity": "You cannot unlink Google because it is your only sign-in method.",
   "authErrorDeleteFailed": "Could not delete the account. Try again.",
   "authErrorSignInRequired": "Sign in first.",
+  "authNext": "Next",
+  "authPasswordReqLength": "8+ characters",
+  "authPasswordReqNumber": "Number",
+  "authPasswordMatch": "Passwords match",
+  "authEmailSuggestion": "Did you mean {email}?",
+  "@authEmailSuggestion": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authGoogleNotConfigured": "Google sign-in is not set up.",
+  "authErrorGoogleConfig": "Google sign-in is not set up correctly.",
   "authCompleteTitle": "Complete your profile",
   "authCompleteSubtitle": "Choose a username and display name to finish your Google account.",
   "authCompleteSubmit": "Finish",

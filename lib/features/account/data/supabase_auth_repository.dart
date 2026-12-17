@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -88,7 +89,7 @@ class SupabaseAuthRepository implements AuthRepository {
 
   Future<String> _googleIdToken() async {
     if (!SupabaseConfig.googleEnabled) {
-      throw const AuthFailure('google_unavailable');
+      throw const AuthFailure('google_config');
     }
     try {
       await _ensureGoogle();
@@ -96,19 +97,46 @@ class SupabaseAuthRepository implements AuthRepository {
           .authenticate();
       final String? idToken = account.authentication.idToken;
       if (idToken == null || idToken.isEmpty) {
-        throw const AuthFailure('google_unavailable');
+        throw const AuthFailure('google_config');
       }
       return idToken;
     } on AuthFailure {
       rethrow;
     } on GoogleSignInException catch (error) {
-      if (error.code.name == 'canceled') {
+      final String code = error.code.name.toLowerCase();
+      if (code.contains('cancel') || code.contains('interrupt')) {
         throw const AuthFailure('cancelled');
       }
+      if (code.contains('config')) {
+        throw const AuthFailure('google_config');
+      }
       throw const AuthFailure('google_unavailable');
+    } on PlatformException catch (error) {
+      throw _googlePlatformFailure(error);
     } on Object {
       throw const AuthFailure('google_unavailable');
     }
+  }
+
+  AuthFailure _googlePlatformFailure(PlatformException error) {
+    final String text = '${error.code} ${error.message ?? ''}'.toLowerCase();
+    if (text.contains('cancel') ||
+        text.contains('interrupted') ||
+        text.contains('12501')) {
+      return const AuthFailure('cancelled');
+    }
+    if (text.contains('developer_error') ||
+        text.contains('12500') ||
+        text.contains('api_exception: 10') ||
+        RegExp(r'\b10\b').hasMatch(text)) {
+      return const AuthFailure('google_config');
+    }
+    if (text.contains('network') ||
+        text.contains('12502') ||
+        text.contains('timeout')) {
+      return const AuthFailure('network');
+    }
+    return const AuthFailure('google_unavailable');
   }
 
   Future<void> _googleSignOutQuietly() async {

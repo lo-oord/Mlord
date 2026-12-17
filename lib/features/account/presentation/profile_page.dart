@@ -24,12 +24,12 @@ import '../../settings/presentation/widgets/settings_tile.dart';
 import '../../sync/application/sync_controller.dart';
 import '../application/account_providers.dart';
 import '../application/auth_error_messages.dart';
+import '../application/auth_validators.dart';
 import '../application/avatar_service.dart';
 import '../application/username_rules.dart';
 import '../domain/account_auth_state.dart';
 import '../domain/account_profile.dart';
 import '../domain/auth_repository.dart';
-import 'login_page.dart' show isValidEmail;
 import 'widgets/account_avatar.dart';
 import 'widgets/auth_widgets.dart';
 import 'widgets/genre_selector.dart';
@@ -857,7 +857,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     if (_googleBusy) return;
     final AppLocalizations l10n = context.l10n;
     if (!SupabaseConfig.googleEnabled) {
-      AppToast.error(context, l10n.authErrorGoogleUnavailable);
+      AppToast.error(context, l10n.authGoogleNotConfigured);
       return;
     }
     if (linked) {
@@ -900,9 +900,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     } on AuthFailure catch (failure) {
       if (!mounted) return;
       if (failure.code == 'cancelled') {
-        AppToast.info(context, l10n.authErrorCancelled);
+        return;
       } else if (failure.code == 'google_unavailable') {
         AppToast.error(context, l10n.authErrorGoogleUnavailable);
+      } else if (failure.code == 'google_config') {
+        AppToast.error(context, l10n.authErrorGoogleConfig);
       } else if (failure.code == 'last_identity') {
         AppToast.error(context, l10n.authErrorLastIdentity);
       } else {

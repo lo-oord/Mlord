@@ -46,6 +46,21 @@ jobs:
           keyPassword=$KEY_PASSWORD
           EOF
 
+      - name: Check auth build flags (temporary diagnostic)
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          for name in GOOGLE_WEB_CLIENT_ID SUPABASE_URL SUPABASE_ANON_KEY; do
+            value="${!name}"
+            if [ -z "$value" ]; then
+              echo "$name: missing"
+            else
+              echo "$name: set"
+            fi
+          done
+
       - name: Install dependencies
         run: flutter pub get
 
