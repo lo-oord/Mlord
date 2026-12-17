@@ -29,7 +29,7 @@ dependencies:
   volume_controller: 3.7.1
   http: 1.7.0
   html: 0.15.8
-  crypto: 3.0.6
+  crypto: 3.0.7
   background_downloader: 9.8.0
   connectivity_plus: 7.3.2
   permission_handler: 13.1.1
