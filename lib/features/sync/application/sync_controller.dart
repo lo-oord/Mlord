@@ -982,7 +982,10 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
       final DateTime? stamp = _stampOf(SyncTable.bookmarks, id);
       final Map<String, dynamic>? localRow = current == null
           ? null
-          : bookmarkRowFromBookmark(id, current, stamp ?? current.clientUpdatedAt);
+          : bookmarkRowFromBookmark(
+              current,
+              stamp ?? current.clientUpdatedAt,
+            );
       if (pending &&
           localRow != null &&
           !shouldApplyRemote(local: localRow, remote: row, localPending: true)) {
@@ -1029,7 +1032,7 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
       final DateTime? stamp = _stampOf(SyncTable.readingHistory, id);
       final Map<String, dynamic>? localRow = current == null
           ? null
-          : historyRowFromItem(id, current, stamp ?? current.clientUpdatedAt);
+          : historyRowFromItem(current, stamp ?? current.clientUpdatedAt);
       if (pending &&
           localRow != null &&
           !shouldApplyRemote(local: localRow, remote: row, localPending: true)) {

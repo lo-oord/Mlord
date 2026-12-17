@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
-import '../../../core/constants/app_sizes.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../settings/presentation/widgets/settings_section.dart';
@@ -83,6 +82,12 @@ class SyncSettingsSection extends ConsumerWidget {
 
     return SettingsSection(
       title: l10n.settingsSectionSync,
+      footer: Text(
+        l10n.syncFooter,
+        style: AppTextStyles.label.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
       children: <Widget>[
         SettingsSwitchTile(
           icon: PhosphorIconsRegular.arrowsClockwise,
@@ -120,12 +125,6 @@ class SyncSettingsSection extends ConsumerWidget {
           onTap: sync.enabled && !sync.busy ? resync : null,
         ),
       ],
-      footer: Text(
-        l10n.syncFooter,
-        style: AppTextStyles.label.copyWith(
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-      ),
     );
   }
 
