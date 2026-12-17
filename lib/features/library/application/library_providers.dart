@@ -8,6 +8,8 @@ import '../../latest/application/manga_meta_providers.dart';
 import '../../latest/data/manga_meta_store.dart';
 import '../../latest/domain/manga_meta.dart';
 import '../../sources/application/sources_providers.dart';
+import '../../sync/application/sync_hooks.dart';
+import '../../sync/domain/sync_models.dart';
 import '../data/shared_prefs_library_repository.dart';
 import '../domain/library_entry.dart';
 import '../domain/library_repository.dart';
@@ -72,9 +74,7 @@ class LibraryNotifier extends Notifier<Map<String, LibraryEntry>> {
     // The card already fetched the facts of this work, so the saved copy is
     // complete at once and the library tile needs no network.
     final MangaMeta? meta = ref.read(mangaMetaStoreProvider).read(key);
-    _save(<String, LibraryEntry>{
-      ...state,
-      key: LibraryEntry(
+    final LibraryEntry added = LibraryEntry(
         mangaId: mangaId,
         sourceId: sourceId,
         title: snapshot?.title ?? meta?.title ?? '',
@@ -95,14 +95,22 @@ class LibraryNotifier extends Notifier<Map<String, LibraryEntry>> {
             : meta?.chapterCount ?? 0,
         section: section,
         addedAt: DateTime.now(),
-      ),
-    });
+    );
+    _save(<String, LibraryEntry>{...state, key: added});
+    SyncHooks.instance.localChange(SyncTable.libraryEntries, key);
   }
 
   void remove(String key) {
+    final LibraryEntry? removed = state[key];
+    if (removed == null) return;
     final Map<String, LibraryEntry> next = <String, LibraryEntry>{...state}
       ..remove(key);
     _save(next);
+    SyncHooks.instance.localChange(
+      SyncTable.libraryEntries,
+      key,
+      removedEntry: removed,
+    );
   }
 
   void moveTo(String key, LibrarySection section) {
@@ -112,6 +120,7 @@ class LibraryNotifier extends Notifier<Map<String, LibraryEntry>> {
       ...state,
       key: entry.copyWith(section: section),
     });
+    SyncHooks.instance.localChange(SyncTable.libraryEntries, key);
   }
 
   /// Fills what an old entry misses once, so the next read is offline.
@@ -147,6 +156,13 @@ class LibraryNotifier extends Notifier<Map<String, LibraryEntry>> {
     // only a real improvement so the lazy fill cannot run in a circle.
     if (_sameSnapshot(entry, filled)) return;
     _save(<String, LibraryEntry>{...state, key: filled});
+    SyncHooks.instance.localChange(SyncTable.libraryEntries, key);
+  }
+
+  /// Replaces the library from a pulled cloud set without queueing new rows.
+  void applySyncedAll(Map<String, LibraryEntry> entries) {
+    ref.read(libraryRepositoryProvider).write(entries);
+    state = entries;
   }
 
   bool _sameSnapshot(LibraryEntry a, LibraryEntry b) {

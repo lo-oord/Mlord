@@ -12,6 +12,7 @@ import 'core/router/app_routes.dart';
 import 'core/widgets/overlay_activity_dismisser.dart';
 import 'core/theme/app_scroll_behavior.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/app_toast.dart';
 import 'features/account/application/account_providers.dart';
 import 'features/account/domain/account_auth_state.dart';
 import 'features/account/presentation/complete_profile_overlay.dart';
@@ -20,6 +21,9 @@ import 'features/notifications/application/notification_bootstrap.dart';
 import 'features/settings/application/cache_providers.dart';
 import 'features/settings/application/settings_providers.dart';
 import 'features/settings/domain/app_settings.dart';
+import 'features/sync/application/sync_controller.dart';
+import 'features/sync/domain/sync_models.dart';
+import 'features/sync/presentation/sync_conflict_overlay.dart';
 
 class MlordApp extends ConsumerStatefulWidget {
   const MlordApp({super.key});
@@ -55,7 +59,18 @@ class _MlordAppState extends ConsumerState<MlordApp>
             .read(cacheMaintenanceProvider)
             .runIfDue(limitMb: ref.read(settingsProvider).cacheLimitMb),
       );
+      ref
+          .read(syncControllerProvider.notifier)
+          .handleAccount(ref.read(accountProvider));
     });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (state == AppLifecycleState.resumed) {
+      ref.read(syncControllerProvider.notifier).onAppResumed();
+    }
   }
 
   @override
@@ -120,8 +135,31 @@ class _MlordAppState extends ConsumerState<MlordApp>
     final GoRouter router = ref.watch(appRouterProvider);
     final AppSettings settings = ref.watch(settingsProvider);
     final AccountAuthState account = ref.watch(accountProvider);
+    final SyncUiState sync = ref.watch(syncControllerProvider);
     ref.watch(downloadBootstrapProvider);
     ref.watch(notificationBootstrapProvider);
+
+    ref.listen<AccountAuthState>(accountProvider, (
+      AccountAuthState? previous,
+      AccountAuthState next,
+    ) {
+      ref.read(syncControllerProvider.notifier).handleAccount(next);
+    });
+
+    ref.listen<SyncUiState>(syncControllerProvider, (
+      SyncUiState? previous,
+      SyncUiState next,
+    ) {
+      final BuildContext? toastContext =
+          rootNavigatorKey.currentState?.overlay?.context;
+      if (toastContext == null) return;
+      if (next.firstSyncToastTick > (previous?.firstSyncToastTick ?? 0)) {
+        AppToast.success(toastContext, toastContext.l10n.syncToastFirstSuccess);
+      }
+      if (next.reauthToastTick > (previous?.reauthToastTick ?? 0)) {
+        AppToast.warning(toastContext, toastContext.l10n.syncToastNeedsRelogin);
+      }
+    });
 
     ref.listen<AccountAuthState>(accountProvider, (
       AccountAuthState? previous,
@@ -212,6 +250,8 @@ class _MlordAppState extends ConsumerState<MlordApp>
                 ),
                 if (account.needsProfile)
                   CompleteProfileOverlay(state: account),
+                if (sync.conflict != null)
+                  SyncConflictOverlay(conflict: sync.conflict!),
               ],
             ),
           ),

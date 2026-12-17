@@ -769,7 +769,13 @@
   "authVerifyInstruction": "Open the link in your email to confirm. This screen advances automatically.",
   "authResend": "Resend",
   "authResendIn": "Resend in {seconds}s",
-  "@authResendIn": {"placeholders": {"seconds": {"type": "String"}}},
+  "@authResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
   "authResendSent": "If the email needs confirmation, we sent a new link.",
   "authChangeEmailBack": "Change email / back",
   "authForgotTitle": "Reset your password",
@@ -795,7 +801,13 @@
   "authErrorUnavailable": "Sign-in is not available right now. Try later.",
   "authErrorTooManyAttempts": "Too many attempts. Wait a minute and try again.",
   "authLockedCountdown": "Wait {seconds}s",
-  "@authLockedCountdown": {"placeholders": {"seconds": {"type": "String"}}},
+  "@authLockedCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
   "authErrorEmailInvalid": "The email address is invalid.",
   "authErrorUnknown": "Something went wrong. Try again.",
   "authErrorLastIdentity": "You cannot unlink Google because it is your only sign-in method.",
@@ -838,7 +850,13 @@
   "profileEmailVerified": "Verified",
   "profileEmailUnverified": "Unverified",
   "profileJoined": "Member since {date}",
-  "@profileJoined": {"placeholders": {"date": {"type": "String"}}},
+  "@profileJoined": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "profileChangeEmail": "Change email",
   "profileChangeEmailSubtitle": "We will send a confirmation link to the new email.",
   "profileNewEmail": "New email",
@@ -848,7 +866,13 @@
   "profileNewPassword": "New password",
   "profileChangePasswordDone": "Password changed.",
   "profileUsernameNextChange": "You can change it again after {date}",
-  "@profileUsernameNextChange": {"placeholders": {"date": {"type": "String"}}},
+  "@profileUsernameNextChange": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "profileUsernameChanged": "Username changed.",
   "profileProfileUpdated": "Changes saved.",
   "profileEditDisplayName": "Edit display name",
@@ -876,7 +900,13 @@
   "profileDeleteContinue": "Continue",
   "profileDeleteConfirmTitle": "Confirm deletion",
   "profileDeleteConfirmMessage": "Type {handle} to confirm.",
-  "@profileDeleteConfirmMessage": {"placeholders": {"handle": {"type": "String"}}},
+  "@profileDeleteConfirmMessage": {
+    "placeholders": {
+      "handle": {
+        "type": "String"
+      }
+    }
+  },
   "profileDeleteButton": "Delete permanently",
   "profileDeleteDone": "Account deleted.",
   "aboutTerms": "Terms and conditions",
@@ -884,9 +914,15 @@
   "legalTermsTitle": "Terms and conditions",
   "legalPrivacyTitle": "Privacy policy",
   "legalLastUpdated": "Last updated: {date}",
-  "@legalLastUpdated": {"placeholders": {"date": {"type": "String"}}},
+  "@legalLastUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "legalTermsBody": "By using Mlord you agree to these terms.\n\n1. Age: you must be at least 13 years old to create an account or use account features.\n\n2. Account: you are responsible for keeping your password private and for all activity on your account. A username is unique, must follow fair-use rules, and must not impersonate others.\n\n3. Content: manga is shown from external sources. You are responsible for using the app in line with local laws and the rights of creators.\n\n4. Changes and suspension: we may update these terms or suspend an account that breaks them, with notice where possible. You can delete your account at any time from the profile screen.\n\n5. Service: some features may pause for maintenance or for reasons outside our control. The app is provided as is, without warranties.\n\n6. Contact: for questions about these terms, contact us through the details on the app page.",
-  "legalPrivacyBody": "We protect your privacy. This policy explains what we collect and how we use it.\n\nData we collect: your email, username and display name, profile photo or avatar, bio, favorite genres, country and gender if you enter them, plus the time you accepted the terms and confirmed your age.\n\nService we use: Supabase handles sign-in and stores your profile and photo. Your sign-in session is kept encrypted on your device. Your library, downloads and settings stay on your device at this stage.\n\nUse: we use the data only to run your account, show your profile and keep it safe. We do not sell your data or share it for ads.\n\nYour rights: you can edit your data from the profile screen, or delete your account and photo from the app. Deletion is immediate and your files are removed from storage.\n\nSecurity and age: access rules prevent other people from reading your profile. Accounts are for people aged 13 or older.\n\nContact: for privacy questions, contact us through the details on the app page.",
+  "legalPrivacyBody": "We protect your privacy. This policy explains what we collect and how we use it.\n\nData we collect: your email, username and display name, profile photo or avatar, bio, favorite genres, country and gender if you enter them, plus the time you accepted the terms and confirmed your age.\n\nAccount data sync: when you are signed in and turn on \"Sync my data\", we upload to Supabase a copy of your library (visible manga facts and category), reading progress, read chapters, bookmarks, reading history, daily reading stats, and display and reader settings only. We do not upload downloads, temporary files, device paths, notification settings, or the selected reading source. Every row is tied to your account and Row Level Security policies stop any other user from reading it.\n\nService we use: Supabase handles sign-in and stores your profile, photo and sync data. Your sign-in session is kept encrypted on your device.\n\nUse: we use the data only to run your account, show your profile and sync your library across your devices. We do not sell your data or share it for ads.\n\nRetention and deletion: you can edit your data or export a JSON copy of it from the profile screen. When you delete your account, your files and cloud sync data are deleted immediately and the app returns to guest mode while the local copy stays until you remove it. When you sign out, you choose to keep local data or remove account data from the device.\n\nSecurity and age: access rules prevent other people from reading your profile or sync data. Accounts are for people aged 13 or older.\n\nContact: for privacy questions, contact us through the details on the app page.",
   "genreAction": "Action",
   "genreAdventure": "Adventure",
   "genreComedy": "Comedy",
@@ -899,5 +935,111 @@
   "genreSliceOfLife": "Slice of Life",
   "genreSports": "Sports",
   "genreThriller": "Thriller",
-  "authOr": "or"
+  "authOr": "or",
+  "settingsSectionSync": "Data sync",
+  "syncSwitchTitle": "Sync my data",
+  "syncSwitchSubtitle": "Library, progress, bookmarks and settings",
+  "syncStatusTitle": "Sync status",
+  "syncStatusDisabled": "Sync is off",
+  "syncStatusNeedsRelogin": "Sign in again to keep syncing",
+  "syncStatusSyncing": "Syncing…",
+  "syncStatusOffline": "Offline — changes will upload later",
+  "syncStatusPending": "Waiting to upload: {count}",
+  "@syncStatusPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncStatusNever": "Not synced yet",
+  "syncStatusJustNow": "Last sync: just now",
+  "syncStatusMinuteOne": "Last sync: 1 minute ago",
+  "syncStatusMinuteTwo": "Last sync: 2 minutes ago",
+  "syncStatusMinutes": "Last sync: {count} minutes ago",
+  "@syncStatusMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncStatusHourOne": "Last sync: 1 hour ago",
+  "syncStatusHourTwo": "Last sync: 2 hours ago",
+  "syncStatusHours": "Last sync: {count} hours ago",
+  "@syncStatusHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncStatusDayOne": "Last sync: 1 day ago",
+  "syncStatusDayTwo": "Last sync: 2 days ago",
+  "syncStatusDays": "Last sync: {count} days ago",
+  "@syncStatusDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNow": "Sync now",
+  "syncResync": "Full resync",
+  "syncResyncSubtitle": "Upload pending rows, then pull all cloud data again",
+  "syncResyncTitle": "Full resync?",
+  "syncResyncMessage": "Pending changes will upload first, then all data of your account will be pulled and merged locally.",
+  "syncResyncConfirm": "Resync",
+  "syncEnableBacklogTitle": "Pending changes",
+  "syncEnableBacklogMessage": "There are {count} local changes not uploaded yet. Upload them now?",
+  "@syncEnableBacklogMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncUploadNow": "Upload now",
+  "syncUploadLater": "Later",
+  "syncToastFirstSuccess": "Your data is synced.",
+  "syncToastNeedsRelogin": "Your session ended. Sign in again to continue syncing.",
+  "syncConflictTitle": "Data on this device and in your account",
+  "syncConflictMessage": "This device has saved works and reading progress, and your account has other data. Choose how to combine them.",
+  "syncConflictDifferentTitle": "This device has data from another account",
+  "syncConflictDifferentMessage": "This device has data of a previous user. Choose how to continue without mixing data.",
+  "syncChoiceMerge": "Merge data",
+  "syncChoiceMergeDesc": "Newest wins for each work, and read chapters are combined without loss.",
+  "syncChoiceAccountOnly": "Account data only",
+  "syncChoiceAccountOnlyDesc": "Replace device data with your account data.",
+  "syncChoiceDeviceOnly": "Device data only",
+  "syncChoiceDeviceOnlyDesc": "Replace account data with this device data.",
+  "syncChoiceRemoveLocal": "Remove local data",
+  "syncChoiceRemoveLocalDesc": "Remove local library, progress and settings, then keep the account data.",
+  "syncConfirmAccountOnlyTitle": "Replace local data?",
+  "syncConfirmAccountOnlyMessage": "Local library, progress and settings on this device will be removed and replaced by your account data.",
+  "syncConfirmAccountOnlyConfirm": "Replace local",
+  "syncConfirmDeviceOnlyTitle": "Replace account data?",
+  "syncConfirmDeviceOnlyMessage": "Your cloud account data will be removed and replaced with this device data.",
+  "syncConfirmDeviceOnlyConfirm": "Replace account",
+  "syncDefaultBadge": "Default",
+  "syncFooter": "Library, progress, read chapters, bookmarks, history, daily stats and display/reader prefs are synced. Downloads and device settings are not.",
+  "syncExportTitle": "Export my data",
+  "syncExportSubtitle": "JSON file with library, progress and bookmarks",
+  "syncExportShareText": "A copy of my Mlord data",
+  "syncExportFailed": "Could not export data",
+  "profileSignOutChooseMessage": "Choose what happens to local data on this device.",
+  "profileSignOutKeepLocal": "Keep data as guest",
+  "profileSignOutKeepLocalDesc": "Library, progress and settings stay on the device without sync.",
+  "profileSignOutWipeLocal": "Remove account data from device",
+  "profileSignOutWipeLocalDesc": "Local library, progress, bookmarks and settings are removed. Your account data stays in the cloud.",
+  "profileSignOutPendingTitle": "Changes not uploaded yet",
+  "profileSignOutPendingMessage": "{count} changes could not upload before sign out. If you sign out now they stay on this device only.",
+  "@profileSignOutPendingMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileSignOutAnyway": "Sign out anyway"
 }

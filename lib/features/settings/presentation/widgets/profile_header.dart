@@ -7,6 +7,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../account/application/account_providers.dart';
 import '../../../account/domain/account_auth_state.dart';
@@ -14,6 +15,9 @@ import '../../../account/domain/account_profile.dart';
 import '../../../account/presentation/widgets/account_avatar.dart';
 import '../../../account/presentation/widgets/auth_widgets.dart';
 import '../../../notifications/application/notifications_providers.dart';
+import '../../../sync/application/sync_controller.dart';
+import '../../../sync/domain/sync_models.dart';
+import '../../../sync/presentation/sync_settings_section.dart';
 import '../../application/stats_providers.dart';
 import 'stats_card.dart';
 
@@ -27,6 +31,16 @@ class ProfileHeader extends ConsumerWidget {
     final AccountAuthState account = ref.watch(accountProvider);
     final int unread = ref.watch(unreadNotificationsProvider);
     final bool signedIn = account.status == AccountStatus.authenticated;
+    final SyncUiState sync = ref.watch(syncControllerProvider);
+    final Color syncColor = !sync.enabled
+        ? scheme.outline
+        : sync.needsReauth
+            ? scheme.error
+            : sync.syncing
+                ? scheme.primary
+                : (sync.offline || sync.pendingCount > 0)
+                    ? AppColors.gold
+                    : AppColors.statusOngoing;
 
     return Stack(
       children: <Widget>[
@@ -57,7 +71,7 @@ class ProfileHeader extends ConsumerWidget {
           children: <Widget>[
             const SizedBox(height: AppSizes.xxl),
             if (signedIn)
-              _SignedInHeader(account: account)
+              _SignedInHeader(account: account, syncColor: syncColor)
             else
               const _GuestCard(),
             const SizedBox(height: AppSizes.xl),
@@ -77,9 +91,10 @@ class ProfileHeader extends ConsumerWidget {
 }
 
 class _SignedInHeader extends StatelessWidget {
-  const _SignedInHeader({required this.account});
+  const _SignedInHeader({required this.account, required this.syncColor});
 
   final AccountAuthState account;
+  final Color syncColor;
 
   @override
   Widget build(BuildContext context) {
@@ -111,13 +126,23 @@ class _SignedInHeader extends StatelessWidget {
                 size: AppSizes.profileAvatarSize,
               ),
               const SizedBox(height: AppSizes.lg),
-              Text(
-                name,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.display.copyWith(
-                  fontSize: 28,
-                  color: scheme.onSurface,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Flexible(
+                    child: Text(
+                      name,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.display.copyWith(
+                        fontSize: 28,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SyncStatusDot(color: syncColor),
+                ],
               ),
               if (handle.isNotEmpty) ...<Widget>[
                 const SizedBox(height: AppSizes.xs),

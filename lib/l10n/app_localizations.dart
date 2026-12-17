@@ -2594,4 +2594,132 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   String get genreThriller;
 
   String get authOr;
+
+  String get settingsSectionSync;
+
+  String get syncSwitchTitle;
+
+  String get syncSwitchSubtitle;
+
+  String get syncStatusTitle;
+
+  String get syncStatusDisabled;
+
+  String get syncStatusNeedsRelogin;
+
+  String get syncStatusSyncing;
+
+  String get syncStatusOffline;
+
+  String syncStatusPending(int count);
+
+  String get syncStatusNever;
+
+  String get syncStatusJustNow;
+
+  String get syncStatusMinuteOne;
+
+  String get syncStatusMinuteTwo;
+
+  String syncStatusMinutes(int count);
+
+  String get syncStatusHourOne;
+
+  String get syncStatusHourTwo;
+
+  String syncStatusHours(int count);
+
+  String get syncStatusDayOne;
+
+  String get syncStatusDayTwo;
+
+  String syncStatusDays(int count);
+
+  String get syncNow;
+
+  String get syncResync;
+
+  String get syncResyncSubtitle;
+
+  String get syncResyncTitle;
+
+  String get syncResyncMessage;
+
+  String get syncResyncConfirm;
+
+  String get syncEnableBacklogTitle;
+
+  String syncEnableBacklogMessage(int count);
+
+  String get syncUploadNow;
+
+  String get syncUploadLater;
+
+  String get syncToastFirstSuccess;
+
+  String get syncToastNeedsRelogin;
+
+  String get syncConflictTitle;
+
+  String get syncConflictMessage;
+
+  String get syncConflictDifferentTitle;
+
+  String get syncConflictDifferentMessage;
+
+  String get syncChoiceMerge;
+
+  String get syncChoiceMergeDesc;
+
+  String get syncChoiceAccountOnly;
+
+  String get syncChoiceAccountOnlyDesc;
+
+  String get syncChoiceDeviceOnly;
+
+  String get syncChoiceDeviceOnlyDesc;
+
+  String get syncChoiceRemoveLocal;
+
+  String get syncChoiceRemoveLocalDesc;
+
+  String get syncConfirmAccountOnlyTitle;
+
+  String get syncConfirmAccountOnlyMessage;
+
+  String get syncConfirmAccountOnlyConfirm;
+
+  String get syncConfirmDeviceOnlyTitle;
+
+  String get syncConfirmDeviceOnlyMessage;
+
+  String get syncConfirmDeviceOnlyConfirm;
+
+  String get syncDefaultBadge;
+
+  String get syncFooter;
+
+  String get syncExportTitle;
+
+  String get syncExportSubtitle;
+
+  String get syncExportShareText;
+
+  String get syncExportFailed;
+
+  String get profileSignOutChooseMessage;
+
+  String get profileSignOutKeepLocal;
+
+  String get profileSignOutKeepLocalDesc;
+
+  String get profileSignOutWipeLocal;
+
+  String get profileSignOutWipeLocalDesc;
+
+  String get profileSignOutPendingTitle;
+
+  String profileSignOutPendingMessage(int count);
+
+  String get profileSignOutAnyway;
 }

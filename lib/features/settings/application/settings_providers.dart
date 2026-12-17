@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/preferences_provider.dart';
+import '../../sync/application/sync_hooks.dart';
+import '../../sync/domain/sync_models.dart';
+import '../../sync/domain/sync_settings.dart';
 import '../data/shared_prefs_settings_repository.dart';
 import '../domain/app_settings.dart';
 import '../domain/settings_repository.dart';
@@ -98,9 +101,19 @@ class SettingsNotifier extends Notifier<AppSettings> {
     setActiveSource(id);
   }
 
-  void _save(AppSettings next) {
+  /// Applies synced cloud settings without queueing a new outbox row.
+  void applySynced(AppSettings next) {
     _repository.write(next);
     state = next;
+  }
+
+  void _save(AppSettings next) {
+    final bool changed = syncedSettingsChanged(state, next);
+    _repository.write(next);
+    state = next;
+    if (changed) {
+      SyncHooks.instance.localChange(SyncTable.userSettings, 'me');
+    }
   }
 }
 

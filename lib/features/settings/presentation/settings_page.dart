@@ -9,7 +9,10 @@ import '../../../core/constants/app_sizes.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../account/application/account_providers.dart';
+import '../../account/domain/account_auth_state.dart';
 import '../../reader/presentation/widgets/reader_settings_tiles.dart';
+import '../../sync/presentation/sync_settings_section.dart';
 import '../application/cache_providers.dart';
 import '../application/settings_providers.dart';
 import '../domain/app_settings.dart';
@@ -35,6 +38,8 @@ class SettingsPage extends ConsumerWidget {
     final AppLocalizations l10n = context.l10n;
     final AppSettings settings = ref.watch(settingsProvider);
     final SettingsNotifier notifier = ref.read(settingsProvider.notifier);
+    final bool signedIn =
+        ref.watch(accountProvider).status == AccountStatus.authenticated;
 
     final bool systemDark =
         MediaQuery.platformBrightnessOf(context) == Brightness.dark;
@@ -152,8 +157,17 @@ class SettingsPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSizes.xxl),
 
-                  // 6. About.
-                  _reveal(_AboutSection(version: _versionLabel(ref)), 5),
+                  // 6. Account sync (signed-in only).
+                  if (signedIn) ...<Widget>[
+                    _reveal(const SyncSettingsSection(), 5),
+                    const SizedBox(height: AppSizes.xxl),
+                  ],
+
+                  // 7. About.
+                  _reveal(
+                    _AboutSection(version: _versionLabel(ref)),
+                    signedIn ? 6 : 5,
+                  ),
                 ]),
               ),
             ),

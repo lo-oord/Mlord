@@ -1,9 +1,12 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show UserIdentity;
 
 import '../../../core/constants/app_sizes.dart';
@@ -18,6 +21,7 @@ import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/sub_page_header.dart';
 import '../../settings/presentation/widgets/settings_section.dart';
 import '../../settings/presentation/widgets/settings_tile.dart';
+import '../../sync/application/sync_controller.dart';
 import '../application/account_providers.dart';
 import '../application/auth_error_messages.dart';
 import '../application/avatar_service.dart';
@@ -207,6 +211,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           title: l10n.profileChangePassword,
                           onTap: _changePassword,
                         ),
+                      SettingsTile(
+                        icon: PhosphorIconsRegular.downloadSimple,
+                        title: l10n.syncExportTitle,
+                        subtitle: l10n.syncExportSubtitle,
+                        onTap: _accountBusy ? null : _exportData,
+                      ),
                     ],
                   ),
                   const SizedBox(height: AppSizes.xxl),
@@ -906,34 +916,118 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     }
   }
 
+  Future<void> _exportData() async {
+    final AppLocalizations l10n = context.l10n;
+    try {
+      final String json =
+          ref.read(syncControllerProvider.notifier).buildExportJson();
+      final Directory dir = await getTemporaryDirectory();
+      final File file = File(
+        '${dir.path}/mlord-data-${DateTime.now().millisecondsSinceEpoch}.json',
+      );
+      await file.writeAsString(json, flush: true);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: <XFile>[XFile(file.path, mimeType: 'application/json')],
+          text: l10n.syncExportShareText,
+        ),
+      );
+    } on Object {
+      if (!mounted) return;
+      AppToast.error(context, l10n.syncExportFailed);
+    }
+  }
+
   Future<void> _signOut() async {
     final AppLocalizations l10n = context.l10n;
-    final bool? confirmed = await showDialog<bool>(
+    _SignOutChoice selected = _SignOutChoice.keepLocal;
+    final _SignOutChoice? choice = await showDialog<_SignOutChoice>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(
-          l10n.profileSignOutTitle,
-          style: AppTextStyles.title.copyWith(
-            color: Theme.of(dialogContext).colorScheme.onSurface,
-          ),
-        ),
-        content: Text(l10n.profileSignOutMessage),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.profileSignOut),
-          ),
-        ],
-      ),
+      builder: (BuildContext dialogContext) {
+        final ColorScheme scheme = Theme.of(dialogContext).colorScheme;
+        return StatefulBuilder(
+          builder: (BuildContext dialogContext, StateSetter setDialogState) {
+            return AlertDialog(
+              title: Text(
+                l10n.profileSignOutTitle,
+                style: AppTextStyles.title.copyWith(color: scheme.onSurface),
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(l10n.profileSignOutChooseMessage),
+                  const SizedBox(height: AppSizes.sm),
+                  _SignOutOption(
+                    title: l10n.profileSignOutKeepLocal,
+                    description: l10n.profileSignOutKeepLocalDesc,
+                    selected: selected == _SignOutChoice.keepLocal,
+                    onTap: () => setDialogState(
+                      () => selected = _SignOutChoice.keepLocal,
+                    ),
+                  ),
+                  const SizedBox(height: AppSizes.xs),
+                  _SignOutOption(
+                    title: l10n.profileSignOutWipeLocal,
+                    description: l10n.profileSignOutWipeLocalDesc,
+                    selected: selected == _SignOutChoice.wipeLocal,
+                    onTap: () => setDialogState(
+                      () => selected = _SignOutChoice.wipeLocal,
+                    ),
+                  ),
+                ],
+              ),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: Text(l10n.cancel),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(selected),
+                  child: Text(l10n.profileSignOut),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
-    if (confirmed != true || !mounted) return;
+    if (choice == null || !mounted) return;
     setState(() => _accountBusy = true);
+    final SyncController sync = ref.read(syncControllerProvider.notifier);
     try {
+      final int pending = await sync.flushBeforeSignOut();
+      if (!mounted) return;
+      if (pending > 0) {
+        final bool? proceed = await showDialog<bool>(
+          context: context,
+          builder: (BuildContext dialogContext) {
+            final ColorScheme scheme = Theme.of(dialogContext).colorScheme;
+            return AlertDialog(
+              title: Text(
+                l10n.profileSignOutPendingTitle,
+                style: AppTextStyles.title.copyWith(color: scheme.onSurface),
+              ),
+              content: Text(l10n.profileSignOutPendingMessage(pending)),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: Text(l10n.cancel),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  child: Text(l10n.profileSignOutAnyway),
+                ),
+              ],
+            );
+          },
+        );
+        if (proceed != true || !mounted) return;
+      }
       await ref.read(accountProvider.notifier).signOut();
+      await sync.completeSignOut(
+        wipeLocal: choice == _SignOutChoice.wipeLocal,
+      );
       if (!mounted) return;
       if (context.canPop()) {
         context.pop();
@@ -993,6 +1087,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     setState(() => _accountBusy = true);
     try {
       await ref.read(accountProvider.notifier).deleteAccount();
+      await ref.read(syncControllerProvider.notifier).onAccountDeleted();
       if (!mounted) return;
       AppToast.success(context, l10n.profileDeleteDone);
       context.go(AppRoutes.settings);
@@ -1002,6 +1097,77 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     } finally {
       if (mounted) setState(() => _accountBusy = false);
     }
+  }
+}
+
+enum _SignOutChoice { keepLocal, wipeLocal }
+
+class _SignOutOption extends StatelessWidget {
+  const _SignOutOption({
+    required this.title,
+    required this.description,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final String description;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: selected
+          ? scheme.primaryContainer.withValues(alpha: 0.4)
+          : Colors.transparent,
+      borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSizes.sm),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(
+                  selected
+                      ? PhosphorIconsFill.checkCircle
+                      : PhosphorIconsRegular.circle,
+                  size: 19,
+                  color: selected ? scheme.primary : scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(width: AppSizes.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      title,
+                      style: AppTextStyles.title.copyWith(
+                        fontSize: 14.5,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      description,
+                      style: AppTextStyles.label.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

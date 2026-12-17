@@ -1784,7 +1784,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legalTermsBody => 'By using Mlord you agree to these terms.\n\n1. Age: you must be at least 13 years old to create an account or use account features.\n\n2. Account: you are responsible for keeping your password private and for all activity on your account. A username is unique, must follow fair-use rules, and must not impersonate others.\n\n3. Content: manga is shown from external sources. You are responsible for using the app in line with local laws and the rights of creators.\n\n4. Changes and suspension: we may update these terms or suspend an account that breaks them, with notice where possible. You can delete your account at any time from the profile screen.\n\n5. Service: some features may pause for maintenance or for reasons outside our control. The app is provided as is, without warranties.\n\n6. Contact: for questions about these terms, contact us through the details on the app page.';
 
   @override
-  String get legalPrivacyBody => 'We protect your privacy. This policy explains what we collect and how we use it.\n\nData we collect: your email, username and display name, profile photo or avatar, bio, favorite genres, country and gender if you enter them, plus the time you accepted the terms and confirmed your age.\n\nService we use: Supabase handles sign-in and stores your profile and photo. Your sign-in session is kept encrypted on your device. Your library, downloads and settings stay on your device at this stage.\n\nUse: we use the data only to run your account, show your profile and keep it safe. We do not sell your data or share it for ads.\n\nYour rights: you can edit your data from the profile screen, or delete your account and photo from the app. Deletion is immediate and your files are removed from storage.\n\nSecurity and age: access rules prevent other people from reading your profile. Accounts are for people aged 13 or older.\n\nContact: for privacy questions, contact us through the details on the app page.';
+  String get legalPrivacyBody => 'We protect your privacy. This policy explains what we collect and how we use it.\n\nData we collect: your email, username and display name, profile photo or avatar, bio, favorite genres, country and gender if you enter them, plus the time you accepted the terms and confirmed your age.\n\nAccount data sync: when you are signed in and turn on "Sync my data", we upload to Supabase a copy of your library (visible manga facts and category), reading progress, read chapters, bookmarks, reading history, daily reading stats, and display and reader settings only. We do not upload downloads, temporary files, device paths, notification settings, or the selected reading source. Every row is tied to your account and Row Level Security policies stop any other user from reading it.\n\nService we use: Supabase handles sign-in and stores your profile, photo and sync data. Your sign-in session is kept encrypted on your device.\n\nUse: we use the data only to run your account, show your profile and sync your library across your devices. We do not sell your data or share it for ads.\n\nRetention and deletion: you can edit your data or export a JSON copy of it from the profile screen. When you delete your account, your files and cloud sync data are deleted immediately and the app returns to guest mode while the local copy stays until you remove it. When you sign out, you choose to keep local data or remove account data from the device.\n\nSecurity and age: access rules prevent other people from reading your profile or sync data. Accounts are for people aged 13 or older.\n\nContact: for privacy questions, contact us through the details on the app page.';
 
   @override
   String get genreAction => 'Action';
@@ -1824,4 +1824,208 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authOr => 'or';
+
+  @override
+  String get settingsSectionSync => 'Data sync';
+
+  @override
+  String get syncSwitchTitle => 'Sync my data';
+
+  @override
+  String get syncSwitchSubtitle => 'Library, progress, bookmarks and settings';
+
+  @override
+  String get syncStatusTitle => 'Sync status';
+
+  @override
+  String get syncStatusDisabled => 'Sync is off';
+
+  @override
+  String get syncStatusNeedsRelogin => 'Sign in again to keep syncing';
+
+  @override
+  String get syncStatusSyncing => 'Syncing…';
+
+  @override
+  String get syncStatusOffline => 'Offline — changes will upload later';
+
+  @override
+  String syncStatusPending(int count) {
+    return 'Waiting to upload: ${count}';
+  }
+
+  @override
+  String get syncStatusNever => 'Not synced yet';
+
+  @override
+  String get syncStatusJustNow => 'Last sync: just now';
+
+  @override
+  String get syncStatusMinuteOne => 'Last sync: 1 minute ago';
+
+  @override
+  String get syncStatusMinuteTwo => 'Last sync: 2 minutes ago';
+
+  @override
+  String syncStatusMinutes(int count) {
+    return 'Last sync: ${count} minutes ago';
+  }
+
+  @override
+  String get syncStatusHourOne => 'Last sync: 1 hour ago';
+
+  @override
+  String get syncStatusHourTwo => 'Last sync: 2 hours ago';
+
+  @override
+  String syncStatusHours(int count) {
+    return 'Last sync: ${count} hours ago';
+  }
+
+  @override
+  String get syncStatusDayOne => 'Last sync: 1 day ago';
+
+  @override
+  String get syncStatusDayTwo => 'Last sync: 2 days ago';
+
+  @override
+  String syncStatusDays(int count) {
+    return 'Last sync: ${count} days ago';
+  }
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get syncResync => 'Full resync';
+
+  @override
+  String get syncResyncSubtitle => 'Upload pending rows, then pull all cloud data again';
+
+  @override
+  String get syncResyncTitle => 'Full resync?';
+
+  @override
+  String get syncResyncMessage => 'Pending changes will upload first, then all data of your account will be pulled and merged locally.';
+
+  @override
+  String get syncResyncConfirm => 'Resync';
+
+  @override
+  String get syncEnableBacklogTitle => 'Pending changes';
+
+  @override
+  String syncEnableBacklogMessage(int count) {
+    return 'There are ${count} local changes not uploaded yet. Upload them now?';
+  }
+
+  @override
+  String get syncUploadNow => 'Upload now';
+
+  @override
+  String get syncUploadLater => 'Later';
+
+  @override
+  String get syncToastFirstSuccess => 'Your data is synced.';
+
+  @override
+  String get syncToastNeedsRelogin => 'Your session ended. Sign in again to continue syncing.';
+
+  @override
+  String get syncConflictTitle => 'Data on this device and in your account';
+
+  @override
+  String get syncConflictMessage => 'This device has saved works and reading progress, and your account has other data. Choose how to combine them.';
+
+  @override
+  String get syncConflictDifferentTitle => 'This device has data from another account';
+
+  @override
+  String get syncConflictDifferentMessage => 'This device has data of a previous user. Choose how to continue without mixing data.';
+
+  @override
+  String get syncChoiceMerge => 'Merge data';
+
+  @override
+  String get syncChoiceMergeDesc => 'Newest wins for each work, and read chapters are combined without loss.';
+
+  @override
+  String get syncChoiceAccountOnly => 'Account data only';
+
+  @override
+  String get syncChoiceAccountOnlyDesc => 'Replace device data with your account data.';
+
+  @override
+  String get syncChoiceDeviceOnly => 'Device data only';
+
+  @override
+  String get syncChoiceDeviceOnlyDesc => 'Replace account data with this device data.';
+
+  @override
+  String get syncChoiceRemoveLocal => 'Remove local data';
+
+  @override
+  String get syncChoiceRemoveLocalDesc => 'Remove local library, progress and settings, then keep the account data.';
+
+  @override
+  String get syncConfirmAccountOnlyTitle => 'Replace local data?';
+
+  @override
+  String get syncConfirmAccountOnlyMessage => 'Local library, progress and settings on this device will be removed and replaced by your account data.';
+
+  @override
+  String get syncConfirmAccountOnlyConfirm => 'Replace local';
+
+  @override
+  String get syncConfirmDeviceOnlyTitle => 'Replace account data?';
+
+  @override
+  String get syncConfirmDeviceOnlyMessage => 'Your cloud account data will be removed and replaced with this device data.';
+
+  @override
+  String get syncConfirmDeviceOnlyConfirm => 'Replace account';
+
+  @override
+  String get syncDefaultBadge => 'Default';
+
+  @override
+  String get syncFooter => 'Library, progress, read chapters, bookmarks, history, daily stats and display/reader prefs are synced. Downloads and device settings are not.';
+
+  @override
+  String get syncExportTitle => 'Export my data';
+
+  @override
+  String get syncExportSubtitle => 'JSON file with library, progress and bookmarks';
+
+  @override
+  String get syncExportShareText => 'A copy of my Mlord data';
+
+  @override
+  String get syncExportFailed => 'Could not export data';
+
+  @override
+  String get profileSignOutChooseMessage => 'Choose what happens to local data on this device.';
+
+  @override
+  String get profileSignOutKeepLocal => 'Keep data as guest';
+
+  @override
+  String get profileSignOutKeepLocalDesc => 'Library, progress and settings stay on the device without sync.';
+
+  @override
+  String get profileSignOutWipeLocal => 'Remove account data from device';
+
+  @override
+  String get profileSignOutWipeLocalDesc => 'Local library, progress, bookmarks and settings are removed. Your account data stays in the cloud.';
+
+  @override
+  String get profileSignOutPendingTitle => 'Changes not uploaded yet';
+
+  @override
+  String profileSignOutPendingMessage(int count) {
+    return '${count} changes could not upload before sign out. If you sign out now they stay on this device only.';
+  }
+
+  @override
+  String get profileSignOutAnyway => 'Sign out anyway';
 }

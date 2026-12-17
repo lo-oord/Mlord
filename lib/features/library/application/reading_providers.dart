@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/source_ref.dart';
+import '../../reader/application/reading_stats_providers.dart';
+import '../../sync/application/sync_hooks.dart';
+import '../../sync/domain/sync_models.dart';
 import 'library_providers.dart';
 
 /// Chapters the user opened, per work key (`sourceId|mangaId`).
@@ -24,14 +27,25 @@ class ReadChaptersNotifier extends Notifier<Map<String, Set<double>>> {
   void markRead(String mangaId, double chapterNumber, {String sourceId = ''}) {
     final String key = mangaKey(sourceId, mangaId);
     final Set<double> current = state[key] ?? const <double>{};
+    final bool added = !current.contains(chapterNumber);
     _save(<String, Set<double>>{
       ...state,
       key: <double>{...current, chapterNumber},
     });
+    SyncHooks.instance.localChange(SyncTable.readingProgress, key);
+    if (added) {
+      ref
+          .read(readingStatsProvider.notifier)
+          .addChapters(DateTime.now(), 1);
+    }
   }
 
   /// Replaces the read chapters of one work. Used by multi-select actions.
   void setChapters(String key, Set<double> chapters) {
+    final Set<double> current = state[key] ?? const <double>{};
+    final int added = chapters
+        .where((double chapter) => !current.contains(chapter))
+        .length;
     final Map<String, Set<double>> next = <String, Set<double>>{...state};
     if (chapters.isEmpty) {
       next.remove(key);
@@ -39,12 +53,32 @@ class ReadChaptersNotifier extends Notifier<Map<String, Set<double>>> {
       next[key] = <double>{...chapters};
     }
     _save(next);
+    SyncHooks.instance.localChange(SyncTable.readingProgress, key);
+    if (added > 0) {
+      ref.read(readingStatsProvider.notifier).addChapters(DateTime.now(), added);
+    }
   }
 
   void clear(String key) {
     final Map<String, Set<double>> next = <String, Set<double>>{...state}
       ..remove(key);
     _save(next);
+    SyncHooks.instance.localChange(SyncTable.readingProgress, key);
+  }
+
+  /// Applies one pulled row (already merged) without queueing it again.
+  void applySyncedChapters(String key, Set<double> chapters) {
+    final Map<String, Set<double>> next = <String, Set<double>>{...state};
+    if (chapters.isEmpty) {
+      next.remove(key);
+    } else {
+      next[key] = chapters;
+    }
+    _save(next);
+  }
+
+  void applySyncedAll(Map<String, Set<double>> chapters) {
+    _save(chapters);
   }
 
   void _save(Map<String, Set<double>> progress) {

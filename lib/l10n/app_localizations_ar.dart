@@ -1803,7 +1803,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get legalTermsBody => 'باستخدامك تطبيق Mlord فإنك توافق على هذه الشروط.\n\n1. العمر: يجب أن يكون عمرك 13 سنة على الأقل لإنشاء حساب أو استخدام ميزات الحساب.\n\n2. الحساب: أنت مسؤول عن الحفاظ على سرية كلمة المرور وعن كل نشاط يجري عبر حسابك. اسم المستخدم فريد ويتبع قواعد الاستخدام العادل، ولا يجوز انتحال شخصية الآخرين.\n\n3. المحتوى: المانجا تُعرض من مصادر خارجية. أنت مسؤول عن استخدام التطبيق بما يتوافق مع القوانين المحلية وحقوق أصحاب الأعمال.\n\n4. التعديل والإيقاف: يحق لنا تعديل هذه الشروط أو إيقاف حساب يخالفها، مع إشعارك عند الإمكان. يمكنك حذف حسابك في أي وقت من شاشة الملف الشخصي.\n\n5. الخدمة: قد تتوقف بعض الميزات مؤقتًا للصيانة أو لأسباب خارجة عن إرادتنا. يُقدَّم التطبيق كما هو دون ضمانات.\n\n6. التواصل: للاستفسارات المتعلقة بهذه الشروط تواصل معنا عبر وسائل التواصل المذكورة في صفحة التطبيق.';
 
   @override
-  String get legalPrivacyBody => 'نحافظ على خصوصيتك. توضح هذه السياسة ما نجمعه وكيف نستخدمه.\n\nالبيانات التي نجمعها: البريد الإلكتروني، واسم المستخدم واسم العرض، والصورة الشخصية أو الأفاتار، والنبذة والأنواع المفضلة والدولة والجنس إن أدخلتها، مع تاريخ قبول الشروط وتأكيد العمر.\n\nالخدمة المستخدمة: نستخدم Supabase للمصادقة وتخزين ملفك الشخصي وصورتك. تُحفظ جلسة الدخول مشفّرة على جهازك. مكتبتك وتنزيلاتك وإعداداتك تبقى على جهازك في هذه المرحلة.\n\nالاستخدام: تُستخدم البيانات فقط لتشغيل حسابك وعرض ملفك الشخصي وحمايته. لا نبيع بياناتك ولا نشاركها لأغراض إعلانية.\n\nحقوقك: يمكنك تعديل بياناتك من شاشة الملف الشخصي، أو حذف حسابك نهائيًا مع صورته من التطبيق. يُنفَّذ الحذف فورًا وتُزال ملفاتك من التخزين.\n\nالأمان والعمر: نطبّق صلاحيات وصول تمنع الآخرين من قراءة ملفك. الحساب لمن عمره 13 سنة على الأقل.\n\nالتواصل: للاستفسارات المتعلقة بالخصوصية تواصل معنا عبر وسائل التواصل المذكورة في صفحة التطبيق.';
+  String get legalPrivacyBody => 'نحافظ على خصوصيتك. توضح هذه السياسة ما نجمعه وكيف نستخدمه.\n\nالبيانات التي نجمعها: البريد الإلكتروني، واسم المستخدم واسم العرض، والصورة الشخصية أو الأفاتار، والنبذة والأنواع المفضلة والدولة والجنس إن أدخلتها، مع تاريخ قبول الشروط وتأكيد العمر.\n\nمزامنة بيانات الحساب: عند تسجيل الدخول وتفعيل «مزامنة بياناتي» نرفع إلى Supabase نسخة من مكتبتك (بيانات المانجا الظاهرة وتصنيفها) وتقدم القراءة والفصول المقروءة والإشارات وسجل القراءة وإحصاءات القراءة اليومية وإعدادات العرض والقراءة فقط. لا نرفع التنزيلات ولا الملفات المؤقتة ولا مسارات الجهاز ولا إعدادات الإشعارات ولا مصدر القراءة المختار. كل صف مرتبط بحسابك وقواعد صلاحيات الـ Row Level Security تمنع أي مستخدم آخر من قراءته.\n\nالخدمة المستخدمة: نستخدم Supabase للمصادقة وتخزين ملفك الشخصي وصورتك وبيانات المزامنة. تُحفظ جلسة الدخول مشفّرة على جهازك.\n\nالاستخدام: تُستخدم البيانات فقط لتشغيل حسابك وعرض ملفك الشخصي ومزامنة مكتبتك بين أجهزتك. لا نبيع بياناتك ولا نشاركها لأغراض إعلانية.\n\nالاحتفاظ والحذف: يمكنك تعديل بياناتك أو تصدير نسخة JSON منها من شاشة الملف الشخصي. عند حذف حسابك تُحذف ملفاتك وبياناتك في السحابة فورًا وتعود التطبيق إلى وضع الضيف مع بقاء النسخة المحلية حتى تحذفها. عند تسجيل الخروج يمكنك اختيار الاحتفاظ بالبيانات المحلية أو حذف بيانات الحساب من الجهاز.\n\nالأمان والعمر: نطبّق صلاحيات وصول تمنع الآخرين من قراءة ملفك أو بيانات مزامنتك. الحساب لمن عمره 13 سنة على الأقل.\n\nالتواصل: للاستفسارات المتعلقة بالخصوصية تواصل معنا عبر وسائل التواصل المذكورة في صفحة التطبيق.';
 
   @override
   String get genreAction => 'أكشن';
@@ -1843,4 +1843,208 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authOr => 'أو';
+
+  @override
+  String get settingsSectionSync => 'مزامنة البيانات';
+
+  @override
+  String get syncSwitchTitle => 'مزامنة بياناتي';
+
+  @override
+  String get syncSwitchSubtitle => 'المكتبة والتقدم والإشارات والإعدادات';
+
+  @override
+  String get syncStatusTitle => 'حالة المزامنة';
+
+  @override
+  String get syncStatusDisabled => 'المزامنة متوقفة';
+
+  @override
+  String get syncStatusNeedsRelogin => 'يلزم تسجيل الدخول من جديد';
+
+  @override
+  String get syncStatusSyncing => 'جارٍ المزامنة…';
+
+  @override
+  String get syncStatusOffline => 'غير متصل — سيُرفع كل شيء لاحقًا';
+
+  @override
+  String syncStatusPending(int count) {
+    return 'بانتظار الرفع: ${count}';
+  }
+
+  @override
+  String get syncStatusNever => 'لم تتم المزامنة بعد';
+
+  @override
+  String get syncStatusJustNow => 'آخر مزامنة: الآن';
+
+  @override
+  String get syncStatusMinuteOne => 'آخر مزامنة: قبل دقيقة';
+
+  @override
+  String get syncStatusMinuteTwo => 'آخر مزامنة: قبل دقيقتين';
+
+  @override
+  String syncStatusMinutes(int count) {
+    return 'آخر مزامنة: قبل ${count} دقائق';
+  }
+
+  @override
+  String get syncStatusHourOne => 'آخر مزامنة: قبل ساعة';
+
+  @override
+  String get syncStatusHourTwo => 'آخر مزامنة: قبل ساعتين';
+
+  @override
+  String syncStatusHours(int count) {
+    return 'آخر مزامنة: قبل ${count} ساعات';
+  }
+
+  @override
+  String get syncStatusDayOne => 'آخر مزامنة: قبل يوم';
+
+  @override
+  String get syncStatusDayTwo => 'آخر مزامنة: قبل يومين';
+
+  @override
+  String syncStatusDays(int count) {
+    return 'آخر مزامنة: قبل ${count} أيام';
+  }
+
+  @override
+  String get syncNow => 'مزامنة الآن';
+
+  @override
+  String get syncResync => 'إعادة مزامنة كاملة';
+
+  @override
+  String get syncResyncSubtitle => 'رفع المعلّق ثم تنزيل كل البيانات من السحابة';
+
+  @override
+  String get syncResyncTitle => 'إعادة مزامنة كاملة؟';
+
+  @override
+  String get syncResyncMessage => 'ستُرفع التغييرات المعلّقة أولًا ثم تُنزّل نسخة كاملة من بيانات حسابك وتُدمج محليًا.';
+
+  @override
+  String get syncResyncConfirm => 'إعادة المزامنة';
+
+  @override
+  String get syncEnableBacklogTitle => 'توجد تغييرات معلّقة';
+
+  @override
+  String syncEnableBacklogMessage(int count) {
+    return 'توجد ${count} تغييرات محلية لم تُرفع بعد. هل تريد رفعها الآن؟';
+  }
+
+  @override
+  String get syncUploadNow => 'رفع الآن';
+
+  @override
+  String get syncUploadLater => 'لاحقًا';
+
+  @override
+  String get syncToastFirstSuccess => 'تمت مزامنة بياناتك.';
+
+  @override
+  String get syncToastNeedsRelogin => 'انتهت الجلسة. سجّل الدخول من جديد لمتابعة المزامنة.';
+
+  @override
+  String get syncConflictTitle => 'بيانات على الجهاز وعلى الحساب';
+
+  @override
+  String get syncConflictMessage => 'يوجد كتاب محفوظ وتقدم قراءة على هذا الجهاز، وبيانات أخرى في حسابك. اختر كيف تدمجها.';
+
+  @override
+  String get syncConflictDifferentTitle => 'جهاز عليه بيانات حساب آخر';
+
+  @override
+  String get syncConflictDifferentMessage => 'هذا الجهاز يحتوي بيانات مستخدم سابق. اختر كيف تتابع دون خلط البيانات.';
+
+  @override
+  String get syncChoiceMerge => 'دمج البيانات';
+
+  @override
+  String get syncChoiceMergeDesc => 'الأحدث يفوز لكل كتاب، وفصول القراءة تُجمع دون فقدان.';
+
+  @override
+  String get syncChoiceAccountOnly => 'بيانات الحساب فقط';
+
+  @override
+  String get syncChoiceAccountOnlyDesc => 'يُستبدل ما على الجهاز ببيانات الحساب.';
+
+  @override
+  String get syncChoiceDeviceOnly => 'بيانات الجهاز فقط';
+
+  @override
+  String get syncChoiceDeviceOnlyDesc => 'تُستبدل بيانات الحساب بما على الجهاز.';
+
+  @override
+  String get syncChoiceRemoveLocal => 'حذف البيانات المحلية';
+
+  @override
+  String get syncChoiceRemoveLocalDesc => 'يُحذف ما على الجهاز من مكتبة وتقدم وإعدادات، وتبقى بيانات الحساب.';
+
+  @override
+  String get syncConfirmAccountOnlyTitle => 'استبدال البيانات المحلية؟';
+
+  @override
+  String get syncConfirmAccountOnlyMessage => 'سيُحذف ما على هذا الجهاز من مكتبة وتقدم وإعدادات وتظهر بيانات الحساب بدلًا منها.';
+
+  @override
+  String get syncConfirmAccountOnlyConfirm => 'استبدال المحلي';
+
+  @override
+  String get syncConfirmDeviceOnlyTitle => 'استبدال بيانات الحساب؟';
+
+  @override
+  String get syncConfirmDeviceOnlyMessage => 'ستُحذف بيانات حسابك في السحابة وتُرفع بيانات هذا الجهاز بدلًا منها.';
+
+  @override
+  String get syncConfirmDeviceOnlyConfirm => 'استبدال الحساب';
+
+  @override
+  String get syncDefaultBadge => 'افتراضي';
+
+  @override
+  String get syncFooter => 'تُزامن المكتبة والتقدم والفصول المقروءة والإشارات والسجل والإحصاءات اليومية وإعدادات العرض والقراءة. لا تُزامن التنزيلات ولا إعدادات الجهاز.';
+
+  @override
+  String get syncExportTitle => 'تصدير بياناتي';
+
+  @override
+  String get syncExportSubtitle => 'ملف JSON بالمكتبة والتقدم والإشارات';
+
+  @override
+  String get syncExportShareText => 'نسخة من بياناتي في Mlord';
+
+  @override
+  String get syncExportFailed => 'تعذّر تصدير البيانات';
+
+  @override
+  String get profileSignOutChooseMessage => 'اختر ما يحدث للبيانات المحلية على هذا الجهاز.';
+
+  @override
+  String get profileSignOutKeepLocal => 'الاحتفاظ بالبيانات كضيف';
+
+  @override
+  String get profileSignOutKeepLocalDesc => 'تبقى المكتبة والتقدم والإعدادات على الجهاز دون مزامنة.';
+
+  @override
+  String get profileSignOutWipeLocal => 'حذف بيانات الحساب من الجهاز';
+
+  @override
+  String get profileSignOutWipeLocalDesc => 'تُحذف المكتبة والتقدم والإشارات والإعدادات المحلية. تبقى بياناتك في الحساب.';
+
+  @override
+  String get profileSignOutPendingTitle => 'تغييرات لم تُرفع بعد';
+
+  @override
+  String profileSignOutPendingMessage(int count) {
+    return 'تعذّر رفع ${count} تغييرات قبل تسجيل الخروج. إن خرجت الآن ستبقى على هذا الجهاز فقط.';
+  }
+
+  @override
+  String get profileSignOutAnyway => 'الخروج على أي حال';
 }

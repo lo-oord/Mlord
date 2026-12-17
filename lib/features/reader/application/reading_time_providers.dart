@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/storage/preferences_provider.dart';
 import '../data/shared_prefs_reading_time_repository.dart';
 import '../domain/reading_time_repository.dart';
+import 'reading_stats_providers.dart';
 
 final Provider<ReadingTimeRepository> readingTimeRepositoryProvider =
     Provider<ReadingTimeRepository>(
@@ -23,6 +24,7 @@ class ReadingTimeNotifier extends Notifier<int> {
     if (seconds <= 0) return;
     _repository.writeSeconds(state + seconds);
     state = state + seconds;
+    ref.read(readingStatsProvider.notifier).addSeconds(DateTime.now(), seconds);
   }
 }
 
