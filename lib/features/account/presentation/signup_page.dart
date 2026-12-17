@@ -320,9 +320,6 @@ class _AccountStepState extends State<_AccountStep> {
 
   bool get _emailValid => isValidEmail(widget.email.text);
   bool get _passwordValid => widget.password.text.length >= 8;
-  bool get _confirmValid =>
-      widget.confirm.text.isNotEmpty &&
-      widget.confirm.text == widget.password.text;
 
   void _onEmailFocus() {
     if (!widget.emailFocus.hasFocus && !_touchedEmail && mounted) {
