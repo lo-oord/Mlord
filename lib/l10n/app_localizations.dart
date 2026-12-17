@@ -2242,4 +2242,356 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
     'that was used.',
   );
+
+  String get accountGuestTitle;
+
+  String get accountGuestSubtitle;
+
+  String get authSignIn;
+
+  String get authSignUp;
+
+  String get authContinueGuest;
+
+  String get authEmail;
+
+  String get authPassword;
+
+  String get authConfirmPassword;
+
+  String get authShowPassword;
+
+  String get authHidePassword;
+
+  String get authForgotPassword;
+
+  String get authContinueGoogle;
+
+  String get authLoginTitle;
+
+  String get authLoginSubtitle;
+
+  String get authNoAccount;
+
+  String get authHaveAccount;
+
+  String get authSignUpTitle;
+
+  String get authSignUpSubtitle;
+
+  String get authDisplayName;
+
+  String get authUsername;
+
+  String get authUsernameHint;
+
+  String get authEmailInvalid;
+
+  String get authPasswordMin;
+
+  String get authPasswordWeak;
+
+  String get authPasswordMedium;
+
+  String get authPasswordStrong;
+
+  String get authPasswordStrengthLabel;
+
+  String get authPasswordMismatch;
+
+  String get authDisplayNameRequired;
+
+  String get authDisplayNameTooLong;
+
+  String get usernameInvalidEmpty;
+
+  String get usernameInvalidTooShort;
+
+  String get usernameInvalidTooLong;
+
+  String get usernameInvalidChars;
+
+  String get usernameInvalidDots;
+
+  String get usernameInvalidReserved;
+
+  String get usernameChecking;
+
+  String get usernameAvailable;
+
+  String get usernameTaken;
+
+  String get usernameCheckFailed;
+
+  String get usernameSuggestionsTitle;
+
+  String get authTermsPrefix;
+
+  String get authTermsLink;
+
+  String get authAgeConfirm;
+
+  String get authTermsRequired;
+
+  String get authAgeRequired;
+
+  String get authVerifyTitle;
+
+  String get authVerifySubtitle;
+
+  String get authVerifyInstruction;
+
+  String get authResend;
+
+  String authResendIn(String seconds);
+
+  String get authResendSent;
+
+  String get authChangeEmailBack;
+
+  String get authForgotTitle;
+
+  String get authForgotSubtitle;
+
+  String get authSendLink;
+
+  String get authResetSent;
+
+  String get authResetPasswordTitle;
+
+  String get authResetPasswordSubtitle;
+
+  String get authSavePassword;
+
+  String get authPasswordUpdated;
+
+  String get authLoginFailed;
+
+  String get authSignUpFailed;
+
+  String get authErrorInvalidCredentials;
+
+  String get authErrorEmailNotConfirmed;
+
+  String get authErrorRateLimited;
+
+  String get authErrorNetwork;
+
+  String get authErrorEmailTaken;
+
+  String get authErrorWeakPassword;
+
+  String get authErrorSamePassword;
+
+  String get authErrorWrongPassword;
+
+  String get authErrorGoogleUnavailable;
+
+  String get authErrorCancelled;
+
+  String get authErrorUnavailable;
+
+  String get authErrorTooManyAttempts;
+
+  String authLockedCountdown(String seconds);
+
+  String get authErrorEmailInvalid;
+
+  String get authErrorUnknown;
+
+  String get authErrorLastIdentity;
+
+  String get authErrorDeleteFailed;
+
+  String get authErrorSignInRequired;
+
+  String get authCompleteTitle;
+
+  String get authCompleteSubtitle;
+
+  String get authCompleteSubmit;
+
+  String get authCompleteFailed;
+
+  String get onboardingTitle;
+
+  String get onboardingSubtitle;
+
+  String get onboardingPhoto;
+
+  String get onboardingGenres;
+
+  String get onboardingBio;
+
+  String get onboardingSkip;
+
+  String get onboardingDone;
+
+  String get profileTitle;
+
+  String get profileEditAvatar;
+
+  String get profileRemoveAvatar;
+
+  String get profilePresetAvatars;
+
+  String get profileUploadPhoto;
+
+  String get profilePhotoUploading;
+
+  String get profilePhotoUpdated;
+
+  String get profilePhotoFailed;
+
+  String get profilePhotoPermission;
+
+  String get profilePhotoPickerFailed;
+
+  String get profileInfoSection;
+
+  String get profileAccountSection;
+
+  String get profileConnectionsSection;
+
+  String get profileDangerSection;
+
+  String get profileBioHint;
+
+  String get profileGenres;
+
+  String get profileCountry;
+
+  String get profileGender;
+
+  String get profileGenderMale;
+
+  String get profileGenderFemale;
+
+  String get profileGenderOther;
+
+  String get profileGenderUnset;
+
+  String get profileEmail;
+
+  String get profileEmailVerified;
+
+  String get profileEmailUnverified;
+
+  String profileJoined(String date);
+
+  String get profileChangeEmail;
+
+  String get profileChangeEmailSubtitle;
+
+  String get profileNewEmail;
+
+  String get profileChangeEmailSent;
+
+  String get profileChangePassword;
+
+  String get profileCurrentPassword;
+
+  String get profileNewPassword;
+
+  String get profileChangePasswordDone;
+
+  String profileUsernameNextChange(String date);
+
+  String get profileUsernameChanged;
+
+  String get profileProfileUpdated;
+
+  String get profileEditDisplayName;
+
+  String get profileEditBio;
+
+  String get profileEditGenres;
+
+  String get profileEditCountry;
+
+  String get profileEditGender;
+
+  String get profileSave;
+
+  String get profileLinkGoogle;
+
+  String get profileUnlinkGoogle;
+
+  String get profileGoogleLinked;
+
+  String get profileGoogleNotLinked;
+
+  String get profileLinkGoogleSuccess;
+
+  String get profileLinkGoogleFailed;
+
+  String get profileUnlinkGoogleSuccess;
+
+  String get profileUnlinkGoogleTitle;
+
+  String get profileUnlinkGoogleMessage;
+
+  String get profileEmailPassword;
+
+  String get profileSignOut;
+
+  String get profileSignOutTitle;
+
+  String get profileSignOutMessage;
+
+  String get profileDeleteAccount;
+
+  String get profileDeleteWarningTitle;
+
+  String get profileDeleteWarningMessage;
+
+  String get profileDeleteContinue;
+
+  String get profileDeleteConfirmTitle;
+
+  String profileDeleteConfirmMessage(String handle);
+
+  String get profileDeleteButton;
+
+  String get profileDeleteDone;
+
+  String get aboutTerms;
+
+  String get aboutPrivacy;
+
+  String get legalTermsTitle;
+
+  String get legalPrivacyTitle;
+
+  String legalLastUpdated(String date);
+
+  String get legalTermsBody;
+
+  String get legalPrivacyBody;
+
+  String get genreAction;
+
+  String get genreAdventure;
+
+  String get genreComedy;
+
+  String get genreDrama;
+
+  String get genreFantasy;
+
+  String get genreHorror;
+
+  String get genreMystery;
+
+  String get genreRomance;
+
+  String get genreSciFi;
+
+  String get genreSliceOfLife;
+
+  String get genreSports;
+
+  String get genreThriller;
+
+  String get authOr;
 }

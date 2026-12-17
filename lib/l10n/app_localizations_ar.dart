@@ -1304,4 +1304,543 @@ class AppLocalizationsAr extends AppLocalizations {
     return 'اقرأ $title على Mlord';
   }
 
+  @override
+  String get accountGuestTitle => 'سجّل الدخول لحفظ حسابك';
+
+  @override
+  String get accountGuestSubtitle => 'أنشئ حسابًا لمتابعة ملفك الشخصي على أي جهاز.';
+
+  @override
+  String get authSignIn => 'تسجيل الدخول';
+
+  @override
+  String get authSignUp => 'إنشاء حساب';
+
+  @override
+  String get authContinueGuest => 'المتابعة كضيف';
+
+  @override
+  String get authEmail => 'البريد الإلكتروني';
+
+  @override
+  String get authPassword => 'كلمة المرور';
+
+  @override
+  String get authConfirmPassword => 'تأكيد كلمة المرور';
+
+  @override
+  String get authShowPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get authHidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get authForgotPassword => 'نسيت كلمة المرور؟';
+
+  @override
+  String get authContinueGoogle => 'المتابعة باستخدام Google';
+
+  @override
+  String get authLoginTitle => 'أهلًا بعودتك';
+
+  @override
+  String get authLoginSubtitle => 'سجّل الدخول لمتابعة حسابك.';
+
+  @override
+  String get authNoAccount => 'ليس لديك حساب؟';
+
+  @override
+  String get authHaveAccount => 'لديك حساب بالفعل؟';
+
+  @override
+  String get authSignUpTitle => 'أنشئ حسابك';
+
+  @override
+  String get authSignUpSubtitle => 'خطوة واحدة وتبدأ رحلتك مع Mlord.';
+
+  @override
+  String get authDisplayName => 'اسم العرض';
+
+  @override
+  String get authUsername => 'اسم المستخدم';
+
+  @override
+  String get authUsernameHint => '3–20 حرفًا إنجليزيًا أو أرقامًا أو _ أو .';
+
+  @override
+  String get authEmailInvalid => 'أدخل بريدًا إلكترونيًا صحيحًا.';
+
+  @override
+  String get authPasswordMin => 'كلمة المرور يجب أن تكون 8 أحرف على الأقل.';
+
+  @override
+  String get authPasswordWeak => 'ضعيفة';
+
+  @override
+  String get authPasswordMedium => 'متوسطة';
+
+  @override
+  String get authPasswordStrong => 'قوية';
+
+  @override
+  String get authPasswordStrengthLabel => 'قوة كلمة المرور';
+
+  @override
+  String get authPasswordMismatch => 'كلمتا المرور غير متطابقتين.';
+
+  @override
+  String get authDisplayNameRequired => 'أدخل اسم العرض.';
+
+  @override
+  String get authDisplayNameTooLong => 'اسم العرض طويل جدًا.';
+
+  @override
+  String get usernameInvalidEmpty => 'أدخل اسم المستخدم.';
+
+  @override
+  String get usernameInvalidTooShort => 'اسم المستخدم قصير جدًا (3 أحرف على الأقل).';
+
+  @override
+  String get usernameInvalidTooLong => 'اسم المستخدم طويل جدًا (20 حرفًا كحد أقصى).';
+
+  @override
+  String get usernameInvalidChars => 'استخدم أحرفًا إنجليزية صغيرة وأرقامًا و _ و . فقط.';
+
+  @override
+  String get usernameInvalidDots => 'لا يبدأ أو ينتهي اسم المستخدم بنقطة، ولا يحتوي نقطتين متتاليتين.';
+
+  @override
+  String get usernameInvalidReserved => 'اسم المستخدم محجوز. اختر اسمًا آخر.';
+
+  @override
+  String get usernameChecking => 'جارٍ التحقق...';
+
+  @override
+  String get usernameAvailable => 'اسم المستخدم متاح';
+
+  @override
+  String get usernameTaken => 'اسم المستخدم مأخوذ';
+
+  @override
+  String get usernameCheckFailed => 'تعذر التحقق. حاول مرة أخرى.';
+
+  @override
+  String get usernameSuggestionsTitle => 'اقتراحات متاحة';
+
+  @override
+  String get authTermsPrefix => 'أوافق على ';
+
+  @override
+  String get authTermsLink => 'الشروط وسياسة الخصوصية';
+
+  @override
+  String get authAgeConfirm => 'أؤكد أن عمري 13 سنة أو أكثر.';
+
+  @override
+  String get authTermsRequired => 'يجب الموافقة على الشروط وسياسة الخصوصية.';
+
+  @override
+  String get authAgeRequired => 'يجب تأكيد العمر (13 سنة أو أكثر).';
+
+  @override
+  String get authVerifyTitle => 'أكد بريدك الإلكتروني';
+
+  @override
+  String get authVerifySubtitle => 'أرسلنا رابط تأكيد إلى';
+
+  @override
+  String get authVerifyInstruction => 'افتح الرابط في البريد لتأكيد الحساب. ستتقدم هذه الشاشة تلقائيًا.';
+
+  @override
+  String get authResend => 'إعادة الإرسال';
+
+  @override
+  String authResendIn(String seconds) {
+    return 'إعادة الإرسال بعد ${seconds} ثانية';
+  }
+
+  @override
+  String get authResendSent => 'إذا كان البريد يحتاج تأكيدًا، أرسلنا رابطًا جديدًا.';
+
+  @override
+  String get authChangeEmailBack => 'تغيير البريد / رجوع';
+
+  @override
+  String get authForgotTitle => 'استعادة كلمة المرور';
+
+  @override
+  String get authForgotSubtitle => 'أدخل بريدك وسنرسل رابط إعادة التعيين.';
+
+  @override
+  String get authSendLink => 'إرسال الرابط';
+
+  @override
+  String get authResetSent => 'إن كان هذا البريد مسجلًا، فسيصلك رابط إعادة التعيين.';
+
+  @override
+  String get authResetPasswordTitle => 'كلمة مرور جديدة';
+
+  @override
+  String get authResetPasswordSubtitle => 'اختر كلمة مرور قوية لحسابك.';
+
+  @override
+  String get authSavePassword => 'حفظ كلمة المرور';
+
+  @override
+  String get authPasswordUpdated => 'تم تحديث كلمة المرور.';
+
+  @override
+  String get authLoginFailed => 'تعذر تسجيل الدخول.';
+
+  @override
+  String get authSignUpFailed => 'تعذر إنشاء الحساب.';
+
+  @override
+  String get authErrorInvalidCredentials => 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+
+  @override
+  String get authErrorEmailNotConfirmed => 'أكد بريدك الإلكتروني أولًا.';
+
+  @override
+  String get authErrorRateLimited => 'محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.';
+
+  @override
+  String get authErrorNetwork => 'تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+
+  @override
+  String get authErrorEmailTaken => 'هذا البريد مستخدم بالفعل.';
+
+  @override
+  String get authErrorWeakPassword => 'كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل مع مزيج أقوى.';
+
+  @override
+  String get authErrorSamePassword => 'كلمة المرور الجديدة يجب أن تختلف عن الحالية.';
+
+  @override
+  String get authErrorWrongPassword => 'كلمة المرور الحالية غير صحيحة.';
+
+  @override
+  String get authErrorGoogleUnavailable => 'تسجيل الدخول بـ Google غير متاح حاليًا.';
+
+  @override
+  String get authErrorCancelled => 'تم إلغاء العملية.';
+
+  @override
+  String get authErrorUnavailable => 'المصادقة غير متاحة حاليًا. حاول لاحقًا.';
+
+  @override
+  String get authErrorTooManyAttempts => 'حاولت عدة مرات. انتظر دقيقة ثم أعد المحاولة.';
+
+  @override
+  String authLockedCountdown(String seconds) {
+    return 'الانتظار: ${seconds} ثانية';
+  }
+
+  @override
+  String get authErrorEmailInvalid => 'البريد الإلكتروني غير صحيح.';
+
+  @override
+  String get authErrorUnknown => 'حدث خطأ غير متوقع. حاول مرة أخرى.';
+
+  @override
+  String get authErrorLastIdentity => 'لا يمكن فك ربط Google لأنه طريقة الدخول الوحيدة.';
+
+  @override
+  String get authErrorDeleteFailed => 'تعذر حذف الحساب. حاول مرة أخرى.';
+
+  @override
+  String get authErrorSignInRequired => 'سجّل الدخول أولًا.';
+
+  @override
+  String get authCompleteTitle => 'أكمل ملفك الشخصي';
+
+  @override
+  String get authCompleteSubtitle => 'اختر اسم مستخدم واسم عرض لإتمام حساب Google.';
+
+  @override
+  String get authCompleteSubmit => 'إتمام';
+
+  @override
+  String get authCompleteFailed => 'تعذر حفظ الملف الشخصي.';
+
+  @override
+  String get onboardingTitle => 'عرّفنا بنفسك';
+
+  @override
+  String get onboardingSubtitle => 'خطوة اختيارية يمكنك تخطيها الآن وتعديلها لاحقًا.';
+
+  @override
+  String get onboardingPhoto => 'الصورة الشخصية';
+
+  @override
+  String get onboardingGenres => 'الأنواع المفضلة';
+
+  @override
+  String get onboardingBio => 'نبذة';
+
+  @override
+  String get onboardingSkip => 'تخطي';
+
+  @override
+  String get onboardingDone => 'ابدأ القراءة';
+
+  @override
+  String get profileTitle => 'الملف الشخصي';
+
+  @override
+  String get profileEditAvatar => 'تغيير الصورة';
+
+  @override
+  String get profileRemoveAvatar => 'حذف الصورة';
+
+  @override
+  String get profilePresetAvatars => 'أفاتار جاهز';
+
+  @override
+  String get profileUploadPhoto => 'رفع من المعرض';
+
+  @override
+  String get profilePhotoUploading => 'جارٍ رفع الصورة...';
+
+  @override
+  String get profilePhotoUpdated => 'تم تحديث الصورة.';
+
+  @override
+  String get profilePhotoFailed => 'تعذر تحديث الصورة.';
+
+  @override
+  String get profilePhotoPermission => 'يلزم السماح بالوصول إلى الصور.';
+
+  @override
+  String get profilePhotoPickerFailed => 'تعذر فتح المعرض.';
+
+  @override
+  String get profileInfoSection => 'المعلومات الأساسية';
+
+  @override
+  String get profileAccountSection => 'الحساب والأمان';
+
+  @override
+  String get profileConnectionsSection => 'الحسابات المربوطة';
+
+  @override
+  String get profileDangerSection => 'منطقة الخطر';
+
+  @override
+  String get profileBioHint => 'اكتب نبذة قصيرة عنك (160 حرفًا كحد أقصى)';
+
+  @override
+  String get profileGenres => 'الأنواع المفضلة';
+
+  @override
+  String get profileCountry => 'الدولة (اختياري)';
+
+  @override
+  String get profileGender => 'الجنس (اختياري)';
+
+  @override
+  String get profileGenderMale => 'ذكر';
+
+  @override
+  String get profileGenderFemale => 'أنثى';
+
+  @override
+  String get profileGenderOther => 'آخر';
+
+  @override
+  String get profileGenderUnset => 'بدون تحديد';
+
+  @override
+  String get profileEmail => 'البريد الإلكتروني';
+
+  @override
+  String get profileEmailVerified => 'مؤكد';
+
+  @override
+  String get profileEmailUnverified => 'غير مؤكد';
+
+  @override
+  String profileJoined(String date) {
+    return 'عضو منذ ${date}';
+  }
+
+  @override
+  String get profileChangeEmail => 'تغيير البريد الإلكتروني';
+
+  @override
+  String get profileChangeEmailSubtitle => 'سنرسل رابط تأكيد إلى البريد الجديد.';
+
+  @override
+  String get profileNewEmail => 'البريد الجديد';
+
+  @override
+  String get profileChangeEmailSent => 'أرسلنا رابط تأكيد إلى بريدك الجديد.';
+
+  @override
+  String get profileChangePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get profileCurrentPassword => 'كلمة المرور الحالية';
+
+  @override
+  String get profileNewPassword => 'كلمة المرور الجديدة';
+
+  @override
+  String get profileChangePasswordDone => 'تم تغيير كلمة المرور.';
+
+  @override
+  String profileUsernameNextChange(String date) {
+    return 'يمكنك التغيير مرة أخرى بعد ${date}';
+  }
+
+  @override
+  String get profileUsernameChanged => 'تم تغيير اسم المستخدم.';
+
+  @override
+  String get profileProfileUpdated => 'تم حفظ التغييرات.';
+
+  @override
+  String get profileEditDisplayName => 'تعديل اسم العرض';
+
+  @override
+  String get profileEditBio => 'تعديل النبذة';
+
+  @override
+  String get profileEditGenres => 'اختر الأنواع';
+
+  @override
+  String get profileEditCountry => 'الدولة';
+
+  @override
+  String get profileEditGender => 'الجنس';
+
+  @override
+  String get profileSave => 'حفظ';
+
+  @override
+  String get profileLinkGoogle => 'ربط Google';
+
+  @override
+  String get profileUnlinkGoogle => 'فك ربط Google';
+
+  @override
+  String get profileGoogleLinked => 'حساب Google مربوط';
+
+  @override
+  String get profileGoogleNotLinked => 'غير مربوط';
+
+  @override
+  String get profileLinkGoogleSuccess => 'تم ربط حساب Google.';
+
+  @override
+  String get profileLinkGoogleFailed => 'تعذر ربط حساب Google.';
+
+  @override
+  String get profileUnlinkGoogleSuccess => 'تم فك ربط حساب Google.';
+
+  @override
+  String get profileUnlinkGoogleTitle => 'فك ربط Google؟';
+
+  @override
+  String get profileUnlinkGoogleMessage => 'لن تتمكن من الدخول بـ Google بعد ذلك.';
+
+  @override
+  String get profileEmailPassword => 'البريد وكلمة المرور';
+
+  @override
+  String get profileSignOut => 'تسجيل الخروج';
+
+  @override
+  String get profileSignOutTitle => 'تسجيل الخروج؟';
+
+  @override
+  String get profileSignOutMessage => 'ستبقى مكتبتك وتنزيلاتك على هذا الجهاز.';
+
+  @override
+  String get profileDeleteAccount => 'حذف الحساب';
+
+  @override
+  String get profileDeleteWarningTitle => 'حذف الحساب نهائيًا؟';
+
+  @override
+  String get profileDeleteWarningMessage => 'سيُحذف ملفك وصورتك وبريدك ولا يمكن التراجع. تبقى مكتبتك وتنزيلاتك المحلية.';
+
+  @override
+  String get profileDeleteContinue => 'متابعة';
+
+  @override
+  String get profileDeleteConfirmTitle => 'تأكيد الحذف';
+
+  @override
+  String profileDeleteConfirmMessage(String handle) {
+    return 'اكتب ${handle} للتأكيد.';
+  }
+
+  @override
+  String get profileDeleteButton => 'حذف نهائي';
+
+  @override
+  String get profileDeleteDone => 'تم حذف الحساب.';
+
+  @override
+  String get aboutTerms => 'الشروط والأحكام';
+
+  @override
+  String get aboutPrivacy => 'سياسة الخصوصية';
+
+  @override
+  String get legalTermsTitle => 'الشروط والأحكام';
+
+  @override
+  String get legalPrivacyTitle => 'سياسة الخصوصية';
+
+  @override
+  String legalLastUpdated(String date) {
+    return 'آخر تحديث: ${date}';
+  }
+
+  @override
+  String get legalTermsBody => 'باستخدامك تطبيق Mlord فإنك توافق على هذه الشروط.\n\n1. العمر: يجب أن يكون عمرك 13 سنة على الأقل لإنشاء حساب أو استخدام ميزات الحساب.\n\n2. الحساب: أنت مسؤول عن الحفاظ على سرية كلمة المرور وعن كل نشاط يجري عبر حسابك. اسم المستخدم فريد ويتبع قواعد الاستخدام العادل، ولا يجوز انتحال شخصية الآخرين.\n\n3. المحتوى: المانجا تُعرض من مصادر خارجية. أنت مسؤول عن استخدام التطبيق بما يتوافق مع القوانين المحلية وحقوق أصحاب الأعمال.\n\n4. التعديل والإيقاف: يحق لنا تعديل هذه الشروط أو إيقاف حساب يخالفها، مع إشعارك عند الإمكان. يمكنك حذف حسابك في أي وقت من شاشة الملف الشخصي.\n\n5. الخدمة: قد تتوقف بعض الميزات مؤقتًا للصيانة أو لأسباب خارجة عن إرادتنا. يُقدَّم التطبيق كما هو دون ضمانات.\n\n6. التواصل: للاستفسارات المتعلقة بهذه الشروط تواصل معنا عبر وسائل التواصل المذكورة في صفحة التطبيق.';
+
+  @override
+  String get legalPrivacyBody => 'نحافظ على خصوصيتك. توضح هذه السياسة ما نجمعه وكيف نستخدمه.\n\nالبيانات التي نجمعها: البريد الإلكتروني، واسم المستخدم واسم العرض، والصورة الشخصية أو الأفاتار، والنبذة والأنواع المفضلة والدولة والجنس إن أدخلتها، مع تاريخ قبول الشروط وتأكيد العمر.\n\nالخدمة المستخدمة: نستخدم Supabase للمصادقة وتخزين ملفك الشخصي وصورتك. تُحفظ جلسة الدخول مشفّرة على جهازك. مكتبتك وتنزيلاتك وإعداداتك تبقى على جهازك في هذه المرحلة.\n\nالاستخدام: تُستخدم البيانات فقط لتشغيل حسابك وعرض ملفك الشخصي وحمايته. لا نبيع بياناتك ولا نشاركها لأغراض إعلانية.\n\nحقوقك: يمكنك تعديل بياناتك من شاشة الملف الشخصي، أو حذف حسابك نهائيًا مع صورته من التطبيق. يُنفَّذ الحذف فورًا وتُزال ملفاتك من التخزين.\n\nالأمان والعمر: نطبّق صلاحيات وصول تمنع الآخرين من قراءة ملفك. الحساب لمن عمره 13 سنة على الأقل.\n\nالتواصل: للاستفسارات المتعلقة بالخصوصية تواصل معنا عبر وسائل التواصل المذكورة في صفحة التطبيق.';
+
+  @override
+  String get genreAction => 'أكشن';
+
+  @override
+  String get genreAdventure => 'مغامرة';
+
+  @override
+  String get genreComedy => 'كوميديا';
+
+  @override
+  String get genreDrama => 'دراما';
+
+  @override
+  String get genreFantasy => 'فانتازيا';
+
+  @override
+  String get genreHorror => 'رعب';
+
+  @override
+  String get genreMystery => 'غموض';
+
+  @override
+  String get genreRomance => 'رومانسية';
+
+  @override
+  String get genreSciFi => 'خيال علمي';
+
+  @override
+  String get genreSliceOfLife => 'شريحة من الحياة';
+
+  @override
+  String get genreSports => 'رياضة';
+
+  @override
+  String get genreThriller => 'إثارة';
+
+  @override
+  String get authOr => 'أو';
 }

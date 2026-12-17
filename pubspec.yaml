@@ -38,6 +38,12 @@ dependencies:
   flutter_local_notifications: ^23.1.0
   workmanager: 0.10.10
   share_plus: 13.3.1
+  supabase_flutter: 2.18.5
+  google_sign_in: 7.2.0
+  flutter_secure_storage: 11.2.0
+  image_picker: 1.2.4
+  image_cropper: 14.0.0
+  flutter_image_compress: 2.5.1
 
 # Patched copy of flutter_avif_android 3.1.0. The upstream plugin has duplicate
 # Java and Kotlin plugin classes, so the release Kotlin compile fails. The copy

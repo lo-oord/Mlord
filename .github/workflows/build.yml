@@ -67,7 +67,11 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          flutter build apk --release --split-per-abi 2>&1 | tee build.log
+          flutter build apk --release --split-per-abi \
+            --dart-define=SUPABASE_URL="${{ secrets.SUPABASE_URL }}" \
+            --dart-define=SUPABASE_ANON_KEY="${{ secrets.SUPABASE_ANON_KEY }}" \
+            --dart-define=GOOGLE_WEB_CLIENT_ID="${{ secrets.GOOGLE_WEB_CLIENT_ID }}" \
+            2>&1 | tee build.log
 
       - name: Report build log on failure
         if: steps.build.outcome == 'failure'
@@ -93,6 +97,8 @@ jobs:
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           EXPECTED_SHA256="271955d0dfd90461b87a1e04d15a0f73957daa200b8f6ef5b8ad779eb68b9fe3"
           EXPECTED_SHA1="f83a8646bcd28c658fa3b4e80b0646dc5f91a4c3"
+          echo "Release signing certificate SHA-1:   $EXPECTED_SHA1"
+          echo "Release signing certificate SHA-256: $EXPECTED_SHA256"
           for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
             certs="$("$APKSIGNER" verify --print-certs "$apk")"
             echo "$apk"

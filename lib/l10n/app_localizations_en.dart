@@ -1285,4 +1285,543 @@ class AppLocalizationsEn extends AppLocalizations {
     return 'Read $title on Mlord';
   }
 
+  @override
+  String get accountGuestTitle => 'Sign in to save your account';
+
+  @override
+  String get accountGuestSubtitle => 'Create an account to keep your profile on any device.';
+
+  @override
+  String get authSignIn => 'Sign in';
+
+  @override
+  String get authSignUp => 'Create account';
+
+  @override
+  String get authContinueGuest => 'Continue as guest';
+
+  @override
+  String get authEmail => 'Email';
+
+  @override
+  String get authPassword => 'Password';
+
+  @override
+  String get authConfirmPassword => 'Confirm password';
+
+  @override
+  String get authShowPassword => 'Show password';
+
+  @override
+  String get authHidePassword => 'Hide password';
+
+  @override
+  String get authForgotPassword => 'Forgot password?';
+
+  @override
+  String get authContinueGoogle => 'Continue with Google';
+
+  @override
+  String get authLoginTitle => 'Welcome back';
+
+  @override
+  String get authLoginSubtitle => 'Sign in to continue to your account.';
+
+  @override
+  String get authNoAccount => 'Don\'t have an account?';
+
+  @override
+  String get authHaveAccount => 'Already have an account?';
+
+  @override
+  String get authSignUpTitle => 'Create your account';
+
+  @override
+  String get authSignUpSubtitle => 'One step and your Mlord journey starts.';
+
+  @override
+  String get authDisplayName => 'Display name';
+
+  @override
+  String get authUsername => 'Username';
+
+  @override
+  String get authUsernameHint => '3–20 characters: letters, numbers, _ or .';
+
+  @override
+  String get authEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get authPasswordMin => 'Password must be at least 8 characters.';
+
+  @override
+  String get authPasswordWeak => 'Weak';
+
+  @override
+  String get authPasswordMedium => 'Medium';
+
+  @override
+  String get authPasswordStrong => 'Strong';
+
+  @override
+  String get authPasswordStrengthLabel => 'Password strength';
+
+  @override
+  String get authPasswordMismatch => 'Passwords do not match.';
+
+  @override
+  String get authDisplayNameRequired => 'Enter a display name.';
+
+  @override
+  String get authDisplayNameTooLong => 'Display name is too long.';
+
+  @override
+  String get usernameInvalidEmpty => 'Enter a username.';
+
+  @override
+  String get usernameInvalidTooShort => 'Username is too short (at least 3 characters).';
+
+  @override
+  String get usernameInvalidTooLong => 'Username is too long (20 characters max).';
+
+  @override
+  String get usernameInvalidChars => 'Use lowercase English letters, numbers, _ and . only.';
+
+  @override
+  String get usernameInvalidDots => 'A username cannot start or end with a dot, or contain two dots in a row.';
+
+  @override
+  String get usernameInvalidReserved => 'This username is reserved. Choose another.';
+
+  @override
+  String get usernameChecking => 'Checking...';
+
+  @override
+  String get usernameAvailable => 'Username is available';
+
+  @override
+  String get usernameTaken => 'Username is taken';
+
+  @override
+  String get usernameCheckFailed => 'Could not check. Try again.';
+
+  @override
+  String get usernameSuggestionsTitle => 'Available suggestions';
+
+  @override
+  String get authTermsPrefix => 'I agree to the ';
+
+  @override
+  String get authTermsLink => 'Terms and Privacy Policy';
+
+  @override
+  String get authAgeConfirm => 'I confirm that I am 13 years old or older.';
+
+  @override
+  String get authTermsRequired => 'You must accept the Terms and Privacy Policy.';
+
+  @override
+  String get authAgeRequired => 'You must confirm your age (13 or older).';
+
+  @override
+  String get authVerifyTitle => 'Confirm your email';
+
+  @override
+  String get authVerifySubtitle => 'We sent a confirmation link to';
+
+  @override
+  String get authVerifyInstruction => 'Open the link in your email to confirm. This screen advances automatically.';
+
+  @override
+  String get authResend => 'Resend';
+
+  @override
+  String authResendIn(String seconds) {
+    return 'Resend in ${seconds}s';
+  }
+
+  @override
+  String get authResendSent => 'If the email needs confirmation, we sent a new link.';
+
+  @override
+  String get authChangeEmailBack => 'Change email / back';
+
+  @override
+  String get authForgotTitle => 'Reset your password';
+
+  @override
+  String get authForgotSubtitle => 'Enter your email and we will send a reset link.';
+
+  @override
+  String get authSendLink => 'Send link';
+
+  @override
+  String get authResetSent => 'If this email is registered, a reset link will arrive.';
+
+  @override
+  String get authResetPasswordTitle => 'New password';
+
+  @override
+  String get authResetPasswordSubtitle => 'Choose a strong password for your account.';
+
+  @override
+  String get authSavePassword => 'Save password';
+
+  @override
+  String get authPasswordUpdated => 'Password updated.';
+
+  @override
+  String get authLoginFailed => 'Could not sign in.';
+
+  @override
+  String get authSignUpFailed => 'Could not create the account.';
+
+  @override
+  String get authErrorInvalidCredentials => 'Email or password is incorrect.';
+
+  @override
+  String get authErrorEmailNotConfirmed => 'Confirm your email first.';
+
+  @override
+  String get authErrorRateLimited => 'Too many attempts. Wait a moment and try again.';
+
+  @override
+  String get authErrorNetwork => 'Check your internet connection and try again.';
+
+  @override
+  String get authErrorEmailTaken => 'This email is already in use.';
+
+  @override
+  String get authErrorWeakPassword => 'Password is too weak. Use at least 8 characters with a stronger mix.';
+
+  @override
+  String get authErrorSamePassword => 'The new password must be different.';
+
+  @override
+  String get authErrorWrongPassword => 'Current password is incorrect.';
+
+  @override
+  String get authErrorGoogleUnavailable => 'Google sign-in is not available right now.';
+
+  @override
+  String get authErrorCancelled => 'The action was cancelled.';
+
+  @override
+  String get authErrorUnavailable => 'Sign-in is not available right now. Try later.';
+
+  @override
+  String get authErrorTooManyAttempts => 'Too many attempts. Wait a minute and try again.';
+
+  @override
+  String authLockedCountdown(String seconds) {
+    return 'Wait ${seconds}s';
+  }
+
+  @override
+  String get authErrorEmailInvalid => 'The email address is invalid.';
+
+  @override
+  String get authErrorUnknown => 'Something went wrong. Try again.';
+
+  @override
+  String get authErrorLastIdentity => 'You cannot unlink Google because it is your only sign-in method.';
+
+  @override
+  String get authErrorDeleteFailed => 'Could not delete the account. Try again.';
+
+  @override
+  String get authErrorSignInRequired => 'Sign in first.';
+
+  @override
+  String get authCompleteTitle => 'Complete your profile';
+
+  @override
+  String get authCompleteSubtitle => 'Choose a username and display name to finish your Google account.';
+
+  @override
+  String get authCompleteSubmit => 'Finish';
+
+  @override
+  String get authCompleteFailed => 'Could not save the profile.';
+
+  @override
+  String get onboardingTitle => 'Tell us about you';
+
+  @override
+  String get onboardingSubtitle => 'An optional step. Skip it now and edit it later.';
+
+  @override
+  String get onboardingPhoto => 'Profile photo';
+
+  @override
+  String get onboardingGenres => 'Favorite genres';
+
+  @override
+  String get onboardingBio => 'Bio';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingDone => 'Start reading';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileEditAvatar => 'Change photo';
+
+  @override
+  String get profileRemoveAvatar => 'Remove photo';
+
+  @override
+  String get profilePresetAvatars => 'Preset avatar';
+
+  @override
+  String get profileUploadPhoto => 'Upload from gallery';
+
+  @override
+  String get profilePhotoUploading => 'Uploading photo...';
+
+  @override
+  String get profilePhotoUpdated => 'Photo updated.';
+
+  @override
+  String get profilePhotoFailed => 'Could not update the photo.';
+
+  @override
+  String get profilePhotoPermission => 'Photo access is needed.';
+
+  @override
+  String get profilePhotoPickerFailed => 'Could not open the gallery.';
+
+  @override
+  String get profileInfoSection => 'Basic info';
+
+  @override
+  String get profileAccountSection => 'Account and security';
+
+  @override
+  String get profileConnectionsSection => 'Linked accounts';
+
+  @override
+  String get profileDangerSection => 'Danger zone';
+
+  @override
+  String get profileBioHint => 'Write a short bio (160 characters max)';
+
+  @override
+  String get profileGenres => 'Favorite genres';
+
+  @override
+  String get profileCountry => 'Country (optional)';
+
+  @override
+  String get profileGender => 'Gender (optional)';
+
+  @override
+  String get profileGenderMale => 'Male';
+
+  @override
+  String get profileGenderFemale => 'Female';
+
+  @override
+  String get profileGenderOther => 'Other';
+
+  @override
+  String get profileGenderUnset => 'Not specified';
+
+  @override
+  String get profileEmail => 'Email';
+
+  @override
+  String get profileEmailVerified => 'Verified';
+
+  @override
+  String get profileEmailUnverified => 'Unverified';
+
+  @override
+  String profileJoined(String date) {
+    return 'Member since ${date}';
+  }
+
+  @override
+  String get profileChangeEmail => 'Change email';
+
+  @override
+  String get profileChangeEmailSubtitle => 'We will send a confirmation link to the new email.';
+
+  @override
+  String get profileNewEmail => 'New email';
+
+  @override
+  String get profileChangeEmailSent => 'We sent a confirmation link to your new email.';
+
+  @override
+  String get profileChangePassword => 'Change password';
+
+  @override
+  String get profileCurrentPassword => 'Current password';
+
+  @override
+  String get profileNewPassword => 'New password';
+
+  @override
+  String get profileChangePasswordDone => 'Password changed.';
+
+  @override
+  String profileUsernameNextChange(String date) {
+    return 'You can change it again after ${date}';
+  }
+
+  @override
+  String get profileUsernameChanged => 'Username changed.';
+
+  @override
+  String get profileProfileUpdated => 'Changes saved.';
+
+  @override
+  String get profileEditDisplayName => 'Edit display name';
+
+  @override
+  String get profileEditBio => 'Edit bio';
+
+  @override
+  String get profileEditGenres => 'Choose genres';
+
+  @override
+  String get profileEditCountry => 'Country';
+
+  @override
+  String get profileEditGender => 'Gender';
+
+  @override
+  String get profileSave => 'Save';
+
+  @override
+  String get profileLinkGoogle => 'Link Google';
+
+  @override
+  String get profileUnlinkGoogle => 'Unlink Google';
+
+  @override
+  String get profileGoogleLinked => 'Google account linked';
+
+  @override
+  String get profileGoogleNotLinked => 'Not linked';
+
+  @override
+  String get profileLinkGoogleSuccess => 'Google account linked.';
+
+  @override
+  String get profileLinkGoogleFailed => 'Could not link the Google account.';
+
+  @override
+  String get profileUnlinkGoogleSuccess => 'Google account unlinked.';
+
+  @override
+  String get profileUnlinkGoogleTitle => 'Unlink Google?';
+
+  @override
+  String get profileUnlinkGoogleMessage => 'You will no longer be able to sign in with Google.';
+
+  @override
+  String get profileEmailPassword => 'Email and password';
+
+  @override
+  String get profileSignOut => 'Sign out';
+
+  @override
+  String get profileSignOutTitle => 'Sign out?';
+
+  @override
+  String get profileSignOutMessage => 'Your library and downloads stay on this device.';
+
+  @override
+  String get profileDeleteAccount => 'Delete account';
+
+  @override
+  String get profileDeleteWarningTitle => 'Delete account permanently?';
+
+  @override
+  String get profileDeleteWarningMessage => 'Your profile, photo and email will be deleted permanently. Local library and downloads stay.';
+
+  @override
+  String get profileDeleteContinue => 'Continue';
+
+  @override
+  String get profileDeleteConfirmTitle => 'Confirm deletion';
+
+  @override
+  String profileDeleteConfirmMessage(String handle) {
+    return 'Type ${handle} to confirm.';
+  }
+
+  @override
+  String get profileDeleteButton => 'Delete permanently';
+
+  @override
+  String get profileDeleteDone => 'Account deleted.';
+
+  @override
+  String get aboutTerms => 'Terms and conditions';
+
+  @override
+  String get aboutPrivacy => 'Privacy policy';
+
+  @override
+  String get legalTermsTitle => 'Terms and conditions';
+
+  @override
+  String get legalPrivacyTitle => 'Privacy policy';
+
+  @override
+  String legalLastUpdated(String date) {
+    return 'Last updated: ${date}';
+  }
+
+  @override
+  String get legalTermsBody => 'By using Mlord you agree to these terms.\n\n1. Age: you must be at least 13 years old to create an account or use account features.\n\n2. Account: you are responsible for keeping your password private and for all activity on your account. A username is unique, must follow fair-use rules, and must not impersonate others.\n\n3. Content: manga is shown from external sources. You are responsible for using the app in line with local laws and the rights of creators.\n\n4. Changes and suspension: we may update these terms or suspend an account that breaks them, with notice where possible. You can delete your account at any time from the profile screen.\n\n5. Service: some features may pause for maintenance or for reasons outside our control. The app is provided as is, without warranties.\n\n6. Contact: for questions about these terms, contact us through the details on the app page.';
+
+  @override
+  String get legalPrivacyBody => 'We protect your privacy. This policy explains what we collect and how we use it.\n\nData we collect: your email, username and display name, profile photo or avatar, bio, favorite genres, country and gender if you enter them, plus the time you accepted the terms and confirmed your age.\n\nService we use: Supabase handles sign-in and stores your profile and photo. Your sign-in session is kept encrypted on your device. Your library, downloads and settings stay on your device at this stage.\n\nUse: we use the data only to run your account, show your profile and keep it safe. We do not sell your data or share it for ads.\n\nYour rights: you can edit your data from the profile screen, or delete your account and photo from the app. Deletion is immediate and your files are removed from storage.\n\nSecurity and age: access rules prevent other people from reading your profile. Accounts are for people aged 13 or older.\n\nContact: for privacy questions, contact us through the details on the app page.';
+
+  @override
+  String get genreAction => 'Action';
+
+  @override
+  String get genreAdventure => 'Adventure';
+
+  @override
+  String get genreComedy => 'Comedy';
+
+  @override
+  String get genreDrama => 'Drama';
+
+  @override
+  String get genreFantasy => 'Fantasy';
+
+  @override
+  String get genreHorror => 'Horror';
+
+  @override
+  String get genreMystery => 'Mystery';
+
+  @override
+  String get genreRomance => 'Romance';
+
+  @override
+  String get genreSciFi => 'Sci-Fi';
+
+  @override
+  String get genreSliceOfLife => 'Slice of Life';
+
+  @override
+  String get genreSports => 'Sports';
+
+  @override
+  String get genreThriller => 'Thriller';
+
+  @override
+  String get authOr => 'or';
 }

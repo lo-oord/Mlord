@@ -40,3 +40,15 @@
 -dontwarn dev.fluttercommunity.workmanager.**
 -keep class androidx.work.** { *; }
 -dontwarn androidx.work.**
+
+# image_cropper (uCrop) and image_picker reflection.
+-keep class com.yalantis.ucrop.** { *; }
+-dontwarn com.yalantis.ucrop.**
+-keep class vn.hunghd.flutter.plugins.imagecropper.** { *; }
+
+# flutter_secure_storage uses Android Keystore classes by name.
+-keep class com.it_nomads.fluttersecurestorage.** { *; }
+
+# Google Sign-In (Credential Manager) keeps its own consumer rules; silence
+# optional Play Core references that the app never calls.
+-dontwarn com.google.android.play.core.**

@@ -1,0 +1,243 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/storage/preferences_provider.dart';
+import '../data/supabase_auth_repository.dart';
+import '../domain/account_auth_state.dart';
+import '../domain/account_profile.dart';
+import '../domain/auth_repository.dart';
+
+/// True only after Supabase initialized with valid build-time values.
+final Provider<bool> supabaseReadyProvider = Provider<bool>((Ref ref) => false);
+
+final Provider<AuthRepository> authRepositoryProvider = Provider<AuthRepository>(
+  (Ref ref) {
+    if (!ref.watch(supabaseReadyProvider)) {
+      return const UnavailableAuthRepository();
+    }
+    return SupabaseAuthRepository(Supabase.instance.client);
+  },
+);
+
+class AccountController extends Notifier<AccountAuthState> {
+  StreamSubscription<AuthSignal>? _subscription;
+  int _generation = 0;
+  bool _disposed = false;
+
+  @override
+  AccountAuthState build() {
+    final AuthRepository repository = ref.watch(authRepositoryProvider);
+    _disposed = false;
+    _subscription = repository.signals.listen(
+      (AuthSignal signal) {
+        if (signal.passwordRecovery) {
+          state = state.copyWith(recoveryTick: state.recoveryTick + 1);
+        }
+        unawaited(refresh());
+      },
+      onError: (Object _) {
+        // A network error while refreshing the token keeps the user signed in.
+      },
+    );
+    ref.onDispose(() {
+      _disposed = true;
+      unawaited(_subscription?.cancel());
+    });
+    unawaited(refresh());
+    return const AccountAuthState.guest();
+  }
+
+  Future<void> refresh() async {
+    final int generation = ++_generation;
+    try {
+      final AccountAuthState next = await ref
+          .read(authRepositoryProvider)
+          .refresh();
+      if (_disposed || generation != _generation) return;
+      state = next.copyWith(recoveryTick: state.recoveryTick);
+    } on Object {
+      // Keep the last known state when the device is offline.
+    }
+  }
+
+  Future<void> signUp({
+    required String email,
+    required String password,
+    required String username,
+    required String displayName,
+  }) async {
+    await ref
+        .read(authRepositoryProvider)
+        .signUp(
+          email: email,
+          password: password,
+          username: username,
+          displayName: displayName,
+        );
+  }
+
+  Future<void> signIn({
+    required String email,
+    required String password,
+  }) async {
+    await ref
+        .read(authRepositoryProvider)
+        .signInWithPassword(email: email, password: password);
+    await refresh();
+  }
+
+  Future<void> signInWithGoogle() async {
+    await ref.read(authRepositoryProvider).signInWithGoogle();
+    await refresh();
+  }
+
+  Future<void> resendConfirmation(String email) async {
+    await ref.read(authRepositoryProvider).resendConfirmation(email);
+  }
+
+  Future<void> resetPassword(String email) async {
+    await ref.read(authRepositoryProvider).resetPassword(email);
+  }
+
+  Future<void> updatePassword(String password) async {
+    await ref.read(authRepositoryProvider).updatePassword(password);
+  }
+
+  Future<void> createProfile({
+    required String username,
+    required String displayName,
+    required bool ageConfirmed,
+    required bool termsAccepted,
+  }) async {
+    await ref
+        .read(authRepositoryProvider)
+        .createProfile(
+          username: username,
+          displayName: displayName,
+          ageConfirmed: ageConfirmed,
+          termsAccepted: termsAccepted,
+        );
+    await refresh();
+  }
+
+  Future<void> changeUsername(String username) async {
+    final AccountProfile profile = await ref
+        .read(authRepositoryProvider)
+        .changeUsername(username);
+    if (_disposed) return;
+    state = state.copyWith(profile: profile);
+  }
+
+  Future<void> updateProfile({
+    String? displayName,
+    String? bio,
+    List<String>? favoriteGenres,
+    String? country,
+    String? gender,
+    String? avatarUrl,
+    bool clearAvatar = false,
+  }) async {
+    final AccountProfile profile = await ref
+        .read(authRepositoryProvider)
+        .updateProfile(
+          displayName: displayName,
+          bio: bio,
+          favoriteGenres: favoriteGenres,
+          country: country,
+          gender: gender,
+          avatarUrl: avatarUrl,
+          clearAvatar: clearAvatar,
+        );
+    if (_disposed) return;
+    state = state.copyWith(profile: profile);
+  }
+
+  Future<String> uploadAvatar(Uint8List bytes, String contentType) async {
+    final String? uid = state.uid;
+    if (uid == null) throw const AuthFailure('not_authenticated');
+    return ref
+        .read(authRepositoryProvider)
+        .uploadAvatar(uid: uid, bytes: bytes, contentType: contentType);
+  }
+
+  Future<void> removeAvatarObject(String path) async {
+    await ref.read(authRepositoryProvider).removeAvatarObject(path);
+  }
+
+  Future<void> changeEmail(String email) async {
+    await ref.read(authRepositoryProvider).changeEmail(email);
+    await refresh();
+  }
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await ref
+        .read(authRepositoryProvider)
+        .changePassword(
+          currentPassword: currentPassword,
+          newPassword: newPassword,
+        );
+    await refresh();
+  }
+
+  Future<void> linkGoogle() async {
+    await ref.read(authRepositoryProvider).linkGoogle();
+    await refresh();
+  }
+
+  Future<void> unlinkGoogle() async {
+    await ref.read(authRepositoryProvider).unlinkGoogle();
+    await refresh();
+  }
+
+  Future<void> signOut() async {
+    await ref.read(authRepositoryProvider).signOut();
+    if (_disposed) return;
+    state = const AccountAuthState.guest();
+  }
+
+  Future<void> deleteAccount() async {
+    final String? uid = state.uid;
+    await ref.read(authRepositoryProvider).deleteAccount();
+    if (uid != null) {
+      final prefs = ref.read(sharedPreferencesProvider);
+      await prefs.remove('account.onboarded.$uid');
+    }
+    if (_disposed) return;
+    state = const AccountAuthState.guest();
+  }
+
+  bool isOnboarded(String uid) {
+    return ref.read(sharedPreferencesProvider).getBool('account.onboarded.$uid') ??
+        false;
+  }
+
+  Future<void> markOnboarded(String uid) async {
+    await ref
+        .read(sharedPreferencesProvider)
+        .setBool('account.onboarded.$uid', true);
+  }
+
+  void clearRecovery() {
+    if (state.recoveryTick == 0) return;
+    state = state.copyWith(recoveryTick: 0);
+  }
+}
+
+/// True when the user signed in but has not seen the optional first-time step.
+bool needsOnboarding(WidgetRef ref) {
+  final AccountAuthState account = ref.read(accountProvider);
+  final String? uid = account.uid;
+  if (account.status != AccountStatus.authenticated || uid == null) {
+    return false;
+  }
+  return !ref.read(accountProvider.notifier).isOnboarded(uid);
+}
+
+final NotifierProvider<AccountController, AccountAuthState> accountProvider =
+    NotifierProvider<AccountController, AccountAuthState>(AccountController.new);

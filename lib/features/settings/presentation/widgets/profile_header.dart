@@ -6,12 +6,15 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../account/application/account_providers.dart';
+import '../../../account/domain/account_auth_state.dart';
+import '../../../account/domain/account_profile.dart';
+import '../../../account/presentation/widgets/account_avatar.dart';
+import '../../../account/presentation/widgets/auth_widgets.dart';
 import '../../../notifications/application/notifications_providers.dart';
 import '../../application/stats_providers.dart';
-import '../../domain/user_profile.dart';
 import 'stats_card.dart';
 
 class ProfileHeader extends ConsumerWidget {
@@ -21,8 +24,9 @@ class ProfileHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final AppLocalizations l10n = context.l10n;
-    final UserProfile profile = ref.watch(userProfileProvider);
+    final AccountAuthState account = ref.watch(accountProvider);
     final int unread = ref.watch(unreadNotificationsProvider);
+    final bool signedIn = account.status == AccountStatus.authenticated;
 
     return Stack(
       children: <Widget>[
@@ -52,22 +56,10 @@ class ProfileHeader extends ConsumerWidget {
         Column(
           children: <Widget>[
             const SizedBox(height: AppSizes.xxl),
-            _Avatar(profile: profile),
-            const SizedBox(height: AppSizes.lg),
-            Text(
-              profile.username,
-              style: AppTextStyles.body.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: AppSizes.xs),
-            Text(
-              profile.displayName,
-              style: AppTextStyles.display.copyWith(
-                fontSize: 28,
-                color: scheme.onSurface,
-              ),
-            ),
+            if (signedIn)
+              _SignedInHeader(account: account)
+            else
+              const _GuestCard(),
             const SizedBox(height: AppSizes.xl),
             StatsCard(
               readingMinutes: ref.watch(readingMinutesProvider),
@@ -84,45 +76,146 @@ class ProfileHeader extends ConsumerWidget {
   }
 }
 
-class _Avatar extends StatelessWidget {
-  const _Avatar({required this.profile});
+class _SignedInHeader extends StatelessWidget {
+  const _SignedInHeader({required this.account});
 
-  final UserProfile profile;
+  final AccountAuthState account;
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final String? asset = profile.avatarAsset;
+    final AccountProfile? profile = account.profile;
+    final String name = profile != null && profile.displayName.isNotEmpty
+        ? profile.displayName
+        : account.fallbackDisplayName;
+    final String initial = name.trim().isEmpty
+        ? '?'
+        : name.trim().substring(0, 1).toUpperCase();
+    final String handle = profile?.handle ?? '';
 
-    return Container(
-      width: AppSizes.profileAvatarSize,
-      height: AppSizes.profileAvatarSize,
-      padding: const EdgeInsets.all(2.5),
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[AppColors.brandSoft, AppColors.brandDeep],
-        ),
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: scheme.surfaceContainerHigh,
-          border: Border.all(color: scheme.surface, width: 3),
-        ),
-        clipBehavior: Clip.antiAlias,
-        alignment: Alignment.center,
-        child: asset == null
-            ? Text(
-                profile.initial,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => context.push(AppRoutes.profile),
+        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSizes.sm,
+            vertical: AppSizes.xs,
+          ),
+          child: Column(
+            children: <Widget>[
+              AccountAvatar(
+                profile: profile,
+                fallbackInitial: initial,
+                size: AppSizes.profileAvatarSize,
+              ),
+              const SizedBox(height: AppSizes.lg),
+              Text(
+                name,
+                textAlign: TextAlign.center,
                 style: AppTextStyles.display.copyWith(
-                  fontSize: 40,
+                  fontSize: 28,
                   color: scheme.onSurface,
                 ),
-              )
-            : Image.asset(asset, fit: BoxFit.cover),
+              ),
+              if (handle.isNotEmpty) ...<Widget>[
+                const SizedBox(height: AppSizes.xs),
+                Text(
+                  handle,
+                  textAlign: TextAlign.center,
+                  textDirection: TextDirection.ltr,
+                  style: AppTextStyles.body.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GuestCard extends StatelessWidget {
+  const _GuestCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final AppLocalizations l10n = context.l10n;
+
+    return Container(
+      padding: const EdgeInsets.all(AppSizes.lg),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(AppSizes.settingsCardRadius),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHigh,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: scheme.outlineVariant),
+                ),
+                child: Icon(
+                  PhosphorIconsRegular.user,
+                  size: 21,
+                  color: scheme.primary,
+                ),
+              ),
+              const SizedBox(width: AppSizes.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.accountGuestTitle,
+                      style: AppTextStyles.title.copyWith(
+                        fontSize: 15,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.accountGuestSubtitle,
+                      style: AppTextStyles.label.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSizes.lg),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: AuthButton(
+                  label: l10n.authSignIn,
+                  onPressed: () => context.push(AppRoutes.login),
+                ),
+              ),
+              const SizedBox(width: AppSizes.sm),
+              Expanded(
+                child: AuthButton(
+                  label: l10n.authSignUp,
+                  onPressed: () => context.push(AppRoutes.register),
+                  variant: AuthButtonVariant.secondary,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

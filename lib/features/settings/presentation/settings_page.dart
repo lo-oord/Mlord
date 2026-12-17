@@ -1,4 +1,5 @@
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -6,6 +7,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../reader/presentation/widgets/reader_settings_tiles.dart';
 import '../application/cache_providers.dart';
@@ -194,6 +196,16 @@ class _AboutSection extends StatelessWidget {
           title: l10n.appName,
           subtitle: version.isEmpty ? null : l10n.settingsVersion(version),
           showChevron: false,
+        ),
+        SettingsTile(
+          icon: PhosphorIconsRegular.bookOpen,
+          title: l10n.aboutTerms,
+          onTap: () => context.push(AppRoutes.terms),
+        ),
+        SettingsTile(
+          icon: PhosphorIconsRegular.shieldCheck,
+          title: l10n.aboutPrivacy,
+          onTap: () => context.push(AppRoutes.privacy),
         ),
       ],
       footer: version.isEmpty

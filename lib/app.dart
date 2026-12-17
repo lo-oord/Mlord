@@ -6,10 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/l10n/l10n.dart';
+import 'core/router/app_navigation_state.dart';
 import 'core/router/app_router.dart';
+import 'core/router/app_routes.dart';
 import 'core/widgets/overlay_activity_dismisser.dart';
 import 'core/theme/app_scroll_behavior.dart';
 import 'core/theme/app_theme.dart';
+import 'features/account/application/account_providers.dart';
+import 'features/account/domain/account_auth_state.dart';
+import 'features/account/presentation/complete_profile_overlay.dart';
 import 'features/downloads/application/downloads_providers.dart';
 import 'features/notifications/application/notification_bootstrap.dart';
 import 'features/settings/application/cache_providers.dart';
@@ -114,8 +119,20 @@ class _MlordAppState extends ConsumerState<MlordApp>
   Widget build(BuildContext context) {
     final GoRouter router = ref.watch(appRouterProvider);
     final AppSettings settings = ref.watch(settingsProvider);
+    final AccountAuthState account = ref.watch(accountProvider);
     ref.watch(downloadBootstrapProvider);
     ref.watch(notificationBootstrapProvider);
+
+    ref.listen<AccountAuthState>(accountProvider, (
+      AccountAuthState? previous,
+      AccountAuthState next,
+    ) {
+      if (next.recoveryTick > (previous?.recoveryTick ?? 0) &&
+          ref.read(appNavigationStateProvider).splashDone) {
+        ref.read(accountProvider.notifier).clearRecovery();
+        router.push(AppRoutes.resetPassword);
+      }
+    });
 
     // Old source cache beyond the limits is trimmed when the source changes,
     // and the new limit is applied as soon as it is chosen.
@@ -193,6 +210,8 @@ class _MlordAppState extends ConsumerState<MlordApp>
                     );
                   },
                 ),
+                if (account.needsProfile)
+                  CompleteProfileOverlay(state: account),
               ],
             ),
           ),

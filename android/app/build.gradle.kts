@@ -27,7 +27,8 @@ android {
 
     defaultConfig {
         applicationId = "com.mlord.app"
-        minSdk = flutter.minSdkVersion
+        // Auth, secure storage and the photo picker need Android 6+ (API 23).
+        minSdk = maxOf(flutter.minSdkVersion, 24)
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)

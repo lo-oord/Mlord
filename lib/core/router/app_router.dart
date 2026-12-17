@@ -2,6 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/account/presentation/forgot_password_page.dart';
+import '../../features/account/presentation/legal_page.dart';
+import '../../features/account/presentation/login_page.dart';
+import '../../features/account/presentation/onboarding_page.dart';
+import '../../features/account/presentation/profile_page.dart';
+import '../../features/account/presentation/reset_password_page.dart';
+import '../../features/account/presentation/signup_page.dart';
+import '../../features/account/presentation/verify_email_page.dart';
 import '../../features/explore/presentation/explore_page.dart';
 import '../../features/home/presentation/home_shell.dart';
 import '../../features/downloads/presentation/downloads_page.dart';
@@ -122,6 +130,71 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
                 },
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (BuildContext context, GoRouterState state) =>
+            _subPage(path: AppRoutes.login, page: const LoginPage()),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (BuildContext context, GoRouterState state) =>
+            _subPage(path: AppRoutes.register, page: const SignUpPage()),
+      ),
+      GoRoute(
+        path: AppRoutes.verifyEmail,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (BuildContext context, GoRouterState state) => _subPage(
+          path: AppRoutes.verifyEmail,
+          page: VerifyEmailPage(
+            email: state.uri.queryParameters['email'] ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          final Object? extra = state.extra;
+          return _subPage(
+            path: AppRoutes.forgotPassword,
+            page: ForgotPasswordPage(
+              initialEmail: extra is String ? extra : '',
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.resetPassword,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (BuildContext context, GoRouterState state) =>
+            _subPage(path: AppRoutes.resetPassword, page: const ResetPasswordPage()),
+      ),
+      GoRoute(
+        path: AppRoutes.onboarding,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (BuildContext context, GoRouterState state) =>
+            _subPage(path: AppRoutes.onboarding, page: const OnboardingPage()),
+      ),
+      GoRoute(
+        path: AppRoutes.profile,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (BuildContext context, GoRouterState state) =>
+            _subPage(path: AppRoutes.profile, page: const ProfilePage()),
+      ),
+      GoRoute(
+        path: AppRoutes.terms,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (BuildContext context, GoRouterState state) =>
+            _subPage(path: AppRoutes.terms, page: const LegalPage(isPrivacy: false)),
+      ),
+      GoRoute(
+        path: AppRoutes.privacy,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (BuildContext context, GoRouterState state) =>
+            _subPage(path: AppRoutes.privacy, page: const LegalPage(isPrivacy: true)),
       ),
       GoRoute(
         path: AppRoutes.notifications,
