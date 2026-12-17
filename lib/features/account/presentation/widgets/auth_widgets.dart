@@ -286,7 +286,6 @@ class GoogleAuthButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
     return AuthButton(
       label: context.l10n.authContinueGoogle,
       onPressed: onPressed,

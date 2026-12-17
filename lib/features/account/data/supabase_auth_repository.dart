@@ -335,9 +335,9 @@ class SupabaseAuthRepository implements AuthRepository {
     final String? uid = _client.auth.currentUser?.id;
     if (uid == null) throw const AuthFailure('not_authenticated');
     final Map<String, dynamic> values = <String, dynamic>{
-      if (displayName != null) 'display_name': displayName,
-      if (bio != null) 'bio': bio,
-      if (favoriteGenres != null) 'favorite_genres': favoriteGenres,
+      'display_name': ?displayName,
+      'bio': ?bio,
+      'favorite_genres': ?favoriteGenres,
       if (country != null) 'country': country.isEmpty ? null : country,
       if (gender != null) 'gender': gender.isEmpty ? null : gender,
       if (clearAvatar) 'avatar_url': null,
@@ -532,7 +532,7 @@ class SupabaseAuthRepository implements AuthRepository {
       if (code == 'over_email_send_rate_limit' ||
           code == 'over_request_rate_limit' ||
           code == 'rate_limit' ||
-          error.statusCode == 429 ||
+          error.statusCode == '429' ||
           message.contains('rate limit') ||
           message.contains('security purposes')) {
         return const AuthFailure('rate_limited');
