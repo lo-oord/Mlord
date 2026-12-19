@@ -1,0 +1,82 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Public profile of one user. Only its owner can read or write it.
+    // Avatars live in this document (base64) to stay on the free plan.
+    match /profiles/{uid} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasAll(['username', 'display_name', 'created_at', 'username_changed_at'])
+        && request.resource.data.username is string
+        && request.resource.data.username.size() >= 3
+        && request.resource.data.username.size() <= 20
+        && request.resource.data.username.matches('^[a-z0-9_][a-z0-9_.]{1,18}[a-z0-9_]$')
+        && request.resource.data.display_name is string
+        && request.resource.data.display_name.size() > 0
+        && request.resource.data.display_name.size() <= 40
+        && exists(/databases/$(database)/documents/usernames/$(request.resource.data.username))
+        && get(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid
+        && (request.resource.data.get('avatar_base64', null) == null
+            || request.resource.data.avatar_base64.size() < 700000);
+
+      allow update: if isOwner(uid)
+        && request.resource.data.username is string
+        && request.resource.data.username.size() >= 3
+        && request.resource.data.username.size() <= 20
+        && request.resource.data.username.matches('^[a-z0-9_][a-z0-9_.]{1,18}[a-z0-9_]$')
+        && (
+          request.resource.data.username == resource.data.username
+          || (
+            resource.data.username_changed_at == null
+            || request.time >= resource.data.username_changed_at + duration.value(30, 'd')
+          )
+          && exists(/databases/$(database)/documents/usernames/$(request.resource.data.username))
+          && get(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid
+        )
+        && request.resource.data.display_name is string
+        && request.resource.data.display_name.size() > 0
+        && request.resource.data.display_name.size() <= 40
+        && (request.resource.data.get('avatar_base64', null) == null
+            || request.resource.data.avatar_base64.size() < 700000);
+
+      allow delete: if isOwner(uid);
+    }
+
+    // Username reservation: name -> owner uid. Read is public so the sign-up
+    // screen can check availability before an account exists.
+    match /usernames/{name} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Account data synced by the app: settings document, library, progress,
+    // bookmarks, history and daily stats. Each user can only touch own data.
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /{collection}/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // Everything else is denied.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

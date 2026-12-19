@@ -25,6 +25,10 @@ String authErrorMessage(AppLocalizations l10n, Object error) {
         return l10n.authErrorGoogleUnavailable;
       case 'google_config':
         return l10n.authErrorGoogleConfig;
+      case 'google_in_use':
+        return l10n.authErrorGoogleInUse;
+      case 'reauth_required':
+        return l10n.authErrorReauthRequired;
       case 'cancelled':
         return l10n.authErrorCancelled;
       case 'unavailable':
@@ -51,6 +55,12 @@ String authErrorMessage(AppLocalizations l10n, Object error) {
         return l10n.authDisplayNameRequired;
       case 'display_name_too_long':
         return l10n.authDisplayNameTooLong;
+      case 'photo_too_large':
+        return l10n.profilePhotoFailed;
+      case 'signup_disabled':
+        return l10n.authErrorUnavailable;
+      case 'user_banned':
+        return l10n.authErrorUnavailable;
       default:
         return l10n.authErrorUnknown;
     }

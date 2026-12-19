@@ -1,6 +1,5 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 import 'account_profile.dart';
+import 'account_user.dart';
 
 enum AccountStatus {
   /// No session: the app works fully as a guest.
@@ -27,24 +26,22 @@ class AccountAuthState {
   const AccountAuthState.guest() : this(status: AccountStatus.guest);
 
   final AccountStatus status;
-  final User? user;
+  final AccountUser? user;
   final AccountProfile? profile;
 
-  /// Increments on every password-recovery auth event.
+  /// Increments when a password-recovery link asks for a new password.
   final int recoveryTick;
 
   bool get isSignedIn => status != AccountStatus.guest;
   bool get isAuthenticated => status == AccountStatus.authenticated;
   bool get needsProfile => status == AccountStatus.needsProfile;
-  String? get uid => user?.id;
+  String? get uid => user?.uid;
   String? get email => user?.email;
+  bool get emailVerified => user?.emailVerified ?? false;
 
   /// Fallback display name when the profile is not loaded (offline start).
   String get fallbackDisplayName {
-    final String? metaName =
-        user?.userMetadata?['display_name'] as String? ??
-        user?.userMetadata?['full_name'] as String? ??
-        user?.userMetadata?['name'] as String?;
+    final String? metaName = user?.displayName;
     if (metaName != null && metaName.trim().isNotEmpty) return metaName.trim();
     final String mail = user?.email ?? '';
     final int at = mail.indexOf('@');
@@ -53,7 +50,7 @@ class AccountAuthState {
 
   AccountAuthState copyWith({
     AccountStatus? status,
-    User? user,
+    AccountUser? user,
     AccountProfile? profile,
     int? recoveryTick,
     bool clearProfile = false,

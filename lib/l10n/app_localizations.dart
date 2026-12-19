@@ -2419,6 +2419,10 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
 
   String get authErrorGoogleConfig;
 
+  String get authErrorGoogleInUse;
+
+  String get authErrorReauthRequired;
+
   String get authCompleteTitle;
 
   String get authCompleteSubtitle;

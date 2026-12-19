@@ -7,14 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show UserIdentity;
 
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/storage/app_image_cache.dart';
-import '../../../core/supabase/supabase_config.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../../../core/widgets/app_toast.dart';
@@ -99,14 +97,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       );
     }
 
-    final List<String> identities =
-        account.user?.identities
-            ?.map((UserIdentity identity) => identity.provider)
-            .toList(growable: false) ??
-        const <String>[];
+    final Set<String> identities = account.user?.providerIds ?? const <String>{};
     final bool hasEmailIdentity =
-        identities.isEmpty || identities.contains('email');
-    final bool googleLinked = identities.contains('google');
+        identities.isEmpty ||
+        identities.contains('password') ||
+        identities.contains('email');
+    final bool googleLinked =
+        identities.contains('google.com') || identities.contains('google');
     final String genresLabel = profile.favoriteGenres
         .map((String key) => favoriteGenreLabel(l10n, key))
         .join(AppStrings.genresSeparator);
@@ -188,7 +185,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         icon: PhosphorIconsRegular.envelopeSimple,
                         title: l10n.profileEmail,
                         subtitle:
-                            '${_maskEmail(account.email ?? '')} • ${account.user?.emailConfirmedAt != null ? l10n.profileEmailVerified : l10n.profileEmailUnverified}',
+                            '${_maskEmail(account.email ?? '')} • ${account.emailVerified ? l10n.profileEmailVerified : l10n.profileEmailUnverified}',
                         showChevron: false,
                       ),
                       SettingsTile(
@@ -856,8 +853,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   Future<void> _toggleGoogle(bool linked) async {
     if (_googleBusy) return;
     final AppLocalizations l10n = context.l10n;
-    if (!SupabaseConfig.googleEnabled) {
-      AppToast.error(context, l10n.authGoogleNotConfigured);
+    if (!ref.read(firebaseReadyProvider)) {
+      AppToast.error(context, l10n.authErrorUnavailable);
       return;
     }
     if (linked) {
@@ -901,14 +898,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       if (!mounted) return;
       if (failure.code == 'cancelled') {
         return;
-      } else if (failure.code == 'google_unavailable') {
-        AppToast.error(context, l10n.authErrorGoogleUnavailable);
-      } else if (failure.code == 'google_config') {
-        AppToast.error(context, l10n.authErrorGoogleConfig);
       } else if (failure.code == 'last_identity') {
         AppToast.error(context, l10n.authErrorLastIdentity);
       } else {
-        AppToast.error(context, l10n.profileLinkGoogleFailed);
+        AppToast.error(context, authErrorMessage(l10n, failure));
       }
     } on Object catch (error) {
       if (!mounted) return;

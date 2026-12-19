@@ -1,10 +1,11 @@
+import 'dart:convert';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/storage/app_image_cache.dart';
-import '../../../../core/supabase/supabase_config.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/account_profile.dart';
@@ -173,8 +174,25 @@ class AccountAvatar extends StatelessWidget {
     if (url == null || url.isEmpty) return _initial(scheme);
     final int? preset = profile?.presetAvatarIndex;
     if (preset != null) return AvatarPresetView(index: preset);
+    final String? encoded = profile?.avatarBase64;
+    if (encoded != null && encoded.isNotEmpty) {
+      try {
+        return Image.memory(
+          base64Decode(encoded),
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+          errorBuilder:
+              (BuildContext context, Object error, StackTrace? stack) =>
+                  _initial(scheme),
+        );
+      } on FormatException {
+        return _initial(scheme);
+      }
+    }
     if (url.startsWith('http')) return _remote(url, url, scheme);
-    return _remote(SupabaseConfig.avatarPublicUrl(url), url, scheme);
+    return _initial(scheme);
   }
 
   Widget _remote(String imageUrl, String cacheKey, ColorScheme scheme) {

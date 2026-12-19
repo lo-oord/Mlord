@@ -1,10 +1,20 @@
-/// Row of `public.profiles` for the signed-in user.
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
+
+DateTime? _parseDate(Object? value) {
+  if (value is Timestamp) return value.toDate().toUtc();
+  if (value is DateTime) return value.toUtc();
+  if (value is String) return DateTime.tryParse(value);
+  return null;
+}
+
+/// Document `profiles/{uid}` for the signed-in user.
 class AccountProfile {
   const AccountProfile({
     required this.id,
     required this.username,
     required this.displayName,
     this.avatarUrl,
+    this.avatarBase64,
     this.bio = '',
     this.favoriteGenres = const <String>[],
     this.country,
@@ -19,6 +29,7 @@ class AccountProfile {
       username: map['username'] as String? ?? '',
       displayName: map['display_name'] as String? ?? '',
       avatarUrl: map['avatar_url'] as String?,
+      avatarBase64: map['avatar_base64'] as String?,
       bio: map['bio'] as String? ?? '',
       favoriteGenres:
           (map['favorite_genres'] as List<dynamic>?)
@@ -27,10 +38,8 @@ class AccountProfile {
           const <String>[],
       country: map['country'] as String?,
       gender: map['gender'] as String?,
-      createdAt: DateTime.tryParse(map['created_at'] as String? ?? ''),
-      usernameChangedAt: DateTime.tryParse(
-        map['username_changed_at'] as String? ?? '',
-      ),
+      createdAt: _parseDate(map['created_at']),
+      usernameChangedAt: _parseDate(map['username_changed_at']),
     );
   }
 
@@ -38,8 +47,11 @@ class AccountProfile {
   final String username;
   final String displayName;
 
-  /// Storage object path `{uid}/file` or preset key `preset:N`.
+  /// Preset key `preset:N` or the marker `firestore` for an uploaded image.
   final String? avatarUrl;
+
+  /// Base64 JPEG stored inside the profile document (free plan, no Storage).
+  final String? avatarBase64;
   final String bio;
   final List<String> favoriteGenres;
   final String? country;
@@ -57,12 +69,19 @@ class AccountProfile {
     return name.substring(0, 1).toUpperCase();
   }
 
-  bool get isPresetAvatar => avatarUrl != null && avatarUrl!.startsWith('preset:');
+  bool get isPresetAvatar =>
+      avatarUrl != null && avatarUrl!.startsWith('preset:');
 
-  /// Storage object path when the avatar is an uploaded image.
+  bool get hasUploadedAvatar =>
+      avatarBase64 != null && avatarBase64!.isNotEmpty;
+
+  /// Marker returned by [uploadAvatar] when an image is set.
   String? get storageAvatarPath {
     final String? url = avatarUrl;
-    if (url == null || url.isEmpty || url.startsWith('preset:') || url.startsWith('http')) {
+    if (url == null ||
+        url.isEmpty ||
+        url.startsWith('preset:') ||
+        url.startsWith('http')) {
       return null;
     }
     return url;

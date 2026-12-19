@@ -1,24 +1,28 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/storage/preferences_provider.dart';
-import '../data/supabase_auth_repository.dart';
+import '../data/firebase_auth_repository.dart';
 import '../domain/account_auth_state.dart';
 import '../domain/account_profile.dart';
 import '../domain/auth_repository.dart';
 
-/// True only after Supabase initialized with valid build-time values.
-final Provider<bool> supabaseReadyProvider = Provider<bool>((Ref ref) => false);
+/// True only after Firebase initialized with google-services.json.
+final Provider<bool> firebaseReadyProvider = Provider<bool>((Ref ref) => false);
 
 final Provider<AuthRepository> authRepositoryProvider = Provider<AuthRepository>(
   (Ref ref) {
-    if (!ref.watch(supabaseReadyProvider)) {
+    if (!ref.watch(firebaseReadyProvider)) {
       return const UnavailableAuthRepository();
     }
-    return SupabaseAuthRepository(Supabase.instance.client);
+    return FirebaseAuthRepository(
+      FirebaseAuth.instance,
+      FirebaseFirestore.instance,
+    );
   },
 );
 
@@ -53,6 +57,13 @@ class AccountController extends Notifier<AccountAuthState> {
   Future<void> refresh() async {
     final int generation = ++_generation;
     try {
+      if (ref.read(firebaseReadyProvider)) {
+        try {
+          await FirebaseAuth.instance.currentUser?.reload();
+        } on Object {
+          // Offline: use the cached user state.
+        }
+      }
       final AccountAuthState next = await ref
           .read(authRepositoryProvider)
           .refresh();
@@ -77,6 +88,7 @@ class AccountController extends Notifier<AccountAuthState> {
           username: username,
           displayName: displayName,
         );
+    await refresh();
   }
 
   Future<void> signIn({
@@ -158,9 +170,12 @@ class AccountController extends Notifier<AccountAuthState> {
   Future<String> uploadAvatar(Uint8List bytes, String contentType) async {
     final String? uid = state.uid;
     if (uid == null) throw const AuthFailure('not_authenticated');
-    return ref
+    final String path = await ref
         .read(authRepositoryProvider)
         .uploadAvatar(uid: uid, bytes: bytes, contentType: contentType);
+    // Refresh the cached profile so the new image shows immediately.
+    await refresh();
+    return path;
   }
 
   Future<void> removeAvatarObject(String path) async {

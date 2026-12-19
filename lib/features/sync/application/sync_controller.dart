@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/storage/preferences_provider.dart';
 import '../../account/domain/account_auth_state.dart';
@@ -118,7 +117,7 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
   /// Called by the app when the account state changes.
   void handleAccount(AccountAuthState account) {
     if (_disposed) return;
-    final String? uid = account.user?.id;
+    final String? uid = account.uid;
     if (account.status != AccountStatus.authenticated || uid == null) {
       _stopForGuest();
       return;
@@ -147,7 +146,7 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
     _rerun = false;
     _clockSynced = false;
     _firstSyncAnnounced = false;
-    _api = SyncRemoteApi(Supabase.instance.client);
+    _api = SyncRemoteApi();
     _meta = _store.readMeta();
     _outbox = _store.readOutbox();
     _syncEnabled = _store.enabledFor(uid);

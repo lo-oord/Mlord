@@ -21,7 +21,7 @@ class AuthSignal {
 }
 
 /// Contract for every auth and account action. The UI and future sync code
-/// depend only on this interface, never on Supabase types.
+/// depend only on this interface, never on backend types.
 abstract interface class AuthRepository {
   Stream<AuthSignal> get signals;
 
@@ -94,7 +94,7 @@ abstract interface class AuthRepository {
   Future<void> unlinkGoogle();
 }
 
-/// Used when build-time Supabase keys are missing or initialization failed.
+/// Used when Firebase initialization failed.
 /// The app keeps working as a guest and every action shows a clear message.
 class UnavailableAuthRepository implements AuthRepository {
   const UnavailableAuthRepository();

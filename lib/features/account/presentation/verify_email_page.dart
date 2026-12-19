@@ -30,6 +30,7 @@ class VerifyEmailPage extends ConsumerStatefulWidget {
 class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
   Timer? _timer;
   Timer? _advanceTimer;
+  Timer? _pollTimer;
   int _cooldown = 0;
   bool _busy = false;
   bool _advancing = false;
@@ -48,12 +49,20 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
       if (!mounted) return;
       _advanceIfVerified(ref.read(accountProvider));
     });
+    _pollTimer = Timer.periodic(const Duration(seconds: 4), (Timer timer) {
+      if (!mounted || _advancing) {
+        timer.cancel();
+        return;
+      }
+      unawaited(ref.read(accountProvider.notifier).refresh());
+    });
   }
 
   @override
   void dispose() {
     _timer?.cancel();
     _advanceTimer?.cancel();
+    _pollTimer?.cancel();
     super.dispose();
   }
 
@@ -63,6 +72,7 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
         state.status == AccountStatus.needsProfile) {
       _advancing = true;
       _timer?.cancel();
+      _pollTimer?.cancel();
       unawaited(AppHaptics.success());
       setState(() => _verified = true);
       _advanceTimer = Timer(const Duration(milliseconds: 650), () {

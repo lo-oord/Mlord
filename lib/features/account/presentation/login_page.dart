@@ -10,7 +10,6 @@ import '../../../core/constants/app_sizes.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/storage/preferences_provider.dart';
-import '../../../core/supabase/supabase_config.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/widgets/app_toast.dart';
@@ -18,6 +17,7 @@ import '../application/account_providers.dart';
 import '../application/auth_error_messages.dart';
 import '../application/auth_validators.dart';
 import '../data/login_attempt_guard.dart';
+import '../domain/account_auth_state.dart';
 import '../domain/auth_repository.dart';
 import 'widgets/auth_widgets.dart';
 
@@ -162,6 +162,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     unawaited(AppHaptics.success());
     await _saveLastEmail();
     if (!mounted) return;
+    final AccountAuthState account = ref.read(accountProvider);
+    if (account.status == AccountStatus.unverified) {
+      final String email = account.email ?? _email.text.trim();
+      context.pushReplacement(
+        '${AppRoutes.verifyEmail}?email=${Uri.encodeQueryComponent(email)}',
+      );
+      return;
+    }
     if (needsOnboarding(ref)) {
       context.pushReplacement(AppRoutes.onboarding);
       return;
@@ -213,10 +221,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Future<void> _google() async {
     if (_busy || _googleBusy || _locked) return;
     final AppLocalizations l10n = context.l10n;
-    if (!SupabaseConfig.googleEnabled) {
-      AppToast.error(context, l10n.authGoogleNotConfigured);
-      return;
-    }
     FocusScope.of(context).unfocus();
     setState(() => _googleBusy = true);
     try {
