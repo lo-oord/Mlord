@@ -100,9 +100,7 @@ class FirebaseAuthRepository implements AuthRepository {
         user.uid,
       ).get();
       Map<String, dynamic>? data = doc.data();
-      if (data == null) {
-        data = await _migrateLegacyProfile(user);
-      }
+      data ??= await _migrateLegacyProfile(user);
       if (data != null) {
         profile = AccountProfile.fromMap(<String, dynamic>{
           ...data,

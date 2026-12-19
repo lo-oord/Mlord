@@ -9,7 +9,6 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
-import '../../../core/storage/app_image_cache.dart';
 import '../../../core/storage/preferences_provider.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_state_view.dart';
@@ -250,16 +249,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     };
   }
 
-  Future<void> _evictAvatar(String path) async {
-    try {
-      await AppImageCache.manager.removeFile('avatar:$path');
-    } on Object {
-      // The old file is gone; a stale cache entry is harmless.
-    }
-    PaintingBinding.instance.imageCache.clear();
-    PaintingBinding.instance.imageCache.clearLiveImages();
-  }
-
   Future<void> _openAvatarSheet() async {
     if (_avatarBusy) return;
     final ColorScheme scheme = Theme.of(context).colorScheme;
@@ -456,7 +445,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     int maxLength = 30,
     int maxLines = 1,
     String? hint,
-    String? Function(String value)? validator,
+    bool Function(String value)? validator,
     String? Function(String value)? errorText,
   }) async {
     final TextEditingController controller = TextEditingController(

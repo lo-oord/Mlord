@@ -65,7 +65,7 @@ bool canRegisterWithBirthDate(DateTime? birthDate, {DateTime? now}) {
 
 /// Years offered by the picker, newest first.
 List<int> birthDateYears({DateTime? now}) {
-  final int current = (now ?? DateTime.now()).local.year;
+  final int current = (now ?? DateTime.now()).toLocal().year;
   return <int>[
     for (int year = current; year >= current - oldestAccountAge; year--) year,
   ];
