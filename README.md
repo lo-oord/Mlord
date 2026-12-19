@@ -1,68 +1,71 @@
 # Mlord
 
-تطبيق قراءة مانجا مبني بـ Flutter.
+تطبيق قراءة مانجا بـ Flutter: تصفح المصادر، قراءة الفصول، مكتبة محلية مع مزامنة اختيارية، تنزيلات للقراءة دون اتصال، إشعارات للفصول الجديدة، وإعدادات قراءة وعرض.
 
-## التشغيل
+## المتطلبات
 
-```bash
-flutter pub get
-flutter run
+- Flutter 3.50.3 (Dart 3.14.3) — مثبت في الـ workflow.
+- Java 17+ (الـ workflow يستخدم Java 21).
+- Android SDK 24+ للتشغيل؛ البناء يتم في GitHub Actions.
+
+## التشغيل والبناء
+
+لا يلزم بناء محلي. يكفي الدفع إلى `main` ليعمل workflow البناء:
+
+1. `flutter pub get`
+2. `flutter analyze` (صفر تحذيرات)
+3. اختبارات المنطق النقي (لا تمنع بناء الـ APK)
+4. `flutter build apk --release --split-per-abi`
+5. التحقق من شهادة التوقيع الثابتة ورفع ملفات APK كـ Artifacts.
+
+للتشغيل محليًا أثناء التطوير: `flutter pub get` ثم `flutter run`، مع وضع `google-services.json` و`android/key.properties` محليًا (كلاهما غير متتبع).
+
+## هيكل المشروع
+
+```
+lib/
+  app.dart              جذر التطبيق والثيم واللغة والتنقل والتغطيات
+  main.dart             التهيئة المبكرة ثم تأجيل الخدمات الثقيلة
+  core/
+    constants/          أحجام وثوابت مشتركة
+    diagnostics/        سجل تشخيصي حلقي وقياس زمن البدء
+    domain/             نماذج مشتركة (Manga, SourceRef, ...)
+    firebase/           إعداد Firebase
+    l10n/               نصوص ar/en
+    router/             مسارات go_router
+    services/           خدمات مشتركة (الاتصال الذكي)
+    storage/            تفضيلات وكاش الصور
+    theme/              ألوان وأنماط وثيمات (داكن/أسود/فاتح)
+    tokens/             توكنات التصميم (مسافات، حواف، مدد، ...)
+    utils/              تنسيق أرقام وتواريخ ومشاركة
+    widgets/            مكونات مشتركة (بطاقات، حالات، نوافذ، Toast)
+  features/<feature>/
+    application/        مزودات Riverpod والمنطق
+    data/               التخزين والمصادر والتنفيذ
+    domain/             النماذج والواجهات
+    presentation/       الشاشات والويدجتات
 ```
 
-## البناء
-
-```bash
-flutter build apk --release
-```
-
-يبني GitHub Actions ملف APK تلقائيًا عند كل دفع إلى `main` ويرفعه كـ Artifact باسم `Mlord-release.apk`.
-
-## الهيكل
-
-Feature-first Clean Architecture: `lib/core` للثيم والثوابت والتنقل والمكونات المشتركة، و`lib/features` لكل شاشة.
-
-- الحزمة: `com.mlord.app`
-- Flutter 3.50.3 / Dart 3.14.3، Material 3، الوضع الداكن افتراضيًا.
+الميزات مستقلة عن بعضها، وما تشترك به يوضع في `core`. التفاصيل في [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## إضافة مصدر جديد
 
 المصادر تُسجَّل في `SourceRegistry` وتُنفّذ واجهة `MangaSource` فقط:
 
-1. أنشئ ملفًا واحدًا في `lib/features/sources/data/` ينفّذ `MangaSource`
-   (الدوال: `fetchLatestManga`, `search`, `fetchMeta`, `fetchDetails`,
-   `getChapters`, `getPages`) ويضع `SourceInfo` و`SourceCapabilities`.
-2. أضف سطر تسجيل واحد في `SourceRegistry.registerDefaults`.
+1. أنشئ ملف `<id>_source.dart` في `lib/features/sources/data/` ينفّذ `MangaSource`
+   (`fetchLatestManga`, `search`, `fetchMeta`, `fetchDetails`, `getChapters`, `getPages`)
+   ويستخدم `SourceHttp` للمهلات وإعادة المحاولة وحد الطلبات، ويعلن `SourceInfo` و`SourceCapabilities`.
+2. أضف شعار المصدر في `assets/sources/<id>.png`.
+3. أضف سطر تسجيل واحد في `SourceRegistry.registerDefaults`.
+4. أضف اختبار تحقق في `test/sources/<id>_smoke_test.dart` يستخدم `SmokeRun` و`verifyImage`، وشغّله في مهمة مستقلة لا تمنع بناء التطبيق.
 
-لا تحتاج أي شاشة أو Repository إلى تعديل. كل عمل يُعرَّف بـ`sourceId|mangaId`،
-وكل البيانات المحفوظة تحمل معرّف مصدرها، لذلك يبقى التصفح لمصدر واحد نشط
-بينما تعمل المكتبة والتنزيلات والقارئ لأي مصدر مسجّل حتى لو كان معطّلًا.
+الشاشات لا تحتاج أي تعديل. كل عمل يُعرَّف بـ`sourceId|mangaId` وتحمل كل البيانات المحفوظة معرّف مصدرها. شروط إشعارات الفصول الجديدة: معرّفات فصول ثابتة، رقم الفصل وتاريخ النشر عند توفرهما، وفصول مرتبة.
 
-### شرط إشعارات الفصول الجديدة
+## الأسرار المطلوبة في GitHub
 
-أي مصدر جديد يعمل تلقائيًا مع إشعارات الفصول الجديدة بشرط أن يطبّق
-`getChapters` و`fetchChapters` صحيحًا:
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
 
-- يرجع الفصول بمعرّفات ثابتة لا تتغير بين الطلبات (الرقم هو المعرّف هنا).
-- يرجع رقم الفصل وتاريخ النشر عند توفرهما.
-- يرجع الفصول مرتبة، والفصول الجديدة برقم أعلى من أعلى رقم معروف أو بتاريخ نشر حديث.
-
-منطق الإشعارات يمر عبر واجهة `MangaSource` فقط ولا يعتمد على مصدر بعينه،
-ويقرأ من مصدر العمل الأصلي حتى لو كان معطّلًا للتصفح.
-
-### قائمة تحقق عملية لإضافة مصدر
-
-- [ ] ملف `<id>_source.dart` ينفّذ `MangaSource`، ويستخدم `SourceHttp` من `source_net.dart`
-      للمهلات وإعادة المحاولة وحد الطلبات المتزامنة (3 لكل مصدر)، والتحليل دفاعي بلا استثناءات.
-- [ ] `getLatest` يرجع صفحة أحدث من التالية بترتيب المصدر نفسه، و`search` يطبق الفلاتر
-      التي يعلنها `SourceCapabilities` فقط.
-- [ ] الشعار المحلي في `assets/sources/<id>.png` (المجلد مضاف إلى `pubspec.yaml`)،
-      و`SourceInfo` مضاف إلى `AppSources.all`، وسطر تسجيل في `SourceRegistry.registerDefaults`.
-- [ ] `imageHeaders` تحتوي الترويسات التي تحتاجها الصور والتنزيل والإشعارات.
-- [ ] اختبار تحقق في `test/sources/<id>_smoke_test.dart` يختبر على الشبكة الحقيقية:
-      `getLatest` لصفحتين، `search`، `fetchDetails`، `getChapters` لعمل فوق 20 فصلًا،
-      `getPages`، ثم طلب أول صورة بالترويسات والتأكد من 200 و`Content-Type` صورة.
-      استخدم `SmokeRun` و`verifyImage` من `test/sources/smoke_support.dart`.
-- [ ] اختبارات التحقق تعمل في مهمة مستقلة في GitHub Actions ولا تمنع بناء التطبيق.
-- [ ] `flutter analyze` بلا تحذيرات، واختبار التحقق ناجح.
-
-كل الكاش مستقل لكل مصدر لأن مفاتيحه تضم `sourceId` (التفاصيل والميتا والصفحات).
+`android/app/google-services.json` ليس سرًّا ويُشحن مع المستودع. لا ترفع `key.properties` ولا ملفات `*.jks`.

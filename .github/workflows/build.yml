@@ -19,6 +19,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: 'gradle'
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2.24.0
@@ -94,6 +95,19 @@ jobs:
         with:
           name: auth-test-log
           path: auth-test.log
+          if-no-files-found: ignore
+
+      - name: Run core logic tests
+        continue-on-error: true
+        run: |
+          flutter test test/core_logic_test.dart --reporter expanded 2>&1 | tee core-test.log
+
+      - name: Upload core test log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: core-test-log
+          path: core-test.log
           if-no-files-found: ignore
 
       - name: Build release APKs
