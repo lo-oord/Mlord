@@ -724,7 +724,7 @@ class FirebaseAuthRepository implements AuthRepository {
     if (error is AuthFailure) return error;
     if (error is FirebaseException && error.plugin == 'cloud_firestore') {
       final String code = error.code;
-      final String text = '${error.message ?? ''}'.toLowerCase();
+      final String text = (error.message ?? '').toLowerCase();
       if (code == 'permission-denied' || text.contains('permission')) {
         if (text.contains('username_taken')) {
           return const AuthFailure('username_taken');
