@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../tokens/app_tokens.dart';
 import 'app_colors.dart';
 import 'app_semantic_colors.dart';
 import 'app_text_styles.dart';
@@ -110,8 +111,8 @@ abstract final class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.xl)),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
