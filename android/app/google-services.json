@@ -8,12 +8,25 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:671345839419:android:b9544f625b074f43e3bb1e",
+        "mobilesdk_app_id": "1:671345839419:android:c652e350dd5f7ed9e3bb1e",
         "android_client_info": {
-          "package_name": "app.mlord.com"
+          "package_name": "com.mlord.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "671345839419-cgf27gg1fqged4ghn9svcb7hc3emvp20.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mlord.app",
+            "certificate_hash": "f83a8646bcd28c658fa3b4e80b0646dc5f91a4c3"
+          }
+        },
+        {
+          "client_id": "671345839419-mij36qt6i858td0nv6tj32klt099j9j3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDVZ9iSZFaeyPN4S0BgVhfQgJrd7CmW000"
@@ -21,7 +34,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "671345839419-mij36qt6i858td0nv6tj32klt099j9j3.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

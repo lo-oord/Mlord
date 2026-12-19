@@ -1,10 +1,17 @@
 /// Options that are not inside google-services.json.
 abstract final class FirebaseConfig {
-  /// Web OAuth client ID of the Firebase project (client_type 3).
-  /// Optional: when empty, Google sign-in uses the Firebase browser flow.
-  static const String googleWebClientId = String.fromEnvironment(
+  static const String _envWebClientId = String.fromEnvironment(
     'GOOGLE_WEB_CLIENT_ID',
   );
+
+  /// Web OAuth client ID of the Firebase project (client_type 3).
+  /// This ID is public and also listed in google-services.json.
+  static const String _webClientId =
+      '671345839419-mij36qt6i858td0nv6tj32klt099j9j3.apps.googleusercontent.com';
+
+  static const String googleWebClientId = _envWebClientId.isNotEmpty
+      ? _envWebClientId
+      : _webClientId;
 
   static bool get googleNativeEnabled => googleWebClientId.isNotEmpty;
 
