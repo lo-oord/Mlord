@@ -43,6 +43,7 @@ dependencies:
   cloud_firestore: 7.3.0
   google_sign_in: 7.2.0
   flutter_secure_storage: 11.2.0
+  local_auth: 3.0.2
   image_picker: 1.2.4
   image_cropper: 14.0.0
   flutter_image_compress: 2.5.1

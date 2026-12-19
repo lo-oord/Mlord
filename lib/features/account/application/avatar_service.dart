@@ -8,9 +8,11 @@ import 'package:image_picker/image_picker.dart';
 import '../domain/auth_repository.dart';
 
 /// Picks an image from the gallery, crops it as a circle, then compresses it
-/// to about 512x512 JPEG below 300 KB.
+/// to 256x256 JPEG below 70 KB so the data URL stays under 100 KB.
 class AvatarService {
   const AvatarService();
+
+  static const int _maxBytes = 70 * 1024;
 
   Future<Uint8List?> pickAndPrepare({required String cropTitle}) async {
     final XFile? picked;
@@ -36,8 +38,8 @@ class AvatarService {
       cropped = await ImageCropper().cropImage(
         sourcePath: picked.path,
         aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
-        maxWidth: 512,
-        maxHeight: 512,
+        maxWidth: 256,
+        maxHeight: 256,
         compressFormat: ImageCompressFormat.jpg,
         compressQuality: 88,
         uiSettings: <PlatformUiSettings>[
@@ -65,22 +67,22 @@ class AvatarService {
       final Uint8List source = await File(cropped.path).readAsBytes();
       Uint8List result = await FlutterImageCompress.compressWithList(
         source,
-        minWidth: 512,
-        minHeight: 512,
+        minWidth: 256,
+        minHeight: 256,
         quality: 82,
         format: CompressFormat.jpeg,
       );
-      for (final int quality in <int>[70, 60, 50, 40]) {
-        if (result.length <= 300 * 1024) break;
+      for (final int quality in <int>[70, 60, 50, 40, 30]) {
+        if (result.length <= _maxBytes) break;
         result = await FlutterImageCompress.compressWithList(
           source,
-          minWidth: 512,
-          minHeight: 512,
+          minWidth: 256,
+          minHeight: 256,
           quality: quality,
           format: CompressFormat.jpeg,
         );
       }
-      if (result.length > 1024 * 1024) {
+      if (result.length > _maxBytes) {
         throw const AuthFailure('photo_too_large');
       }
       return result;

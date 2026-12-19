@@ -5,6 +5,8 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/domain/source_ref.dart';
 
 import '../../../../core/utils/app_haptics.dart';
+import '../../../account/application/account_providers.dart';
+import '../../../account/presentation/widgets/guest_library_prompt.dart';
 import '../../domain/library_entry.dart';
 import '../../application/library_providers.dart';
 import '../library_actions.dart';
@@ -88,6 +90,10 @@ class _LibraryActionButtonState extends ConsumerState<LibraryActionButton> {
         child: InkWell(
           onTap: () async {
             AppHaptics.tap();
+            if (!ref.read(canUseLibraryProvider)) {
+              await showGuestLibraryPrompt(context);
+              return;
+            }
             if (saved) {
               removeMangaFromLibrary(
                 context: context,

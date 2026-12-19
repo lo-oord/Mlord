@@ -8,8 +8,10 @@ import '../../features/account/presentation/login_page.dart';
 import '../../features/account/presentation/onboarding_page.dart';
 import '../../features/account/presentation/profile_page.dart';
 import '../../features/account/presentation/reset_password_page.dart';
+import '../../features/account/presentation/security_page.dart';
 import '../../features/account/presentation/signup_page.dart';
 import '../../features/account/presentation/verify_email_page.dart';
+import '../../features/account/presentation/welcome_page.dart';
 import '../../features/explore/presentation/explore_page.dart';
 import '../../features/home/presentation/home_shell.dart';
 import '../../features/downloads/presentation/downloads_page.dart';
@@ -132,6 +134,12 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: AppRoutes.welcome,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (BuildContext context, GoRouterState state) =>
+            _subPage(path: AppRoutes.welcome, page: const WelcomePage()),
+      ),
+      GoRoute(
         path: AppRoutes.login,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (BuildContext context, GoRouterState state) =>
@@ -183,6 +191,12 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (BuildContext context, GoRouterState state) =>
             _subPage(path: AppRoutes.profile, page: const ProfilePage()),
+      ),
+      GoRoute(
+        path: AppRoutes.security,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (BuildContext context, GoRouterState state) =>
+            _subPage(path: AppRoutes.security, page: const SecurityPage()),
       ),
       GoRoute(
         path: AppRoutes.terms,

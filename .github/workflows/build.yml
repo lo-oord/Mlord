@@ -83,6 +83,19 @@ jobs:
           path: sync-test.log
           if-no-files-found: ignore
 
+      - name: Run auth logic tests
+        continue-on-error: true
+        run: |
+          flutter test test/auth_logic_test.dart --reporter expanded 2>&1 | tee auth-test.log
+
+      - name: Upload auth test log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: auth-test-log
+          path: auth-test.log
+          if-no-files-found: ignore
+
       - name: Build release APKs
         id: build
         continue-on-error: true

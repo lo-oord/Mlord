@@ -20,7 +20,6 @@ import '../domain/account_profile.dart';
 import '../domain/auth_repository.dart';
 import 'widgets/account_avatar.dart';
 import 'widgets/auth_widgets.dart';
-import 'widgets/genre_selector.dart';
 
 /// Optional one-time step after the first successful sign-in: avatar, favorite
 /// genres and bio. Both actions can be skipped safely.
@@ -33,7 +32,6 @@ class OnboardingPage extends ConsumerStatefulWidget {
 
 class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   final TextEditingController _bio = TextEditingController();
-  Set<String> _genres = <String>{};
   bool _initialized = false;
   bool _busy = false;
   bool _uploading = false;
@@ -48,7 +46,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     if (_initialized || profile == null) return;
     _initialized = true;
     _bio.text = profile.bio;
-    _genres = profile.favoriteGenres.toSet();
   }
 
   Future<void> _uploadPhoto() async {
@@ -139,18 +136,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     try {
       if (save) {
         final String bio = _bio.text.trim();
-        final List<String> genres = favoriteGenreKeys
-            .where((String key) => _genres.contains(key))
-            .toList(growable: false);
-        final bool genresChanged = !_sameGenres(profile.favoriteGenres, genres);
-        final bool bioChanged = bio != profile.bio;
-        if (genresChanged || bioChanged) {
+        if (bio != profile.bio) {
           await ref
               .read(accountProvider.notifier)
-              .updateProfile(
-                bio: bioChanged ? bio : null,
-                favoriteGenres: genresChanged ? genres : null,
-              );
+              .updateProfile(bio: bio);
         }
       }
       await ref.read(accountProvider.notifier).markOnboarded(uid);
@@ -162,15 +151,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-  }
-
-  bool _sameGenres(List<String> a, List<String> b) {
-    if (a.length != b.length) return false;
-    final Set<String> left = a.toSet();
-    for (final String item in b) {
-      if (!left.contains(item)) return false;
-    }
-    return true;
   }
 
   @override
@@ -272,22 +252,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                               : () => _selectPreset(preset.index),
                         ),
                     ],
-                  ),
-                  const SizedBox(height: AppSizes.xxl),
-                  Text(
-                    l10n.onboardingGenres,
-                    style: AppTextStyles.title.copyWith(
-                      fontSize: 16,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: AppSizes.md),
-                  GenreSelector(
-                    selected: _genres,
-                    onChanged: (Set<String> next) {
-                      if (_uploading || _busy) return;
-                      setState(() => _genres = next);
-                    },
                   ),
                   const SizedBox(height: AppSizes.xxl),
                   Text(

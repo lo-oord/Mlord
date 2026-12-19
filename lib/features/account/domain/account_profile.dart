@@ -7,7 +7,20 @@ DateTime? _parseDate(Object? value) {
   return null;
 }
 
-/// Document `profiles/{uid}` for the signed-in user.
+const String _photoPrefix = 'data:image/';
+
+String? _photoBase64(Object? value) {
+  if (value is! String || value.isEmpty) return null;
+  if (!value.startsWith(_photoPrefix)) return value;
+  final int comma = value.indexOf(',');
+  if (comma < 0 || comma + 1 >= value.length) return null;
+  return value.substring(comma + 1);
+}
+
+/// Document `users/{uid}` of the signed-in user.
+///
+/// Reads the current camelCase schema and the old `profiles/{uid}` schema so
+/// existing accounts keep working during the migration.
 class AccountProfile {
   const AccountProfile({
     required this.id,
@@ -16,30 +29,43 @@ class AccountProfile {
     this.avatarUrl,
     this.avatarBase64,
     this.bio = '',
-    this.favoriteGenres = const <String>[],
+    this.birthDate,
     this.country,
     this.gender,
     this.createdAt,
     this.usernameChangedAt,
+    this.provider,
+    this.profileComplete = true,
   });
 
   factory AccountProfile.fromMap(Map<String, dynamic> map) {
+    final Object? rawPhoto = map['photo'] ?? map['avatar_base64'];
+    final String? avatarPreset = map['avatarPreset'] as String?;
+    String? avatarUrl = map['avatar_url'] as String?;
+    final String? avatarBase64 =
+        avatarPreset != null ? null : _photoBase64(rawPhoto);
+    if (avatarPreset != null) {
+      avatarUrl = avatarPreset;
+    } else if (avatarBase64 != null && avatarUrl == null) {
+      avatarUrl = 'firestore';
+    }
     return AccountProfile(
       id: map['id'] as String? ?? '',
       username: map['username'] as String? ?? '',
-      displayName: map['display_name'] as String? ?? '',
-      avatarUrl: map['avatar_url'] as String?,
-      avatarBase64: map['avatar_base64'] as String?,
+      displayName: map['displayName'] as String? ??
+          map['display_name'] as String? ??
+          '',
+      avatarUrl: avatarUrl,
+      avatarBase64: avatarBase64,
       bio: map['bio'] as String? ?? '',
-      favoriteGenres:
-          (map['favorite_genres'] as List<dynamic>?)
-              ?.whereType<String>()
-              .toList(growable: false) ??
-          const <String>[],
+      birthDate: _parseDate(map['birthDate'] ?? map['birth_date']),
       country: map['country'] as String?,
       gender: map['gender'] as String?,
-      createdAt: _parseDate(map['created_at']),
-      usernameChangedAt: _parseDate(map['username_changed_at']),
+      createdAt: _parseDate(map['createdAt'] ?? map['created_at']),
+      usernameChangedAt:
+          _parseDate(map['usernameChangedAt'] ?? map['username_changed_at']),
+      provider: map['provider'] as String?,
+      profileComplete: map['profileComplete'] as bool? ?? true,
     );
   }
 
@@ -53,11 +79,17 @@ class AccountProfile {
   /// Base64 JPEG stored inside the profile document (free plan, no Storage).
   final String? avatarBase64;
   final String bio;
-  final List<String> favoriteGenres;
+  final DateTime? birthDate;
+
+  /// ISO 3166-1 alpha-2 country code.
   final String? country;
   final String? gender;
   final DateTime? createdAt;
   final DateTime? usernameChangedAt;
+
+  /// `password` or `google`.
+  final String? provider;
+  final bool profileComplete;
 
   String get handle => '@$username';
 
@@ -74,6 +106,8 @@ class AccountProfile {
 
   bool get hasUploadedAvatar =>
       avatarBase64 != null && avatarBase64!.isNotEmpty;
+
+  bool get hasPhoto => isPresetAvatar || hasUploadedAvatar;
 
   /// Marker returned by [uploadAvatar] when an image is set.
   String? get storageAvatarPath {

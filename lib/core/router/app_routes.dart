@@ -2,6 +2,7 @@ import '../utils/format.dart';
 
 abstract final class AppRoutes {
   static const String splash = '/';
+  static const String welcome = '/welcome';
   static const String latest = '/latest';
   static const String explore = '/explore';
   static const String library = '/library';
@@ -15,6 +16,7 @@ abstract final class AppRoutes {
   static const String resetPassword = '/account/reset-password';
   static const String onboarding = '/account/onboarding';
   static const String profile = '/account/profile';
+  static const String security = '/account/security';
   static const String terms = '/account/terms';
   static const String privacy = '/account/privacy';
 

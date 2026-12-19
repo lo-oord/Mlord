@@ -20,8 +20,8 @@ class AuthSignal {
   final bool passwordRecovery;
 }
 
-/// Contract for every auth and account action. The UI and future sync code
-/// depend only on this interface, never on backend types.
+/// Contract for every auth and account action. The UI and sync code depend
+/// only on this interface, never on backend types.
 abstract interface class AuthRepository {
   Stream<AuthSignal> get signals;
 
@@ -34,6 +34,10 @@ abstract interface class AuthRepository {
     required String password,
     required String username,
     required String displayName,
+    required DateTime birthDate,
+    String? country,
+    String? gender,
+    required bool termsAccepted,
   });
 
   Future<void> signInWithPassword({
@@ -51,6 +55,9 @@ abstract interface class AuthRepository {
 
   Future<void> signOut();
 
+  /// Re-enters the current password for sensitive actions.
+  Future<void> reauthenticateWithPassword(String password);
+
   Future<void> deleteAccount();
 
   Future<bool> isUsernameAvailable(String username);
@@ -58,7 +65,9 @@ abstract interface class AuthRepository {
   Future<AccountProfile> createProfile({
     required String username,
     required String displayName,
-    required bool ageConfirmed,
+    required DateTime birthDate,
+    String? country,
+    String? gender,
     required bool termsAccepted,
   });
 
@@ -67,7 +76,7 @@ abstract interface class AuthRepository {
   Future<AccountProfile> updateProfile({
     String? displayName,
     String? bio,
-    List<String>? favoriteGenres,
+    DateTime? birthDate,
     String? country,
     String? gender,
     String? avatarUrl,
@@ -82,7 +91,9 @@ abstract interface class AuthRepository {
 
   Future<void> removeAvatarObject(String path);
 
-  Future<void> changeEmail(String newEmail);
+  /// Sends the change-email link. When [currentPassword] is given, the user
+  /// is re-authenticated first.
+  Future<void> changeEmail(String newEmail, {String? currentPassword});
 
   Future<void> changePassword({
     required String currentPassword,
@@ -113,6 +124,10 @@ class UnavailableAuthRepository implements AuthRepository {
     required String password,
     required String username,
     required String displayName,
+    required DateTime birthDate,
+    String? country,
+    String? gender,
+    required bool termsAccepted,
   }) async => _fail();
 
   @override
@@ -137,6 +152,9 @@ class UnavailableAuthRepository implements AuthRepository {
   Future<void> signOut() async {}
 
   @override
+  Future<void> reauthenticateWithPassword(String password) async => _fail();
+
+  @override
   Future<void> deleteAccount() async => _fail();
 
   @override
@@ -146,7 +164,9 @@ class UnavailableAuthRepository implements AuthRepository {
   Future<AccountProfile> createProfile({
     required String username,
     required String displayName,
-    required bool ageConfirmed,
+    required DateTime birthDate,
+    String? country,
+    String? gender,
     required bool termsAccepted,
   }) async => _fail();
 
@@ -157,7 +177,7 @@ class UnavailableAuthRepository implements AuthRepository {
   Future<AccountProfile> updateProfile({
     String? displayName,
     String? bio,
-    List<String>? favoriteGenres,
+    DateTime? birthDate,
     String? country,
     String? gender,
     String? avatarUrl,
@@ -175,7 +195,8 @@ class UnavailableAuthRepository implements AuthRepository {
   Future<void> removeAvatarObject(String path) async => _fail();
 
   @override
-  Future<void> changeEmail(String newEmail) async => _fail();
+  Future<void> changeEmail(String newEmail, {String? currentPassword}) async =>
+      _fail();
 
   @override
   Future<void> changePassword({

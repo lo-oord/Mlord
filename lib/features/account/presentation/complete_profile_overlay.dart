@@ -14,11 +14,14 @@ import '../../../core/utils/app_haptics.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../application/account_providers.dart';
 import '../application/auth_error_messages.dart';
+import '../application/birth_date.dart';
 import '../application/username_rules.dart';
 import '../domain/account_auth_state.dart';
 import '../domain/auth_repository.dart';
 import 'legal_page.dart';
 import 'widgets/auth_widgets.dart';
+import 'widgets/birth_date_field.dart';
+import 'widgets/country_field.dart';
 import 'widgets/username_field.dart';
 
 /// Non-dismissible overlay shown when a signed-in user has no profile row yet
@@ -45,8 +48,10 @@ class _CompleteProfileOverlayState
   final FocusNode _displayNameFocus = FocusNode();
 
   UsernameCheckState _usernameState = UsernameCheckState.idle;
+  DateTime? _birthDate;
+  DateTime? _birthDateError;
+  String? _country;
   bool _terms = false;
-  bool _age = false;
   bool _busy = false;
   bool _touchedName = false;
   int _usernameShake = 0;
@@ -79,7 +84,7 @@ class _CompleteProfileOverlayState
 
   bool get _nameValid {
     final String name = _displayName.text.trim();
-    return name.isNotEmpty && name.length <= 40;
+    return name.length >= 2 && name.length <= 30;
   }
 
   bool get _canSubmit =>
@@ -87,14 +92,31 @@ class _CompleteProfileOverlayState
       _nameValid &&
       _usernameState == UsernameCheckState.available &&
       _terms &&
-      _age;
+      canRegisterWithBirthDate(_birthDate);
+
+  void _setBirthDate(DateTime date) {
+    setState(() {
+      _birthDate = date;
+      _birthDateError = canRegisterWithBirthDate(date) ? null : date;
+    });
+  }
+
+  String? get _birthDateErrorText {
+    if (_birthDateError == null) return null;
+    final AppLocalizations l10n = context.l10n;
+    if (!isAtLeastAge(_birthDateError!, minimumAccountAge)) {
+      return l10n.authBirthDateUnderage;
+    }
+    return l10n.authBirthDateInvalid;
+  }
 
   String? get _nameError {
     if (!_touchedName && !_busy) return null;
     final String name = _displayName.text.trim();
     final AppLocalizations l10n = context.l10n;
     if (name.isEmpty) return l10n.authDisplayNameRequired;
-    if (name.length > 40) return l10n.authDisplayNameTooLong;
+    if (name.length > 30) return l10n.authDisplayNameTooLong;
+    if (name.length < 2) return l10n.authDisplayNameMin;
     return null;
   }
 
@@ -115,13 +137,18 @@ class _CompleteProfileOverlayState
       }
       return;
     }
-    if (!_terms || !_age) {
+    if (!_terms) {
+      unawaited(AppHaptics.error());
+      AppToast.error(context, context.l10n.authTermsRequired);
+      return;
+    }
+    if (!canRegisterWithBirthDate(_birthDate)) {
       unawaited(AppHaptics.error());
       AppToast.error(
         context,
-        !_terms
-            ? context.l10n.authTermsRequired
-            : context.l10n.authAgeRequired,
+        _birthDate == null
+            ? context.l10n.authBirthDateRequired
+            : (_birthDateErrorText ?? context.l10n.authBirthDateUnderage),
       );
       return;
     }
@@ -136,7 +163,8 @@ class _CompleteProfileOverlayState
       await controller.createProfile(
         username: sanitizeUsername(_username.text),
         displayName: _displayName.text.trim(),
-        ageConfirmed: true,
+        birthDate: _birthDate!,
+        country: _country,
         termsAccepted: true,
       );
       if (!mounted) return;
@@ -279,7 +307,7 @@ class _CompleteProfileOverlayState
                                   prefixIcon: PhosphorIconsRegular.smiley,
                                   enabled: !_busy,
                                   focusNode: _displayNameFocus,
-                                  maxLength: 40,
+                                  maxLength: 30,
                                   textCapitalization: TextCapitalization.words,
                                   textInputAction: TextInputAction.done,
                                   autofillHints: const <String>[
@@ -291,6 +319,20 @@ class _CompleteProfileOverlayState
                                     if (_touchedName) setState(() {});
                                   },
                                   onSubmitted: (_) => _submit(),
+                                ),
+                                const SizedBox(height: AppSizes.sm),
+                                BirthDateField(
+                                  value: _birthDate,
+                                  enabled: !_busy,
+                                  errorText: _birthDateErrorText,
+                                  onChanged: _setBirthDate,
+                                ),
+                                const SizedBox(height: AppSizes.sm),
+                                CountryField(
+                                  value: _country,
+                                  enabled: !_busy,
+                                  onChanged: (String? code) =>
+                                      setState(() => _country = code),
                                 ),
                                 const SizedBox(height: AppSizes.xs),
                                 AuthCheckRow(
@@ -331,20 +373,6 @@ class _CompleteProfileOverlayState
                                         ),
                                       ),
                                     ],
-                                  ),
-                                ),
-                                AuthCheckRow(
-                                  value: _age,
-                                  enabled: !_busy,
-                                  onChanged: (bool value) {
-                                    setState(() => _age = value);
-                                    if (value) unawaited(AppHaptics.tap());
-                                  },
-                                  child: Text(
-                                    l10n.authAgeConfirm,
-                                    style: AppTextStyles.body.copyWith(
-                                      color: scheme.onSurface,
-                                    ),
                                   ),
                                 ),
                                 const SizedBox(height: AppSizes.lg),

@@ -43,6 +43,10 @@ String authErrorMessage(AppLocalizations l10n, Object error) {
         return l10n.authErrorDeleteFailed;
       case 'not_authenticated':
         return l10n.authErrorSignInRequired;
+      case 'underage':
+        return l10n.authBirthDateUnderage;
+      case 'birth_date_invalid':
+        return l10n.authBirthDateInvalid;
       case 'username_taken':
         return l10n.usernameTaken;
       case 'username_invalid':

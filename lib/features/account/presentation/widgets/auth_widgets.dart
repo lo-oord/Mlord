@@ -9,6 +9,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_semantic_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../application/password_rules.dart';
 
 /// Kept for dialogs that still build a plain [InputDecoration].
 InputDecoration authInputDecoration(
@@ -927,25 +928,6 @@ class _AuthPasswordFieldState extends State<AuthPasswordField> {
   }
 }
 
-enum PasswordStrength { weak, medium, strong }
-
-PasswordStrength passwordStrength(String password) {
-  int score = 0;
-  if (password.length >= 8) score += 1;
-  if (password.length >= 12) score += 1;
-  if (RegExp(r'[A-Za-z]').hasMatch(password) &&
-      RegExp(r'[0-9]').hasMatch(password)) {
-    score += 1;
-  }
-  if (RegExp(r'[^A-Za-z0-9]').hasMatch(password)) score += 1;
-  if (password.length < 8) return PasswordStrength.weak;
-  if (score >= 4) return PasswordStrength.strong;
-  if (score >= 2) return PasswordStrength.medium;
-  return PasswordStrength.weak;
-}
-
-bool _hasDigit(String password) => RegExp(r'[0-9]').hasMatch(password);
-
 class PasswordStrengthBar extends StatelessWidget {
   const PasswordStrengthBar({required this.password, super.key});
 
@@ -973,8 +955,7 @@ class PasswordStrengthBar extends StatelessWidget {
       PasswordStrength.medium => 2,
       PasswordStrength.strong => 3,
     };
-    final bool longEnough = password.length >= 8;
-    final bool hasDigit = _hasDigit(password);
+    final PasswordRequirements requirements = passwordRequirements(password);
 
     return Padding(
       padding: const EdgeInsetsDirectional.only(
@@ -1019,11 +1000,15 @@ class PasswordStrengthBar extends StatelessWidget {
             children: <Widget>[
               _RequirementChip(
                 label: l10n.authPasswordReqLength,
-                met: longEnough,
+                met: requirements.length,
+              ),
+              _RequirementChip(
+                label: l10n.authPasswordReqLetter,
+                met: requirements.letter,
               ),
               _RequirementChip(
                 label: l10n.authPasswordReqNumber,
-                met: hasDigit,
+                met: requirements.number,
               ),
             ],
           ),

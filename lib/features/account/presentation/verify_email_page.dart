@@ -152,12 +152,14 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
     }
   }
 
-  void _goBack() {
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go(AppRoutes.login);
+  Future<void> _goBack() async {
+    try {
+      await ref.read(accountProvider.notifier).signOut();
+    } on Object {
+      // Leaving the verify screen always goes back to sign in.
     }
+    if (!mounted) return;
+    context.go(AppRoutes.login);
   }
 
   @override

@@ -11,6 +11,8 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/utils/share_actions.dart';
 import '../../../core/utils/snackbars.dart';
 import '../../../core/widgets/app_popup_menu.dart';
+import '../../account/application/account_providers.dart';
+import '../../account/presentation/widgets/guest_library_prompt.dart';
 import '../application/library_providers.dart';
 import '../application/reading_providers.dart';
 import '../domain/library_section.dart';
@@ -47,6 +49,10 @@ void addMangaToLibrary({
   required Manga manga,
   required LibrarySection section,
 }) {
+  if (!ref.read(canUseLibraryProvider)) {
+    showGuestLibraryPrompt(context);
+    return;
+  }
   ref
       .read(libraryProvider.notifier)
       .addTo(manga.id, section, sourceId: manga.sourceId, snapshot: manga);
@@ -124,6 +130,10 @@ Future<void> showLatestMangaActions({
   required Manga manga,
   required Rect anchor,
 }) async {
+  if (!ref.read(canUseLibraryProvider)) {
+    await showGuestLibraryPrompt(context);
+    return;
+  }
   final bool saved = ref
       .read(libraryProvider)
       .containsKey(mangaKey(manga.sourceId, manga.id));
@@ -177,6 +187,10 @@ Future<void> showLibraryMangaActions({
   required LibrarySection section,
   required Rect anchor,
 }) async {
+  if (!ref.read(canUseLibraryProvider)) {
+    await showGuestLibraryPrompt(context);
+    return;
+  }
   final String workKey = mangaKey(manga.sourceId, manga.id);
   final Set<double> read = ref.read(readChaptersForProvider(workKey));
   final double? lastRead = read.isEmpty

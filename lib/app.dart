@@ -14,7 +14,9 @@ import 'core/theme/app_scroll_behavior.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/app_toast.dart';
 import 'features/account/application/account_providers.dart';
+import 'features/account/application/app_lock.dart';
 import 'features/account/domain/account_auth_state.dart';
+import 'features/account/presentation/app_lock_overlay.dart';
 import 'features/account/presentation/complete_profile_overlay.dart';
 import 'features/downloads/application/downloads_providers.dart';
 import 'features/notifications/application/notification_bootstrap.dart';
@@ -68,7 +70,11 @@ class _MlordAppState extends ConsumerState<MlordApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
+    if (state == AppLifecycleState.paused) {
+      ref.read(appLockProvider.notifier).onPaused();
+    }
     if (state == AppLifecycleState.resumed) {
+      ref.read(appLockProvider.notifier).onResumed();
       ref.read(syncControllerProvider.notifier).onAppResumed();
     }
   }
@@ -136,6 +142,7 @@ class _MlordAppState extends ConsumerState<MlordApp>
     final AppSettings settings = ref.watch(settingsProvider);
     final AccountAuthState account = ref.watch(accountProvider);
     final SyncUiState sync = ref.watch(syncControllerProvider);
+    final AppLockState lock = ref.watch(appLockProvider);
     ref.watch(downloadBootstrapProvider);
     ref.watch(notificationBootstrapProvider);
 
@@ -252,6 +259,7 @@ class _MlordAppState extends ConsumerState<MlordApp>
                   CompleteProfileOverlay(state: account),
                 if (sync.conflict != null)
                   SyncConflictOverlay(conflict: sync.conflict!),
+                if (lock.locked) const AppLockOverlay(),
               ],
             ),
           ),

@@ -26,6 +26,27 @@ final Provider<AuthRepository> authRepositoryProvider = Provider<AuthRepository>
   },
 );
 
+/// Single source of truth for the guest mode: only a confirmed, complete
+/// account can use the library and sync.
+bool libraryAllowedForStatus(AccountStatus status) =>
+    status == AccountStatus.authenticated;
+
+final Provider<AccountStatus> accountStatusProvider = Provider<AccountStatus>(
+  (Ref ref) => ref.watch(
+    accountProvider.select(
+      (AccountAuthState state) => state.status,
+    ),
+  ),
+);
+
+final Provider<bool> canUseLibraryProvider = Provider<bool>(
+  (Ref ref) => libraryAllowedForStatus(ref.watch(accountStatusProvider)),
+);
+
+final Provider<bool> isGuestProvider = Provider<bool>(
+  (Ref ref) => ref.watch(accountStatusProvider) == AccountStatus.guest,
+);
+
 class AccountController extends Notifier<AccountAuthState> {
   StreamSubscription<AuthSignal>? _subscription;
   int _generation = 0;
@@ -79,6 +100,10 @@ class AccountController extends Notifier<AccountAuthState> {
     required String password,
     required String username,
     required String displayName,
+    required DateTime birthDate,
+    String? country,
+    String? gender,
+    required bool termsAccepted,
   }) async {
     await ref
         .read(authRepositoryProvider)
@@ -87,6 +112,10 @@ class AccountController extends Notifier<AccountAuthState> {
           password: password,
           username: username,
           displayName: displayName,
+          birthDate: birthDate,
+          country: country,
+          gender: gender,
+          termsAccepted: termsAccepted,
         );
     await refresh();
   }
@@ -118,10 +147,16 @@ class AccountController extends Notifier<AccountAuthState> {
     await ref.read(authRepositoryProvider).updatePassword(password);
   }
 
+  Future<void> reauthenticateWithPassword(String password) async {
+    await ref.read(authRepositoryProvider).reauthenticateWithPassword(password);
+  }
+
   Future<void> createProfile({
     required String username,
     required String displayName,
-    required bool ageConfirmed,
+    required DateTime birthDate,
+    String? country,
+    String? gender,
     required bool termsAccepted,
   }) async {
     await ref
@@ -129,7 +164,9 @@ class AccountController extends Notifier<AccountAuthState> {
         .createProfile(
           username: username,
           displayName: displayName,
-          ageConfirmed: ageConfirmed,
+          birthDate: birthDate,
+          country: country,
+          gender: gender,
           termsAccepted: termsAccepted,
         );
     await refresh();
@@ -146,7 +183,7 @@ class AccountController extends Notifier<AccountAuthState> {
   Future<void> updateProfile({
     String? displayName,
     String? bio,
-    List<String>? favoriteGenres,
+    DateTime? birthDate,
     String? country,
     String? gender,
     String? avatarUrl,
@@ -157,7 +194,7 @@ class AccountController extends Notifier<AccountAuthState> {
         .updateProfile(
           displayName: displayName,
           bio: bio,
-          favoriteGenres: favoriteGenres,
+          birthDate: birthDate,
           country: country,
           gender: gender,
           avatarUrl: avatarUrl,
@@ -182,8 +219,10 @@ class AccountController extends Notifier<AccountAuthState> {
     await ref.read(authRepositoryProvider).removeAvatarObject(path);
   }
 
-  Future<void> changeEmail(String email) async {
-    await ref.read(authRepositoryProvider).changeEmail(email);
+  Future<void> changeEmail(String email, {String? currentPassword}) async {
+    await ref
+        .read(authRepositoryProvider)
+        .changeEmail(email, currentPassword: currentPassword);
     await refresh();
   }
 

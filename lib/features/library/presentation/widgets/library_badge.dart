@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+import '../../../account/application/account_providers.dart';
 import '../../application/library_providers.dart';
 
 /// Small bookmark marker shown on covers of works saved in the library.
@@ -17,6 +18,7 @@ class LibraryBadge extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!visible || workKey.isEmpty) return const SizedBox.shrink();
+    if (!ref.watch(canUseLibraryProvider)) return const SizedBox.shrink();
     final bool saved = ref.watch(
       libraryKeysProvider.select((Set<String> keys) => keys.contains(workKey)),
     );

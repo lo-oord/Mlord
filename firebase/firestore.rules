@@ -11,67 +11,127 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    // Public profile of one user. Only its owner can read or write it.
-    // Avatars live in this document (base64) to stay on the free plan.
-    match /profiles/{uid} {
-      allow read: if isOwner(uid);
-
-      allow create: if isOwner(uid)
-        && request.resource.data.keys().hasAll(['username', 'display_name', 'created_at', 'username_changed_at'])
-        && request.resource.data.username is string
-        && request.resource.data.username.size() >= 3
-        && request.resource.data.username.size() <= 20
-        && request.resource.data.username.matches('^[a-z0-9_][a-z0-9_.]{1,18}[a-z0-9_]$')
-        && request.resource.data.display_name is string
-        && request.resource.data.display_name.size() > 0
-        && request.resource.data.display_name.size() <= 40
-        && exists(/databases/$(database)/documents/usernames/$(request.resource.data.username))
-        && get(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid
-        && (request.resource.data.get('avatar_base64', null) == null
-            || request.resource.data.avatar_base64.size() < 700000);
-
-      allow update: if isOwner(uid)
-        && request.resource.data.username is string
-        && request.resource.data.username.size() >= 3
-        && request.resource.data.username.size() <= 20
-        && request.resource.data.username.matches('^[a-z0-9_][a-z0-9_.]{1,18}[a-z0-9_]$')
-        && (
-          request.resource.data.username == resource.data.username
-          || (
-            resource.data.username_changed_at == null
-            || request.time >= resource.data.username_changed_at + duration.value(30, 'd')
-          )
-          && exists(/databases/$(database)/documents/usernames/$(request.resource.data.username))
-          && get(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid
-        )
-        && request.resource.data.display_name is string
-        && request.resource.data.display_name.size() > 0
-        && request.resource.data.display_name.size() <= 40
-        && (request.resource.data.get('avatar_base64', null) == null
-            || request.resource.data.avatar_base64.size() < 700000);
-
-      allow delete: if isOwner(uid);
+    function usernameLowerOk(u) {
+      return u is string
+        && u.size() >= 3
+        && u.size() <= 20
+        && u.matches('^[a-z0-9_][a-z0-9_.]{1,18}[a-z0-9_]$')
+        && !u.matches('.*[.][.].*');
     }
 
-    // Username reservation: name -> owner uid. Read is public so the sign-up
-    // screen can check availability before an account exists.
-    match /usernames/{name} {
-      allow read: if true;
-      allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['uid'])
-        && request.resource.data.uid == request.auth.uid;
-      allow update: if false;
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    function usernameOk(u) {
+      return u is string
+        && u.size() >= 3
+        && u.size() <= 20
+        && u.matches('^[A-Za-z0-9_][A-Za-z0-9_.]{1,18}[A-Za-z0-9_]$')
+        && !u.matches('.*[.][.].*');
     }
 
-    // Account data synced by the app: settings document, library, progress,
-    // bookmarks, history and daily stats. Each user can only touch own data.
+    function reservedName(u) {
+      return u in [
+        'admin', 'administrator', 'support', 'mlord', 'root', 'moderator',
+        'mod', 'system', 'help', 'official', 'staff', 'security', 'api',
+        'www', 'mail', 'owner', 'superuser', 'team', 'contact', 'info',
+        'null', 'undefined', 'test'
+      ];
+    }
+
+    function validPhoto(p) {
+      return p == null
+        || (p is string
+          && p.size() <= 100000
+          && p.matches('^data:image/(jpeg|webp);base64,[A-Za-z0-9+/=]+$'));
+    }
+
+    function validAvatarPreset(preset) {
+      return preset == null
+        || (preset is string && preset.matches('^preset:([0-9]|1[01])$'));
+    }
+
+    // Validates the full users/{uid} document shape, lengths and types.
+    function validUser(data) {
+      return data.keys().hasAll([
+          'username', 'usernameLower', 'displayName', 'photo', 'avatarPreset',
+          'bio', 'birthDate', 'country', 'gender', 'termsAcceptedAt',
+          'ageConfirmed', 'usernameChangedAt', 'createdAt', 'updatedAt',
+          'provider', 'profileComplete'
+        ])
+        && usernameOk(data.username)
+        && usernameLowerOk(data.usernameLower)
+        && data.usernameLower == data.username.lower()
+        && !reservedName(data.usernameLower)
+        && data.displayName is string
+        && data.displayName.size() >= 2
+        && data.displayName.size() <= 30
+        && data.bio is string
+        && data.bio.size() <= 160
+        && validPhoto(data.photo)
+        && validAvatarPreset(data.avatarPreset)
+        && (data.birthDate == null || data.birthDate is timestamp)
+        && (data.country == null
+            || (data.country is string && data.country.size() == 2))
+        && (data.gender == null || data.gender in ['male', 'female', 'other'])
+        && (data.termsAcceptedAt == null || data.termsAcceptedAt is timestamp)
+        && data.ageConfirmed is bool
+        && (data.usernameChangedAt == null
+            || data.usernameChangedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.provider in ['password', 'google']
+        && data.profileComplete == true;
+    }
+
+    // True when the username is free or already reserved by this user.
+    function usernameFree(u, uid) {
+      return !exists(/databases/$(database)/documents/usernames/$(u))
+        || get(/databases/$(database)/documents/usernames/$(u)).data.uid == uid;
+    }
+
+    // Account document and synced collections: owner only, never public.
     match /users/{uid} {
-      allow read, write: if isOwner(uid);
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow create: if isOwner(uid)
+        && validUser(request.resource.data)
+        && usernameFree(request.resource.data.usernameLower, uid);
+      allow update: if isOwner(uid)
+        && validUser(request.resource.data)
+        && (
+          request.resource.data.usernameLower == resource.data.usernameLower
+          || (
+            (resource.data.get('usernameChangedAt', null) == null
+              || request.time >= resource.data.usernameChangedAt
+                + duration.value(30, 'd'))
+            && usernameFree(request.resource.data.usernameLower, uid)
+          )
+        );
+      allow delete: if isOwner(uid);
 
       match /{collection}/{docId} {
         allow read, write: if isOwner(uid);
       }
+    }
+
+    // Username reservation: name (lowercase) -> owner uid. Anyone can check
+    // one name before sign up, but nobody can list the whole collection.
+    match /usernames/{name} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signedIn()
+        && usernameLowerOk(name)
+        && !reservedName(name)
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt is timestamp;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Legacy profile rows from the first release. Read and delete only so the
+    // app can move them to users/{uid} and remove them after account deletion.
+    match /profiles/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow write: if false;
     }
 
     // Everything else is denied.

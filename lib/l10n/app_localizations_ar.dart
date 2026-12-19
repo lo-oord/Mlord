@@ -1599,6 +1599,93 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authCompleteFailed => 'تعذر حفظ الملف الشخصي.';
 
   @override
+  String get welcomeTagline => 'اقرأ وتابع واحفظ مكتبتك على أي جهاز.';
+
+  @override
+  String get welcomeSkip => 'المتابعة كضيف';
+
+  @override
+  String get authBirthDate => 'تاريخ الميلاد';
+
+  @override
+  String get authBirthDateHint => 'اختر التاريخ';
+
+  @override
+  String get authBirthDateRequired => 'أدخل تاريخ ميلادك.';
+
+  @override
+  String get authBirthDateInvalid => 'أدخل تاريخ ميلاد صحيحًا.';
+
+  @override
+  String get authBirthDateUnderage => 'يجب أن يكون عمرك 13 سنة أو أكثر.';
+
+  @override
+  String get authCountry => 'الدولة (اختياري)';
+
+  @override
+  String get authCountrySearch => 'ابحث عن دولة';
+
+  @override
+  String get authCountryClear => 'مسح';
+
+  @override
+  String get authNoResults => 'لا توجد نتائج';
+
+  @override
+  String get authGender => 'الجنس (اختياري)';
+
+  @override
+  String get authPasswordReqLetter => 'حرف';
+
+  @override
+  String get authDisplayNameMin => 'اسم العرض من 2 إلى 30 حرفًا.';
+
+  @override
+  String get guestLibraryTitle => 'سجّل الدخول لاستخدام مكتبتك';
+
+  @override
+  String get guestLibraryLater => 'لاحقًا';
+
+  @override
+  String get profileBirthDate => 'تاريخ الميلاد';
+
+  @override
+  String get profileEditBirthDate => 'تعديل تاريخ الميلاد';
+
+  @override
+  String get profileSecurity => 'أمان الحساب';
+
+  @override
+  String get profileCompletionTitle => 'أضف صورة أو نبذة قصيرة إلى ملفك';
+
+  @override
+  String get profileCompletionAction => 'أكمل الملف';
+
+  @override
+  String get profileCompletionHide => 'إخفاء';
+
+  @override
+  String get appLockTitle => 'قفل التطبيق';
+
+  @override
+  String get appLockDescription => 'استخدم البصمة أو الوجه عند فتح التطبيق';
+
+  @override
+  String get appLockUnlockTitle => 'التطبيق مقفل';
+
+  @override
+  String get appLockUnlockAction => 'فتح';
+
+  @override
+  String get appLockUnavailable => 'فتح بالبصمة غير متاح على هذا الجهاز.';
+
+  @override
+  String get appLockEnabled => 'تم تفعيل قفل التطبيق.';
+
+  @override
+  String get appLockDisabled => 'تم إيقاف قفل التطبيق.';
+
+  @override
   String get onboardingTitle => 'عرّفنا بنفسك';
 
   @override

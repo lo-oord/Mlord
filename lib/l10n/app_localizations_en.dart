@@ -1580,6 +1580,93 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authCompleteFailed => 'Could not save the profile.';
 
   @override
+  String get welcomeTagline => 'Read, follow and keep your library on any device.';
+
+  @override
+  String get welcomeSkip => 'Continue as guest';
+
+  @override
+  String get authBirthDate => 'Birth date';
+
+  @override
+  String get authBirthDateHint => 'Select date';
+
+  @override
+  String get authBirthDateRequired => 'Enter your birth date.';
+
+  @override
+  String get authBirthDateInvalid => 'Enter a valid birth date.';
+
+  @override
+  String get authBirthDateUnderage => 'You must be 13 or older.';
+
+  @override
+  String get authCountry => 'Country (optional)';
+
+  @override
+  String get authCountrySearch => 'Search for a country';
+
+  @override
+  String get authCountryClear => 'Clear';
+
+  @override
+  String get authNoResults => 'No results';
+
+  @override
+  String get authGender => 'Gender (optional)';
+
+  @override
+  String get authPasswordReqLetter => 'Letter';
+
+  @override
+  String get authDisplayNameMin => 'Display name must be 2–30 characters.';
+
+  @override
+  String get guestLibraryTitle => 'Sign in to use your library';
+
+  @override
+  String get guestLibraryLater => 'Later';
+
+  @override
+  String get profileBirthDate => 'Birth date';
+
+  @override
+  String get profileEditBirthDate => 'Edit birth date';
+
+  @override
+  String get profileSecurity => 'Account security';
+
+  @override
+  String get profileCompletionTitle => 'Add a photo or a short bio to your profile';
+
+  @override
+  String get profileCompletionAction => 'Complete profile';
+
+  @override
+  String get profileCompletionHide => 'Hide';
+
+  @override
+  String get appLockTitle => 'App lock';
+
+  @override
+  String get appLockDescription => 'Use fingerprint or face when opening the app';
+
+  @override
+  String get appLockUnlockTitle => 'App is locked';
+
+  @override
+  String get appLockUnlockAction => 'Unlock';
+
+  @override
+  String get appLockUnavailable => 'Biometric unlock is not available on this device.';
+
+  @override
+  String get appLockEnabled => 'App lock enabled.';
+
+  @override
+  String get appLockDisabled => 'App lock disabled.';
+
+  @override
   String get onboardingTitle => 'Tell us about you';
 
   @override

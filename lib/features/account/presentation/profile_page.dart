@@ -1,36 +1,35 @@
-import 'dart:io';
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../core/constants/app_sizes.dart';
-import '../../../core/constants/app_strings.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/storage/app_image_cache.dart';
+import '../../../core/storage/preferences_provider.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/sub_page_header.dart';
 import '../../settings/presentation/widgets/settings_section.dart';
 import '../../settings/presentation/widgets/settings_tile.dart';
-import '../../sync/application/sync_controller.dart';
 import '../application/account_providers.dart';
 import '../application/auth_error_messages.dart';
-import '../application/auth_validators.dart';
 import '../application/avatar_service.dart';
+import '../application/birth_date.dart';
+import '../application/countries.dart';
 import '../application/username_rules.dart';
 import '../domain/account_auth_state.dart';
 import '../domain/account_profile.dart';
 import '../domain/auth_repository.dart';
 import 'widgets/account_avatar.dart';
 import 'widgets/auth_widgets.dart';
-import 'widgets/genre_selector.dart';
+import 'widgets/birth_date_field.dart';
+import 'widgets/country_field.dart';
 import 'widgets/username_field.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
@@ -41,9 +40,17 @@ class ProfilePage extends ConsumerStatefulWidget {
 }
 
 class _ProfilePageState extends ConsumerState<ProfilePage> {
+  static const String _completionHiddenKey = 'profile.completion.hidden';
+
   bool _avatarBusy = false;
-  bool _googleBusy = false;
-  bool _accountBusy = false;
+  bool _completionHidden = false;
+
+  void _hideCompletion() {
+    setState(() => _completionHidden = true);
+    unawaited(
+      ref.read(sharedPreferencesProvider).setBool(_completionHiddenKey, true),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +72,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     child: account.status == AccountStatus.guest
                         ? Column(
                             mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: <Widget>[
                               Text(
                                 l10n.accountGuestTitle,
@@ -76,8 +84,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                               const SizedBox(height: AppSizes.lg),
                               AuthButton(
                                 label: l10n.authSignIn,
+                                onPressed: () => context.push(AppRoutes.login),
+                              ),
+                              const SizedBox(height: AppSizes.sm),
+                              AuthButton(
+                                label: l10n.authSignUp,
                                 onPressed: () =>
-                                    context.push(AppRoutes.login),
+                                    context.push(AppRoutes.register),
+                                variant: AuthButtonVariant.secondary,
                               ),
                             ],
                           )
@@ -97,19 +111,17 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       );
     }
 
-    final Set<String> identities = account.user?.providerIds ?? const <String>{};
-    final bool hasEmailIdentity =
-        identities.isEmpty ||
-        identities.contains('password') ||
-        identities.contains('email');
-    final bool googleLinked =
-        identities.contains('google.com') || identities.contains('google');
-    final String genresLabel = profile.favoriteGenres
-        .map((String key) => favoriteGenreLabel(l10n, key))
-        .join(AppStrings.genresSeparator);
+    final bool showCompletion =
+        !_completionHidden &&
+        !(ref
+                .read(sharedPreferencesProvider)
+                .getBool(_completionHiddenKey) ??
+            false) &&
+        (!profile.hasPhoto || profile.bio.isEmpty);
     final String? nextChange = profile.canChangeUsername
         ? null
         : _formatDate(profile.nextUsernameChangeAt);
+    final String countryLabel = _countryLabel(context, profile.country);
 
     return Scaffold(
       body: SafeArea(
@@ -131,6 +143,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     busy: _avatarBusy,
                     onTapAvatar: _openAvatarSheet,
                   ),
+                  if (showCompletion) ...<Widget>[
+                    const SizedBox(height: AppSizes.lg),
+                    _CompletionCard(
+                      onAction: () => context.push(AppRoutes.onboarding),
+                      onHide: _hideCompletion,
+                    ),
+                  ],
                   const SizedBox(height: AppSizes.xl),
                   SettingsSection(
                     title: l10n.profileInfoSection,
@@ -158,15 +177,24 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         onTap: _editBio,
                       ),
                       SettingsTile(
-                        icon: PhosphorIconsRegular.heart,
-                        title: l10n.profileGenres,
-                        subtitle: genresLabel.isEmpty ? null : genresLabel,
-                        onTap: _editGenres,
+                        icon: PhosphorIconsRegular.cake,
+                        title: l10n.profileBirthDate,
+                        subtitle: profile.birthDate == null
+                            ? l10n.profileGenderUnset
+                            : formatBirthDate(
+                                profile.birthDate!,
+                                arabic:
+                                    Localizations.localeOf(
+                                      context,
+                                    ).languageCode ==
+                                    'ar',
+                              ),
+                        onTap: _editBirthDate,
                       ),
                       SettingsTile(
                         icon: PhosphorIconsRegular.globe,
-                        title: l10n.profileCountry,
-                        subtitle: profile.country ?? l10n.profileGenderUnset,
+                        title: l10n.authCountry,
+                        subtitle: countryLabel,
                         onTap: _editCountry,
                       ),
                       SettingsTile(
@@ -182,84 +210,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     title: l10n.profileAccountSection,
                     children: <Widget>[
                       SettingsTile(
-                        icon: PhosphorIconsRegular.envelopeSimple,
-                        title: l10n.profileEmail,
-                        subtitle:
-                            '${_maskEmail(account.email ?? '')} • ${account.emailVerified ? l10n.profileEmailVerified : l10n.profileEmailUnverified}',
-                        showChevron: false,
-                      ),
-                      SettingsTile(
-                        icon: PhosphorIconsRegular.clock,
-                        title: l10n.profileJoined(
-                          _formatDate(profile.createdAt),
-                        ),
-                        showChevron: false,
-                      ),
-                      if (hasEmailIdentity)
-                        SettingsTile(
-                          icon: PhosphorIconsRegular.envelope,
-                          title: l10n.profileChangeEmail,
-                          subtitle: l10n.profileChangeEmailSubtitle,
-                          onTap: _changeEmail,
-                        ),
-                      if (hasEmailIdentity)
-                        SettingsTile(
-                          icon: PhosphorIconsRegular.key,
-                          title: l10n.profileChangePassword,
-                          onTap: _changePassword,
-                        ),
-                      SettingsTile(
-                        icon: PhosphorIconsRegular.downloadSimple,
-                        title: l10n.syncExportTitle,
-                        subtitle: l10n.syncExportSubtitle,
-                        onTap: _accountBusy ? null : _exportData,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSizes.xxl),
-                  SettingsSection(
-                    title: l10n.profileConnectionsSection,
-                    children: <Widget>[
-                      SettingsTile(
-                        icon: PhosphorIconsRegular.googleLogo,
-                        title: 'Google',
-                        subtitle: googleLinked
-                            ? l10n.profileGoogleLinked
-                            : l10n.profileGoogleNotLinked,
-                        showChevron: false,
-                        trailing: TextButton(
-                          onPressed: _googleBusy
-                              ? null
-                              : () => _toggleGoogle(googleLinked),
-                          child: Text(
-                            googleLinked
-                                ? l10n.profileUnlinkGoogle
-                                : l10n.profileLinkGoogle,
-                            style: AppTextStyles.label.copyWith(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: googleLinked
-                                  ? scheme.error
-                                  : scheme.primary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSizes.xxl),
-                  SettingsSection(
-                    title: l10n.profileDangerSection,
-                    children: <Widget>[
-                      SettingsTile(
-                        icon: PhosphorIconsRegular.signOut,
-                        title: l10n.profileSignOut,
-                        onTap: _accountBusy ? null : _signOut,
-                      ),
-                      SettingsTile(
-                        icon: PhosphorIconsRegular.trashSimple,
-                        title: l10n.profileDeleteAccount,
-                        onTap: _accountBusy ? null : _deleteAccount,
+                        icon: PhosphorIconsRegular.shieldCheck,
+                        title: l10n.profileSecurity,
+                        subtitle: l10n.profileChangeEmailSubtitle,
+                        onTap: () => context.push(AppRoutes.security),
                       ),
                     ],
                   ),
@@ -272,13 +226,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     );
   }
 
-  String _maskEmail(String email) {
-    final int at = email.indexOf('@');
-    if (at <= 1) return email;
-    final String local = email.substring(0, at);
-    final int visible = local.length <= 3 ? 1 : 2;
-    final String hidden = '•' * (local.length - visible).clamp(1, 6);
-    return '${local.substring(0, visible)}$hidden${email.substring(at)}';
+  String _countryLabel(BuildContext context, String? code) {
+    final CountryInfo? country = countryByCode(code);
+    if (country == null) return context.l10n.profileGenderUnset;
+    final String language = Localizations.localeOf(context).languageCode;
+    return '${country.flag}  ${country.nameFor(language)}';
   }
 
   String _formatDate(DateTime? value) {
@@ -312,16 +264,21 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     if (_avatarBusy) return;
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final AppLocalizations l10n = context.l10n;
-    final int? selectedPreset = ref.read(accountProvider).profile?.presetAvatarIndex;
+    final int? selectedPreset = ref
+        .read(accountProvider)
+        .profile
+        ?.presetAvatarIndex;
     final bool hasAvatar =
-        (ref.read(accountProvider).profile?.avatarUrl ?? '').isNotEmpty;
+        (ref.read(accountProvider).profile?.hasPhoto ?? false);
 
     final Object? choice = await showModalBottomSheet<Object>(
       context: context,
       isScrollControlled: true,
       backgroundColor: scheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppSizes.radiusXl)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSizes.radiusXl),
+        ),
       ),
       builder: (BuildContext sheetContext) {
         return SafeArea(
@@ -382,8 +339,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     children: <Widget>[
                       for (final AvatarPreset preset in avatarPresets)
                         GestureDetector(
-                          onTap: () =>
-                              Navigator.of(sheetContext).pop(preset.index),
+                          onTap: () => Navigator.of(sheetContext).pop(preset.index),
                           child: Container(
                             width: 48,
                             height: 48,
@@ -434,15 +390,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         cropTitle: l10n.profileEditAvatar,
       );
       if (bytes == null || !mounted) return;
-      final String? oldPath = profile.storageAvatarPath;
       final String path = await ref
           .read(accountProvider.notifier)
           .uploadAvatar(bytes, 'image/jpeg');
       await ref.read(accountProvider.notifier).updateProfile(avatarUrl: path);
-      if (oldPath != null && oldPath != path) {
-        await ref.read(accountProvider.notifier).removeAvatarObject(oldPath);
-        await _evictAvatar(oldPath);
-      }
       if (!mounted) return;
       AppToast.success(context, l10n.profilePhotoUpdated);
     } on AuthFailure catch (failure) {
@@ -467,18 +418,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   Future<void> _selectPreset(int index) async {
     if (_avatarBusy) return;
     final AppLocalizations l10n = context.l10n;
-    final AccountProfile? profile = ref.read(accountProvider).profile;
-    if (profile == null) return;
-    final String? oldPath = profile.storageAvatarPath;
     setState(() => _avatarBusy = true);
     try {
       await ref
           .read(accountProvider.notifier)
           .updateProfile(avatarUrl: 'preset:$index');
-      if (oldPath != null) {
-        await ref.read(accountProvider.notifier).removeAvatarObject(oldPath);
-        await _evictAvatar(oldPath);
-      }
       if (!mounted) return;
       AppToast.success(context, l10n.profilePhotoUpdated);
     } on Object catch (error) {
@@ -492,16 +436,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   Future<void> _removeAvatar() async {
     if (_avatarBusy) return;
     final AppLocalizations l10n = context.l10n;
-    final AccountProfile? profile = ref.read(accountProvider).profile;
-    if (profile == null || profile.avatarUrl == null) return;
-    final String? oldPath = profile.storageAvatarPath;
     setState(() => _avatarBusy = true);
     try {
       await ref.read(accountProvider.notifier).updateProfile(clearAvatar: true);
-      if (oldPath != null) {
-        await ref.read(accountProvider.notifier).removeAvatarObject(oldPath);
-        await _evictAvatar(oldPath);
-      }
       if (!mounted) return;
       AppToast.success(context, l10n.profilePhotoUpdated);
     } on Object catch (error) {
@@ -516,11 +453,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     required String title,
     required String initial,
     required String label,
-    int maxLength = 40,
+    int maxLength = 30,
     int maxLines = 1,
     String? hint,
-    String? helper,
-    bool Function(String value)? validator,
+    String? Function(String value)? validator,
+    String? Function(String value)? errorText,
   }) async {
     final TextEditingController controller = TextEditingController(
       text: initial,
@@ -546,15 +483,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    if (helper != null) ...<Widget>[
-                      Text(
-                        helper,
-                        style: AppTextStyles.label.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: AppSizes.md),
-                    ],
                     TextField(
                       controller: controller,
                       autofocus: true,
@@ -562,15 +490,21 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       maxLines: maxLines,
                       style: AppTextStyles.body,
                       onChanged: (_) => setDialogState(() {}),
+                      buildCounter:
+                          (
+                            BuildContext context, {
+                            required int currentLength,
+                            required bool isFocused,
+                            int? maxLength,
+                          }) => null,
                       decoration: authInputDecoration(
                         dialogContext,
                         label: label,
                         hintText: hint,
                         errorText: showError
-                            ? (validator != null &&
-                                      label == l10n.profileNewEmail
-                                  ? l10n.authEmailInvalid
-                                  : l10n.authDisplayNameTooLong)
+                            ? (errorText != null
+                                ? errorText(value)
+                                : l10n.authDisplayNameTooLong)
                             : null,
                       ),
                     ),
@@ -601,7 +535,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   Future<void> _saveProfile({
     String? displayName,
     String? bio,
-    List<String>? favoriteGenres,
+    DateTime? birthDate,
     String? country,
     String? gender,
   }) async {
@@ -612,7 +546,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           .updateProfile(
             displayName: displayName,
             bio: bio,
-            favoriteGenres: favoriteGenres,
+            birthDate: birthDate,
             country: country,
             gender: gender,
           );
@@ -632,7 +566,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       title: l10n.profileEditDisplayName,
       initial: profile.displayName,
       label: l10n.authDisplayName,
-      maxLength: 40,
+      maxLength: 30,
+      validator: (String value) => value.length >= 2 && value.length <= 30,
+      errorText: (String value) => value.length < 2
+          ? l10n.authDisplayNameMin
+          : l10n.authDisplayNameTooLong,
     );
     if (result == null || !mounted) return;
     await _saveProfile(displayName: result);
@@ -655,80 +593,26 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     await _saveProfile(bio: result);
   }
 
-  Future<void> _editCountry() async {
+  Future<void> _editBirthDate() async {
     final AccountProfile? profile = ref.read(accountProvider).profile;
     if (profile == null) return;
     final AppLocalizations l10n = context.l10n;
-    final String? result = await _promptText(
-      title: l10n.profileEditCountry,
-      initial: profile.country ?? '',
-      label: l10n.profileEditCountry,
-      maxLength: 56,
-      validator: (String value) => value.length <= 56,
-    );
-    if (result == null || !mounted) return;
-    await _saveProfile(country: result);
-  }
-
-  Future<void> _editGenres() async {
-    final AccountProfile? profile = ref.read(accountProvider).profile;
-    if (profile == null) return;
-    final AppLocalizations l10n = context.l10n;
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    Set<String> selected = profile.favoriteGenres.toSet();
-    final Set<String>? picked = await showModalBottomSheet<Set<String>>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: scheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppSizes.radiusXl)),
-      ),
-      builder: (BuildContext sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSizes.xl,
-              AppSizes.lg,
-              AppSizes.xl,
-              AppSizes.xl,
-            ),
-            child: StatefulBuilder(
-              builder: (BuildContext sheetContext, StateSetter setSheetState) {
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Text(
-                      l10n.profileEditGenres,
-                      style: AppTextStyles.title.copyWith(
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: AppSizes.lg),
-                    GenreSelector(
-                      selected: selected,
-                      onChanged: (Set<String> next) =>
-                          setSheetState(() => selected = next),
-                    ),
-                    const SizedBox(height: AppSizes.xl),
-                    AuthButton(
-                      label: l10n.profileSave,
-                      onPressed: () =>
-                          Navigator.of(sheetContext).pop(selected),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-        );
-      },
+    final DateTime? picked = await showBirthDatePicker(
+      context,
+      initial: profile.birthDate,
     );
     if (picked == null || !mounted) return;
-    final List<String> ordered = favoriteGenreKeys
-        .where((String key) => picked.contains(key))
-        .toList(growable: false);
-    await _saveProfile(favoriteGenres: ordered);
+    if (!canRegisterWithBirthDate(picked)) {
+      AppToast.error(context, l10n.authBirthDateUnderage);
+      return;
+    }
+    await _saveProfile(birthDate: picked);
+  }
+
+  Future<void> _editCountry() async {
+    final CountryInfo? picked = await showCountryPicker(context);
+    if (picked == null || !mounted) return;
+    await _saveProfile(country: picked.code);
   }
 
   Future<void> _editGender() async {
@@ -790,10 +674,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     if (profile == null) return;
     if (!profile.canChangeUsername) {
       final DateTime? next = profile.nextUsernameChangeAt;
-      final String date = _formatDate(next);
       AppToast.info(
         context,
-        context.l10n.profileUsernameNextChange(date),
+        context.l10n.profileUsernameNextChange(_formatDate(next)),
       );
       return;
     }
@@ -803,364 +686,65 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           _ChangeUsernameDialog(current: profile.username),
     );
   }
-
-  Future<void> _changeEmail() async {
-    final AppLocalizations l10n = context.l10n;
-    final String? result = await _promptText(
-      title: l10n.profileChangeEmail,
-      initial: '',
-      label: l10n.profileNewEmail,
-      hint: 'name@example.com',
-      helper: l10n.profileChangeEmailSubtitle,
-      maxLength: 254,
-      validator: isValidEmail,
-    );
-    if (result == null || !mounted) return;
-    try {
-      await ref.read(accountProvider.notifier).changeEmail(result);
-      if (!mounted) return;
-      AppToast.success(context, l10n.profileChangeEmailSent);
-    } on Object catch (error) {
-      if (!mounted) return;
-      AppToast.error(context, authErrorMessage(l10n, error));
-    }
-  }
-
-  Future<void> _changePassword() async {
-    final AppLocalizations l10n = context.l10n;
-    final ({String current, String next})? result = await showDialog<
-      ({String current, String next})
-    >(
-      context: context,
-      builder: (BuildContext dialogContext) => const _ChangePasswordDialog(),
-    );
-    if (result == null || !mounted) return;
-    try {
-      await ref
-          .read(accountProvider.notifier)
-          .changePassword(
-            currentPassword: result.current,
-            newPassword: result.next,
-          );
-      if (!mounted) return;
-      AppToast.success(context, l10n.profileChangePasswordDone);
-    } on Object catch (error) {
-      if (!mounted) return;
-      AppToast.error(context, authErrorMessage(l10n, error));
-    }
-  }
-
-  Future<void> _toggleGoogle(bool linked) async {
-    if (_googleBusy) return;
-    final AppLocalizations l10n = context.l10n;
-    if (!ref.read(firebaseReadyProvider)) {
-      AppToast.error(context, l10n.authErrorUnavailable);
-      return;
-    }
-    if (linked) {
-      final bool? confirmed = await showDialog<bool>(
-        context: context,
-        builder: (BuildContext dialogContext) => AlertDialog(
-          title: Text(
-            l10n.profileUnlinkGoogleTitle,
-            style: AppTextStyles.title.copyWith(
-              color: Theme.of(dialogContext).colorScheme.onSurface,
-            ),
-          ),
-          content: Text(l10n.profileUnlinkGoogleMessage),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(l10n.profileUnlinkGoogle),
-            ),
-          ],
-        ),
-      );
-      if (confirmed != true || !mounted) return;
-    }
-    setState(() => _googleBusy = true);
-    try {
-      if (linked) {
-        await ref.read(accountProvider.notifier).unlinkGoogle();
-      } else {
-        await ref.read(accountProvider.notifier).linkGoogle();
-      }
-      if (!mounted) return;
-      AppToast.success(
-        context,
-        linked ? l10n.profileUnlinkGoogleSuccess : l10n.profileLinkGoogleSuccess,
-      );
-    } on AuthFailure catch (failure) {
-      if (!mounted) return;
-      if (failure.code == 'cancelled') {
-        return;
-      } else if (failure.code == 'last_identity') {
-        AppToast.error(context, l10n.authErrorLastIdentity);
-      } else {
-        AppToast.error(context, authErrorMessage(l10n, failure));
-      }
-    } on Object catch (error) {
-      if (!mounted) return;
-      AppToast.error(context, authErrorMessage(l10n, error));
-    } finally {
-      if (mounted) setState(() => _googleBusy = false);
-    }
-  }
-
-  Future<void> _exportData() async {
-    final AppLocalizations l10n = context.l10n;
-    try {
-      final String json =
-          ref.read(syncControllerProvider.notifier).buildExportJson();
-      final Directory dir = await getTemporaryDirectory();
-      final File file = File(
-        '${dir.path}/mlord-data-${DateTime.now().millisecondsSinceEpoch}.json',
-      );
-      await file.writeAsString(json, flush: true);
-      await SharePlus.instance.share(
-        ShareParams(
-          files: <XFile>[XFile(file.path, mimeType: 'application/json')],
-          text: l10n.syncExportShareText,
-        ),
-      );
-    } on Object {
-      if (!mounted) return;
-      AppToast.error(context, l10n.syncExportFailed);
-    }
-  }
-
-  Future<void> _signOut() async {
-    final AppLocalizations l10n = context.l10n;
-    _SignOutChoice selected = _SignOutChoice.keepLocal;
-    final _SignOutChoice? choice = await showDialog<_SignOutChoice>(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        final ColorScheme scheme = Theme.of(dialogContext).colorScheme;
-        return StatefulBuilder(
-          builder: (BuildContext dialogContext, StateSetter setDialogState) {
-            return AlertDialog(
-              title: Text(
-                l10n.profileSignOutTitle,
-                style: AppTextStyles.title.copyWith(color: scheme.onSurface),
-              ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Text(l10n.profileSignOutChooseMessage),
-                  const SizedBox(height: AppSizes.sm),
-                  _SignOutOption(
-                    title: l10n.profileSignOutKeepLocal,
-                    description: l10n.profileSignOutKeepLocalDesc,
-                    selected: selected == _SignOutChoice.keepLocal,
-                    onTap: () => setDialogState(
-                      () => selected = _SignOutChoice.keepLocal,
-                    ),
-                  ),
-                  const SizedBox(height: AppSizes.xs),
-                  _SignOutOption(
-                    title: l10n.profileSignOutWipeLocal,
-                    description: l10n.profileSignOutWipeLocalDesc,
-                    selected: selected == _SignOutChoice.wipeLocal,
-                    onTap: () => setDialogState(
-                      () => selected = _SignOutChoice.wipeLocal,
-                    ),
-                  ),
-                ],
-              ),
-              actions: <Widget>[
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: Text(l10n.cancel),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(selected),
-                  child: Text(l10n.profileSignOut),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-    if (choice == null || !mounted) return;
-    setState(() => _accountBusy = true);
-    final SyncController sync = ref.read(syncControllerProvider.notifier);
-    try {
-      final int pending = await sync.flushBeforeSignOut();
-      if (!mounted) return;
-      if (pending > 0) {
-        final bool? proceed = await showDialog<bool>(
-          context: context,
-          builder: (BuildContext dialogContext) {
-            final ColorScheme scheme = Theme.of(dialogContext).colorScheme;
-            return AlertDialog(
-              title: Text(
-                l10n.profileSignOutPendingTitle,
-                style: AppTextStyles.title.copyWith(color: scheme.onSurface),
-              ),
-              content: Text(l10n.profileSignOutPendingMessage(pending)),
-              actions: <Widget>[
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: Text(l10n.cancel),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(true),
-                  child: Text(l10n.profileSignOutAnyway),
-                ),
-              ],
-            );
-          },
-        );
-        if (proceed != true || !mounted) return;
-      }
-      await ref.read(accountProvider.notifier).signOut();
-      await sync.completeSignOut(
-        wipeLocal: choice == _SignOutChoice.wipeLocal,
-      );
-      if (!mounted) return;
-      if (context.canPop()) {
-        context.pop();
-      } else {
-        context.go(AppRoutes.settings);
-      }
-    } on Object catch (error) {
-      if (!mounted) return;
-      AppToast.error(context, authErrorMessage(l10n, error));
-    } finally {
-      if (mounted) setState(() => _accountBusy = false);
-    }
-  }
-
-  Future<void> _deleteAccount() async {
-    final AccountProfile? profile = ref.read(accountProvider).profile;
-    if (profile == null) return;
-    final AppLocalizations l10n = context.l10n;
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-
-    final bool? warning = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(
-          l10n.profileDeleteWarningTitle,
-          style: AppTextStyles.title.copyWith(
-            color: Theme.of(dialogContext).colorScheme.onSurface,
-          ),
-        ),
-        content: Text(l10n.profileDeleteWarningMessage),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: scheme.error,
-              foregroundColor: scheme.onError,
-            ),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.profileDeleteContinue),
-          ),
-        ],
-      ),
-    );
-    if (warning != true || !mounted) return;
-
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) => _DeleteAccountDialog(
-        handle: profile.handle,
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-
-    setState(() => _accountBusy = true);
-    try {
-      await ref.read(accountProvider.notifier).deleteAccount();
-      await ref.read(syncControllerProvider.notifier).onAccountDeleted();
-      if (!mounted) return;
-      AppToast.success(context, l10n.profileDeleteDone);
-      context.go(AppRoutes.settings);
-    } on Object catch (error) {
-      if (!mounted) return;
-      AppToast.error(context, authErrorMessage(l10n, error));
-    } finally {
-      if (mounted) setState(() => _accountBusy = false);
-    }
-  }
 }
 
-enum _SignOutChoice { keepLocal, wipeLocal }
+class _CompletionCard extends StatelessWidget {
+  const _CompletionCard({required this.onAction, required this.onHide});
 
-class _SignOutOption extends StatelessWidget {
-  const _SignOutOption({
-    required this.title,
-    required this.description,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String title;
-  final String description;
-  final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback onAction;
+  final VoidCallback onHide;
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: selected
-          ? scheme.primaryContainer.withValues(alpha: 0.4)
-          : Colors.transparent,
-      borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSizes.sm),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final AppLocalizations l10n = context.l10n;
+    return Container(
+      padding: const EdgeInsets.all(AppSizes.md),
+      decoration: BoxDecoration(
+        color: scheme.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+        border: Border.all(color: scheme.primary.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            l10n.profileCompletionTitle,
+            style: AppTextStyles.body.copyWith(
+              fontSize: 13.5,
+              color: scheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: AppSizes.sm),
+          Row(
             children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Icon(
-                  selected
-                      ? PhosphorIconsFill.checkCircle
-                      : PhosphorIconsRegular.circle,
-                  size: 19,
-                  color: selected ? scheme.primary : scheme.onSurfaceVariant,
+              Expanded(
+                child: FilledButton(
+                  onPressed: onAction,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(40),
+                    shape: const StadiumBorder(),
+                  ),
+                  child: Text(
+                    l10n.profileCompletionAction,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
               const SizedBox(width: AppSizes.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      title,
-                      style: AppTextStyles.title.copyWith(
-                        fontSize: 14.5,
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      description,
-                      style: AppTextStyles.label.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+              TextButton(
+                onPressed: onHide,
+                child: Text(
+                  l10n.profileCompletionHide,
+                  style: AppTextStyles.label.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }
@@ -1329,176 +913,6 @@ class _ChangeUsernameDialogState extends ConsumerState<_ChangeUsernameDialog> {
                   ),
                 )
               : Text(l10n.profileSave),
-        ),
-      ],
-    );
-  }
-}
-
-class _ChangePasswordDialog extends StatefulWidget {
-  const _ChangePasswordDialog();
-
-  @override
-  State<_ChangePasswordDialog> createState() => _ChangePasswordDialogState();
-}
-
-class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
-  final TextEditingController _current = TextEditingController();
-  final TextEditingController _next = TextEditingController();
-  final TextEditingController _confirm = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    _current.addListener(_onChanged);
-    _next.addListener(_onChanged);
-    _confirm.addListener(_onChanged);
-  }
-
-  @override
-  void dispose() {
-    _current.dispose();
-    _next.dispose();
-    _confirm.dispose();
-    super.dispose();
-  }
-
-  void _onChanged() {
-    if (mounted) setState(() {});
-  }
-
-  bool get _valid =>
-      _current.text.isNotEmpty &&
-      _next.text.length >= 8 &&
-      _confirm.text == _next.text;
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final AppLocalizations l10n = context.l10n;
-    return AlertDialog(
-      title: Text(
-        l10n.profileChangePassword,
-        style: AppTextStyles.title.copyWith(color: scheme.onSurface),
-      ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            AuthPasswordField(
-              controller: _current,
-              label: l10n.profileCurrentPassword,
-              textInputAction: TextInputAction.next,
-            ),
-            const SizedBox(height: AppSizes.md),
-            AuthPasswordField(
-              controller: _next,
-              label: l10n.profileNewPassword,
-              textInputAction: TextInputAction.next,
-              helperText: _next.text.isNotEmpty && _next.text.length < 8
-                  ? l10n.authPasswordMin
-                  : null,
-            ),
-            PasswordStrengthBar(password: _next.text),
-            const SizedBox(height: AppSizes.md),
-            AuthPasswordField(
-              controller: _confirm,
-              label: l10n.authConfirmPassword,
-              errorText: _confirm.text.isNotEmpty && _confirm.text != _next.text
-                  ? l10n.authPasswordMismatch
-                  : null,
-            ),
-          ],
-        ),
-      ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: _valid
-              ? () => Navigator.of(context).pop((
-                  current: _current.text,
-                  next: _next.text,
-                ))
-              : null,
-          child: Text(l10n.profileSave),
-        ),
-      ],
-    );
-  }
-}
-
-class _DeleteAccountDialog extends StatefulWidget {
-  const _DeleteAccountDialog({required this.handle});
-
-  final String handle;
-
-  @override
-  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
-}
-
-class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
-  final TextEditingController _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  bool get _matches =>
-      _controller.text.trim().toLowerCase() == widget.handle.toLowerCase();
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final AppLocalizations l10n = context.l10n;
-    return AlertDialog(
-      title: Text(
-        l10n.profileDeleteConfirmTitle,
-        style: AppTextStyles.title.copyWith(color: scheme.onSurface),
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(
-            l10n.profileDeleteConfirmMessage(widget.handle),
-            style: AppTextStyles.body.copyWith(color: scheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: AppSizes.md),
-          TextField(
-            controller: _controller,
-            autofocus: true,
-            autocorrect: false,
-            enableSuggestions: false,
-            textDirection: TextDirection.ltr,
-            style: AppTextStyles.body,
-            onChanged: (_) => setState(() {}),
-            decoration: authInputDecoration(
-              context,
-              label: widget.handle,
-            ),
-          ),
-        ],
-      ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: scheme.error,
-            foregroundColor: scheme.onError,
-          ),
-          onPressed: _matches
-              ? () => Navigator.of(context).pop(true)
-              : null,
-          child: Text(l10n.profileDeleteButton),
         ),
       ],
     );

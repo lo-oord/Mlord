@@ -14,6 +14,8 @@ import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/size_format.dart';
 import '../../../core/widgets/app_popup_menu.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../account/application/account_providers.dart';
+import '../../account/presentation/widgets/guest_library_prompt.dart';
 import '../../downloads/application/downloads_providers.dart';
 import '../../downloads/domain/download_models.dart';
 import '../application/library_providers.dart';
@@ -201,9 +203,43 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(libraryHydrationProvider);
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final AppLocalizations l10n = context.l10n;
+    if (!ref.watch(canUseLibraryProvider)) {
+      return Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  AppSizes.pageHorizontalPadding,
+                  AppSizes.lg,
+                  AppSizes.sm,
+                  0,
+                ),
+                child: SizedBox(
+                  height: 52,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      l10n.tabLibrary,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.display.copyWith(
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const Expanded(child: GuestLibraryEmptyView()),
+            ],
+          ),
+        ),
+      );
+    }
+    ref.watch(libraryHydrationProvider);
     final Map<LibrarySection, List<Manga>> sections = ref.watch(
       librarySectionsProvider,
     );

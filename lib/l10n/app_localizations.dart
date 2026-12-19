@@ -2435,6 +2435,64 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
 
   String get authCompleteFailed;
 
+  String get welcomeTagline;
+
+  String get welcomeSkip;
+
+  String get authBirthDate;
+
+  String get authBirthDateHint;
+
+  String get authBirthDateRequired;
+
+  String get authBirthDateInvalid;
+
+  String get authBirthDateUnderage;
+
+  String get authCountry;
+
+  String get authCountrySearch;
+
+  String get authCountryClear;
+
+  String get authNoResults;
+
+  String get authGender;
+
+  String get authPasswordReqLetter;
+
+  String get authDisplayNameMin;
+
+  String get guestLibraryTitle;
+
+  String get guestLibraryLater;
+
+  String get profileBirthDate;
+
+  String get profileEditBirthDate;
+
+  String get profileSecurity;
+
+  String get profileCompletionTitle;
+
+  String get profileCompletionAction;
+
+  String get profileCompletionHide;
+
+  String get appLockTitle;
+
+  String get appLockDescription;
+
+  String get appLockUnlockTitle;
+
+  String get appLockUnlockAction;
+
+  String get appLockUnavailable;
+
+  String get appLockEnabled;
+
+  String get appLockDisabled;
+
   String get onboardingTitle;
 
   String get onboardingSubtitle;
