@@ -2341,6 +2341,10 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
 
   String get authVerifyInstruction;
 
+  String get authVerifyContinue;
+
+  String get authVerifyNotYet;
+
   String get authResend;
 
   String authResendIn(String seconds);

@@ -88,9 +88,7 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          flutter build apk --release --split-per-abi \
-            --dart-define=GOOGLE_WEB_CLIENT_ID="${{ secrets.GOOGLE_WEB_CLIENT_ID }}" \
-            2>&1 | tee build.log
+          flutter build apk --release --split-per-abi 2>&1 | tee build.log
 
       - name: Report build log on failure
         if: steps.build.outcome == 'failure'

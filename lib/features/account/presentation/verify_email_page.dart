@@ -33,6 +33,7 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
   Timer? _pollTimer;
   int _cooldown = 0;
   bool _busy = false;
+  bool _checking = false;
   bool _advancing = false;
   bool _verified = false;
 
@@ -108,6 +109,26 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
       setState(() => _cooldown = _cooldown - 1);
       if (_cooldown <= 0) timer.cancel();
     });
+  }
+
+  Future<void> _checkVerified() async {
+    if (_busy || _checking || _verified) return;
+    final AppLocalizations l10n = context.l10n;
+    setState(() => _checking = true);
+    try {
+      await ref.read(accountProvider.notifier).refresh();
+      if (!mounted) return;
+      final AccountAuthState state = ref.read(accountProvider);
+      if (state.status == AccountStatus.authenticated ||
+          state.status == AccountStatus.needsProfile) {
+        _advanceIfVerified(state);
+        return;
+      }
+      unawaited(AppHaptics.error());
+      AppToast.warning(context, l10n.authVerifyNotYet);
+    } finally {
+      if (mounted) setState(() => _checking = false);
+    }
   }
 
   Future<void> _resend() async {
@@ -222,16 +243,25 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
           ),
           const SizedBox(height: AppSizes.xl),
           AuthButton(
+            label: l10n.authVerifyContinue,
+            onPressed: _verified || _busy ? null : _checkVerified,
+            loading: _checking,
+          ),
+          const SizedBox(height: AppSizes.sm),
+          AuthButton(
             label: _cooldown > 0
                 ? l10n.authResendIn('$_cooldown')
                 : l10n.authResend,
-            onPressed: _verified || _cooldown > 0 ? null : _resend,
+            onPressed: _verified || _busy || _checking || _cooldown > 0
+                ? null
+                : _resend,
             loading: _busy,
+            variant: AuthButtonVariant.secondary,
           ),
           const SizedBox(height: AppSizes.sm),
           AuthButton(
             label: l10n.authChangeEmailBack,
-            onPressed: _busy || _verified ? null : _goBack,
+            onPressed: _busy || _checking || _verified ? null : _goBack,
             variant: AuthButtonVariant.secondary,
           ),
         ],

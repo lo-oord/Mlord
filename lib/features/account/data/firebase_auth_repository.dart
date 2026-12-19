@@ -239,14 +239,10 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<void> signInWithGoogle() async {
     try {
-      if (FirebaseConfig.googleNativeEnabled) {
-        final String idToken = await _googleIdToken();
-        await _auth.signInWithCredential(
-          GoogleAuthProvider.credential(idToken: idToken),
-        );
-      } else {
-        await _auth.signInWithProvider(GoogleAuthProvider());
-      }
+      final String idToken = await _googleIdToken();
+      await _auth.signInWithCredential(
+        GoogleAuthProvider.credential(idToken: idToken),
+      );
     } on AuthFailure {
       rethrow;
     } on Object catch (error) {
@@ -591,7 +587,8 @@ class FirebaseAuthRepository implements AuthRepository {
   }) async {
     if (bytes.length > 500 * 1024) throw const AuthFailure('photo_too_large');
     final String encoded = base64Encode(bytes);
-    if (encoded.length > 700 * 1024) {
+    // Firestore rules accept avatar_base64 below 700000 characters.
+    if (encoded.length >= 700000) {
       throw const AuthFailure('photo_too_large');
     }
     try {
@@ -679,14 +676,10 @@ class FirebaseAuthRepository implements AuthRepository {
     final User? user = _auth.currentUser;
     if (user == null) throw const AuthFailure('not_authenticated');
     try {
-      if (FirebaseConfig.googleNativeEnabled) {
-        final String idToken = await _googleIdToken();
-        await user.linkWithCredential(
-          GoogleAuthProvider.credential(idToken: idToken),
-        );
-      } else {
-        await user.linkWithProvider(GoogleAuthProvider());
-      }
+      final String idToken = await _googleIdToken();
+      await user.linkWithCredential(
+        GoogleAuthProvider.credential(idToken: idToken),
+      );
     } on AuthFailure {
       rethrow;
     } on Object catch (error) {

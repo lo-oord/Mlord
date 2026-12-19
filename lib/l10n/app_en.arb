@@ -767,6 +767,8 @@
   "authVerifyTitle": "Confirm your email",
   "authVerifySubtitle": "We sent a confirmation link to",
   "authVerifyInstruction": "Open the link in your email to confirm. This screen advances automatically.",
+  "authVerifyContinue": "I confirmed my email",
+  "authVerifyNotYet": "Email is not confirmed yet. Open the link in your email, then try again.",
   "authResend": "Resend",
   "authResendIn": "Resend in {seconds}s",
   "@authResendIn": {

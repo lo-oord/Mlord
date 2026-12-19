@@ -815,6 +815,8 @@
   "authVerifyTitle": "أكد بريدك الإلكتروني",
   "authVerifySubtitle": "أرسلنا رابط تأكيد إلى",
   "authVerifyInstruction": "افتح الرابط في البريد لتأكيد الحساب. ستتقدم هذه الشاشة تلقائيًا.",
+  "authVerifyContinue": "لقد أكدت بريدي",
+  "authVerifyNotYet": "لم يتم تأكيد البريد بعد. افتح الرابط في بريدك ثم حاول مرة أخرى.",
   "authResend": "إعادة الإرسال",
   "authResendIn": "إعادة الإرسال بعد {seconds} ثانية",
   "@authResendIn": {

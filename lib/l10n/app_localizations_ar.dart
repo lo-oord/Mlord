@@ -1452,6 +1452,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authVerifyInstruction => 'افتح الرابط في البريد لتأكيد الحساب. ستتقدم هذه الشاشة تلقائيًا.';
 
   @override
+  String get authVerifyContinue => 'لقد أكدت بريدي';
+
+  @override
+  String get authVerifyNotYet => 'لم يتم تأكيد البريد بعد. افتح الرابط في بريدك ثم حاول مرة أخرى.';
+
+  @override
   String get authResend => 'إعادة الإرسال';
 
   @override

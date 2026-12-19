@@ -1433,6 +1433,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authVerifyInstruction => 'Open the link in your email to confirm. This screen advances automatically.';
 
   @override
+  String get authVerifyContinue => 'I confirmed my email';
+
+  @override
+  String get authVerifyNotYet => 'Email is not confirmed yet. Open the link in your email, then try again.';
+
+  @override
   String get authResend => 'Resend';
 
   @override

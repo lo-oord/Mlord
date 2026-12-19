@@ -49,6 +49,7 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
   bool _firstSyncAnnounced = false;
   int _generation = 0;
   int _clockOffsetMs = 0;
+  DateTime _lastIssuedAt = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
   DateTime? _lastAttemptAt;
   DateTime? _lastCleanupAt;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
@@ -240,21 +241,17 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
       case SyncTable.libraryEntries:
         final LibraryEntry? entry = ref.read(libraryProvider)[key];
         if (entry == null) return null;
-        final DateTime stamp = _stampOf(table, key) ?? entry.addedAt.toUtc();
-        return libraryRowFromEntry(key, entry, stamp);
+        return libraryRowFromEntry(key, entry, now);
       case SyncTable.readingProgress:
         final ReaderProgress? progress = ref.read(readerProgressProvider)[key];
         final Set<double> chapters =
             ref.read(readChaptersProvider)[key] ?? const <double>{};
         if (progress == null && chapters.isEmpty) return null;
-        final DateTime stamp = _stampOf(table, key) ??
-            progress?.updatedAt.toUtc() ??
-            now;
         return progressRowFromLocal(
           key: key,
           progress: progress,
           readChapters: chapters,
-          clientUpdatedAt: stamp,
+          clientUpdatedAt: now,
         );
       case SyncTable.bookmarks:
         final Bookmark? bookmark = ref
@@ -262,28 +259,21 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
             .where((Bookmark item) => item.id == key)
             .firstOrNull;
         if (bookmark == null) return null;
-        final DateTime stamp =
-            _stampOf(table, key) ?? bookmark.clientUpdatedAt.toUtc();
-        return bookmarkRowFromBookmark(bookmark, stamp);
+        return bookmarkRowFromBookmark(bookmark, now);
       case SyncTable.readingHistory:
         final ReadingHistoryItem? item = ref
             .read(readingHistoryProvider)
             .where((ReadingHistoryItem entry) => entry.id == key)
             .firstOrNull;
         if (item == null) return null;
-        final DateTime stamp =
-            _stampOf(table, key) ?? item.clientUpdatedAt.toUtc();
-        return historyRowFromItem(item, stamp);
+        return historyRowFromItem(item, now);
       case SyncTable.readingStatsDaily:
         final DailyReadingStats? stats = ref.read(readingStatsProvider)[key];
         if (stats == null) return null;
-        final DateTime stamp = _stampOf(table, key) ?? stats.clientUpdatedAt.toUtc();
-        return statsRowFromDay(key, stats, stamp);
+        return statsRowFromDay(key, stats, now);
       case SyncTable.userSettings:
         final AppSettings settings = ref.read(settingsProvider);
-        final DateTime stamp = _stampOf(table, 'me') ??
-            DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
-        return settingsRowFromPayload(settingsToSyncPayload(settings), stamp);
+        return settingsRowFromPayload(settingsToSyncPayload(settings), now);
     }
   }
 
@@ -332,7 +322,33 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
   }
 
   DateTime _nextTimestamp() {
-    return DateTime.now().toUtc().add(Duration(milliseconds: _clockOffsetMs));
+    DateTime candidate = DateTime.now().toUtc().add(
+      Duration(milliseconds: _clockOffsetMs),
+    );
+    final DateTime floor = _latestKnownTime();
+    if (!candidate.isAfter(floor)) {
+      candidate = floor.add(const Duration(microseconds: 1));
+    }
+    if (!candidate.isAfter(_lastIssuedAt)) {
+      candidate = _lastIssuedAt.add(const Duration(microseconds: 1));
+    }
+    _lastIssuedAt = candidate;
+    return candidate;
+  }
+
+  /// Newest timestamp already known locally (pulled rows and pending rows).
+  /// New local rows must be newer so the next pull returns them on all devices.
+  DateTime _latestKnownTime() {
+    DateTime latest = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+    for (final String value in _meta.stamps.values) {
+      final DateTime? time = parseSyncTime(value);
+      if (time != null && time.isAfter(latest)) latest = time;
+    }
+    for (final String value in _meta.cursors.values) {
+      final DateTime? time = parseSyncTime(value);
+      if (time != null && time.isAfter(latest)) latest = time;
+    }
+    return latest;
   }
 
   // --------------------------------------------------------- initial choice
@@ -392,8 +408,7 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
         return;
       }
       if (localHas && !cloudHas) {
-        final DateTime now = _nextTimestamp();
-        _enqueueAllLocal(now, persist: false);
+        _enqueueAllLocal(persist: false);
         _meta.lastUserId = _uid;
         _meta.cursors.clear();
         await _store.writeOutbox(_outbox);
@@ -437,7 +452,7 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
         await _store.writeOutbox(_outbox);
         _meta.stamps.clear();
         _meta.cursors.clear();
-        _enqueueAllLocal(_nextTimestamp(), persist: false);
+        _enqueueAllLocal(persist: false);
       } else if (choice == SyncChoice.accountOnly) {
         _outbox.clear();
         await _store.writeOutbox(_outbox);
@@ -446,7 +461,7 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
         _clearLocalAccountData(resetSettings: true);
       } else {
         _meta.cursors.clear();
-        _enqueueAllLocal(_nextTimestamp(), persist: false);
+        _enqueueAllLocal(persist: false);
       }
       _meta.lastUserId = uid;
       _initialized = true;
@@ -464,15 +479,16 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
     }
   }
 
-  void _enqueueAllLocal(DateTime now, {required bool persist}) {
+  void _enqueueAllLocal({required bool persist}) {
     final Map<String, LibraryEntry> library = ref.read(libraryProvider);
     for (final MapEntry<String, LibraryEntry> entry in library.entries) {
+      final DateTime stamp = _nextTimestamp();
       _enqueue(
         SyncTable.libraryEntries,
         entry.key,
         'upsert',
-        libraryRowFromEntry(entry.key, entry.value, now),
-        now,
+        libraryRowFromEntry(entry.key, entry.value, stamp),
+        stamp,
         persist: false,
       );
     }
@@ -483,6 +499,7 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
       ...chapters.keys,
     };
     for (final String key in workKeys) {
+      final DateTime stamp = _nextTimestamp();
       _enqueue(
         SyncTable.readingProgress,
         key,
@@ -491,52 +508,56 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
           key: key,
           progress: progress[key],
           readChapters: chapters[key] ?? const <double>{},
-          clientUpdatedAt: now,
+          clientUpdatedAt: stamp,
         ),
-        now,
+        stamp,
         persist: false,
       );
     }
     for (final Bookmark bookmark in ref.read(bookmarksProvider)) {
+      final DateTime stamp = _nextTimestamp();
       _enqueue(
         SyncTable.bookmarks,
         bookmark.id,
         'upsert',
-        bookmarkRowFromBookmark(bookmark, now),
-        now,
+        bookmarkRowFromBookmark(bookmark, stamp),
+        stamp,
         persist: false,
       );
     }
     for (final ReadingHistoryItem item in ref.read(readingHistoryProvider)) {
+      final DateTime stamp = _nextTimestamp();
       _enqueue(
         SyncTable.readingHistory,
         item.id,
         'upsert',
-        historyRowFromItem(item, now),
-        now,
+        historyRowFromItem(item, stamp),
+        stamp,
         persist: false,
       );
     }
     for (final MapEntry<String, DailyReadingStats> entry
         in ref.read(readingStatsProvider).entries) {
+      final DateTime stamp = _nextTimestamp();
       _enqueue(
         SyncTable.readingStatsDaily,
         entry.key,
         'upsert',
-        statsRowFromDay(entry.key, entry.value, now),
-        now,
+        statsRowFromDay(entry.key, entry.value, stamp),
+        stamp,
         persist: false,
       );
     }
+    final DateTime settingsStamp = _nextTimestamp();
     _enqueue(
       SyncTable.userSettings,
       'me',
       'upsert',
       settingsRowFromPayload(
         settingsToSyncPayload(ref.read(settingsProvider)),
-        now,
+        settingsStamp,
       ),
-      now,
+      settingsStamp,
       persist: false,
     );
     if (persist) {
@@ -902,7 +923,8 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
         Map<String, ReaderProgress>.from(ref.read(readerProgressProvider));
     final Map<String, Set<double>> chapters =
         Map<String, Set<double>>.from(ref.read(readChaptersProvider));
-    bool progressChanged = false;
+    final Map<String, ReaderProgress?> progressUpdates =
+        <String, ReaderProgress?>{};
     bool outboxChanged = false;
     for (final Map<String, dynamic> row in rows) {
       final String key = workKeyFromRow(row);
@@ -932,15 +954,20 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
             .applySyncedChapters(key, mergedChapters);
       }
       final ReaderProgress? mergedProgress = progressFromRow(merged);
-      if (mergedProgress != null) {
-        final ReaderProgress? old = progress[key];
-        if (old == null ||
-            old.chapter != mergedProgress.chapter ||
-            old.page != mergedProgress.page ||
-            (old.progress - mergedProgress.progress).abs() > 0.0001) {
+      final ReaderProgress? oldProgress = progress[key];
+      final bool placeDiffers = mergedProgress == null
+          ? oldProgress != null
+          : oldProgress == null ||
+              oldProgress.chapter != mergedProgress.chapter ||
+              oldProgress.page != mergedProgress.page ||
+              (oldProgress.progress - mergedProgress.progress).abs() > 0.0001;
+      if (placeDiffers) {
+        if (mergedProgress == null) {
+          progress.remove(key);
+        } else {
           progress[key] = mergedProgress;
-          progressChanged = true;
         }
+        progressUpdates[key] = mergedProgress;
       }
       final DateTime? mergedTime = parseSyncTime(merged['client_updated_at']);
       _setStamp(SyncTable.readingProgress, key, mergedTime);
@@ -954,14 +981,13 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
         outboxChanged = true;
       }
     }
-    if (progressChanged) {
+    if (progressUpdates.isNotEmpty) {
       // Apply each merged place without queueing a new outbox row.
-      for (final MapEntry<String, ReaderProgress> entry in progress.entries) {
-        if (ref.read(readerProgressProvider)[entry.key] != entry.value) {
-          ref
-              .read(readerProgressProvider.notifier)
-              .applySyncedProgress(entry.key, entry.value);
-        }
+      for (final MapEntry<String, ReaderProgress?> entry
+          in progressUpdates.entries) {
+        ref
+            .read(readerProgressProvider.notifier)
+            .applySyncedProgress(entry.key, entry.value);
       }
     }
     if (outboxChanged) unawaited(_store.writeOutbox(_outbox));
