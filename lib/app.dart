@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/diagnostics/app_diagnostics.dart';
 import 'core/l10n/l10n.dart';
 import 'core/router/app_navigation_state.dart';
 import 'core/router/app_router.dart';
@@ -55,6 +56,7 @@ class _MlordAppState extends ConsumerState<MlordApp>
     _displayLocale = ref.read(settingsProvider).languageCode;
     // Defer the light cleanup until after the first frame, never during splash.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      StartupTrace.markFirstFrame();
       if (!mounted) return;
       unawaited(
         ref
