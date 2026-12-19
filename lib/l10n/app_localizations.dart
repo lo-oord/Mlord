@@ -2802,4 +2802,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   String profileSignOutPendingMessage(int count);
 
   String get profileSignOutAnyway;
+
+  String get networkOffline;
+
+  String get networkBack;
 }

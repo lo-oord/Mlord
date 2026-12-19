@@ -2169,4 +2169,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileSignOutAnyway => 'الخروج على أي حال';
+
+  @override
+  String get networkOffline => 'لا يوجد اتصال بالإنترنت';
+
+  @override
+  String get networkBack => 'عاد الاتصال';
 }

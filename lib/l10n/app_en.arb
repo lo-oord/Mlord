@@ -1088,5 +1088,7 @@
       }
     }
   },
-  "profileSignOutAnyway": "Sign out anyway"
+  "profileSignOutAnyway": "Sign out anyway",
+  "networkOffline": "No internet connection",
+  "networkBack": "Back online"
 }

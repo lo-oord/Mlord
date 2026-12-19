@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/services/connectivity_service.dart';
 import '../../../core/storage/preferences_provider.dart';
 import '../../account/domain/account_auth_state.dart';
 import '../../library/application/bookmark_providers.dart';
@@ -52,7 +52,6 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
   DateTime _lastIssuedAt = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
   DateTime? _lastAttemptAt;
   DateTime? _lastCleanupAt;
-  StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
   Timer? _debounce;
   Timer? _retryTimer;
   Timer? _intervalTimer;
@@ -63,11 +62,13 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
     _store = SyncStore(_prefs);
     _meta = _store.readMeta();
     _outbox = _store.readOutbox();
-    _connectivitySub = Connectivity().onConnectivityChanged.listen(
-      _onConnectivity,
-      onError: (Object _) {},
-    );
-    unawaited(_checkInitialConnectivity());
+    _online = ref.read(connectivityProvider).isOnline;
+    ref.listen<ConnectivityState>(connectivityProvider, (
+      ConnectivityState? previous,
+      ConnectivityState next,
+    ) {
+      _onConnectivity(next.isOnline);
+    });
     ref.onDispose(() {
       _disposed = true;
       _generation++;
@@ -75,7 +76,6 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
       _debounce?.cancel();
       _retryTimer?.cancel();
       _intervalTimer?.cancel();
-      unawaited(_connectivitySub?.cancel());
     });
     return SyncUiState(
       enabled: true,
@@ -86,23 +86,7 @@ class SyncController extends Notifier<SyncUiState> implements SyncChangeSink {
 
   // --------------------------------------------------------------- lifecycle
 
-  Future<void> _checkInitialConnectivity() async {
-    try {
-      final List<ConnectivityResult> results =
-          await Connectivity().checkConnectivity();
-      _online = !results.every(
-        (ConnectivityResult result) => result == ConnectivityResult.none,
-      );
-      if (!_online) _emit(offline: true);
-    } on Object {
-      _online = true;
-    }
-  }
-
-  void _onConnectivity(List<ConnectivityResult> results) {
-    final bool online = !results.every(
-      (ConnectivityResult result) => result == ConnectivityResult.none,
-    );
+  void _onConnectivity(bool online) {
     final bool regained = online && !_online;
     _online = online;
     if (!online) {

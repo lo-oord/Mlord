@@ -2150,4 +2150,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileSignOutAnyway => 'Sign out anyway';
+
+  @override
+  String get networkOffline => 'No internet connection';
+
+  @override
+  String get networkBack => 'Back online';
 }

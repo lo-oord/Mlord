@@ -10,6 +10,7 @@ import 'core/l10n/l10n.dart';
 import 'core/router/app_navigation_state.dart';
 import 'core/router/app_router.dart';
 import 'core/router/app_routes.dart';
+import 'core/services/connectivity_service.dart';
 import 'core/widgets/overlay_activity_dismisser.dart';
 import 'core/theme/app_scroll_behavior.dart';
 import 'core/theme/app_theme.dart';
@@ -77,6 +78,7 @@ class _MlordAppState extends ConsumerState<MlordApp>
     }
     if (state == AppLifecycleState.resumed) {
       ref.read(appLockProvider.notifier).onResumed();
+      ref.read(connectivityProvider.notifier).onAppResumed();
       ref.read(syncControllerProvider.notifier).onAppResumed();
     }
   }
@@ -153,6 +155,22 @@ class _MlordAppState extends ConsumerState<MlordApp>
       AccountAuthState next,
     ) {
       ref.read(syncControllerProvider.notifier).handleAccount(next);
+    });
+
+    ref.listen<ConnectivityState>(connectivityProvider, (
+      ConnectivityState? previous,
+      ConnectivityState next,
+    ) {
+      final BuildContext? toastContext =
+          rootNavigatorKey.currentState?.overlay?.context;
+      if (toastContext == null) return;
+      final bool wasOffline = previous?.quality == NetworkQuality.offline;
+      final bool nowOffline = next.quality == NetworkQuality.offline;
+      if (!wasOffline && nowOffline) {
+        AppToast.warning(toastContext, toastContext.l10n.networkOffline);
+      } else if (wasOffline && !nowOffline) {
+        AppToast.success(toastContext, toastContext.l10n.networkBack);
+      }
     });
 
     ref.listen<SyncUiState>(syncControllerProvider, (

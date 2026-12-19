@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:disk_space_plus/disk_space_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/services/connectivity_service.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/router/app_router.dart';
 import '../../manga_details/domain/manga_chapter.dart';
@@ -472,21 +472,22 @@ final Provider<void> downloadBootstrapProvider = Provider<void>((Ref ref) {
     ),
   );
 
-  final Connectivity connectivity = Connectivity();
-  Future<void> apply(List<ConnectivityResult> results) async {
-    final bool online = results.any(
-      (ConnectivityResult result) =>
-          result != ConnectivityResult.none &&
-          result != ConnectivityResult.bluetooth,
+  void apply(ConnectivityState state) {
+    unawaited(
+      manager.setConnectivity(
+        online: state.isOnline,
+        metered: state.isMetered,
+      ),
     );
-    final bool metered = results.contains(ConnectivityResult.mobile);
-    await manager.setConnectivity(online: online, metered: metered);
   }
 
-  final StreamSubscription<List<ConnectivityResult>> subscription = connectivity
-      .onConnectivityChanged
-      .listen(apply);
-  unawaited(connectivity.checkConnectivity().then(apply));
+  apply(ref.read(connectivityProvider));
+  ref.listen<ConnectivityState>(connectivityProvider, (
+    ConnectivityState? previous,
+    ConnectivityState next,
+  ) {
+    apply(next);
+  });
 
   ref.listen<AppSettings>(settingsProvider, (
     AppSettings? previous,
@@ -503,11 +504,9 @@ final Provider<void> downloadBootstrapProvider = Provider<void>((Ref ref) {
         previous?.downloadConcurrentChapters !=
             next.downloadConcurrentChapters ||
         previous?.downloadNotifications != next.downloadNotifications) {
-      unawaited(connectivity.checkConnectivity().then(apply));
+      apply(ref.read(connectivityProvider));
     }
   });
-
-  ref.onDispose(subscription.cancel);
 });
 
 /// Pause, resume or cancel a job from its notification action.

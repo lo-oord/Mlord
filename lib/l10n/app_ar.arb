@@ -1136,5 +1136,7 @@
       }
     }
   },
-  "profileSignOutAnyway": "الخروج على أي حال"
+  "profileSignOutAnyway": "الخروج على أي حال",
+  "networkOffline": "لا يوجد اتصال بالإنترنت",
+  "networkBack": "عاد الاتصال"
 }
